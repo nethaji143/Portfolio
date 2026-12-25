@@ -3,9 +3,12 @@
 All paths relative to the project root. Start at the [main README](../README.md).
 
 | Path | Purpose |
+|---|---|
 | `test/` | Bundled QA runner, fixtures, browser checks, API and dependency tests |
 | `docs/Git.md` | Private repository creation and main branch verification |
-|---|---|
+| `.github/workflows/portfolio-ci.yml` | Existing basic CI (configured in GitHub) |
+| `.github/workflows/portfolio-advanced-ci.yml` | Advanced QA pipeline |
+| `docs/CI-README.md` | Automated verification guide and release checklist |
 | `.env.example` | Environment variable template (no live secrets) |
 | `.gitignore` | Ignore secrets and build outputs |
 | `CHANGELOG.md` | Release history |

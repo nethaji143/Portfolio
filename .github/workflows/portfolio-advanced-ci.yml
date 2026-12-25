@@ -1,0 +1,207 @@
+name: Portfolio Advanced QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-advanced-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: PostgreSQL, UI, security and backup QA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      QA_HEADLESS: '1'
+      QA_PORT: '18080'
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Linux browser dependencies and GPG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnupg
+          # Match the Playwright version used by the bundled QA runner.
+          npx --yes playwright@1.62.1 install-deps chromium webkit
+          docker info >/dev/null
+          docker compose version
+          gpg --version
+
+      # Official Aqua Security setup action, pinned to its published commit.
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
+        with:
+          version: v0.77.0
+
+      - name: Run isolated Portfolio QA suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f test/run-qa.sh
+          test -f test/compose.qa.yaml
+          command -v trivy
+          command -v gpg
+          touch "$RUNNER_TEMP/portfolio-qa-start"
+          status=0
+          bash test/run-qa.sh "$GITHUB_WORKSPACE" || status=$?
+          export QA_RUN_EXIT="$status"
+
+          # The existing runner returns 1 whenever any stage is BLOCKED,
+          # including native/device and live-provider tests intentionally
+          # excluded from CI. Require affirmative evidence for all CI stages.
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          root = Path("test/results")
+          marker = Path(os.environ["RUNNER_TEMP"]) / "portfolio-qa-start"
+          reports = [p for p in root.glob("*/stages.tsv")
+                     if p.stat().st_mtime_ns >= marker.stat().st_mtime_ns]
+          if len(reports) != 1:
+              raise SystemExit(f"Expected exactly one new stage report, found {len(reports)}")
+          report = reports[0]
+          required = {
+              "Start isolated PostgreSQL",
+              "Seed synthetic v0.2 schema",
+              "Java 17 Docker Maven build and unit tests",
+              "Start QA app and migrate v0.2 data",
+              "Backend smoke (migration, formulas, workbook, Swagger)",
+              "Vault crypto and CSV functions",
+              "chromium browser install",
+              "chromium browser UI tests",
+              "webkit browser install",
+              "webkit browser UI tests",
+              "Extended API security and access-control tests",
+              "PostgreSQL security storage assertions",
+              "Restart token invalidation and persisted data",
+              "Database backup and restore into second QA database",
+              "Resolved Maven dependency advisory scan (OSV)",
+              "Container image vulnerability scan",
+              "Remove isolated QA containers and disposable volume",
+          }
+          separate_or_manual = {
+              "Real CoinGecko / Zerodha / Binance provider integration",
+              "Flutter dependency resolution and static analysis",
+              "Native Flutter installer and device tests",
+          }
+          results = {}
+          for line in report.read_text().splitlines():
+              name, result, evidence = line.split("\t", 2)
+              if name in results:
+                  raise SystemExit(f"Duplicate QA stage: {name}")
+              results[name] = result
+
+          problems = [f"Missing expected stage: {n}" for n in sorted((required | separate_or_manual) - results.keys())]
+          for name, result in results.items():
+              if result == "PASS":
+                  continue
+              if result == "BLOCKED" and name in separate_or_manual:
+                  continue
+              problems.append(f"{name}: {result}")
+
+          # GPG is part of the combined backup stage; require its explicit pass.
+          backup = report.parent / "backup-restore.log"
+          if not backup.is_file() or "PASS: GPG encrypt/decrypt backup bytes" not in backup.read_text():
+              problems.append("Encrypted backup round trip has no successful evidence")
+          if not (report.parent / "QA-Report.html").is_file():
+              problems.append("HTML QA report was not generated")
+          if int(os.environ["QA_RUN_EXIT"]) not in (0, 1):
+              problems.append("Unexpected runner exit: " + os.environ["QA_RUN_EXIT"])
+
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          with summary.open("a") as out:
+              out.write("## Portfolio advanced QA results\n\n")
+              out.write("| Stage | Result |\n| --- | --- |\n")
+              for name, result in results.items():
+                  if name in separate_or_manual and result == "BLOCKED":
+                      result = ("Separate Flutter job" if name.startswith("Flutter")
+                                else "Manual / live test pending")
+                  out.write(f"| {name} | {result} |\n")
+              out.write("\nDownload the QA evidence artifact for the detailed HTML report.\n")
+              if problems:
+                  out.write("\n### Release gate failures\n")
+                  for problem in problems:
+                      out.write(f"- {problem}\n")
+          if problems:
+              raise SystemExit("\n".join(problems))
+          print("All required automated QA stages passed.")
+          PY
+
+      - name: Upload synthetic QA report and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-qa-evidence-${{ github.run_attempt }}
+          path: test/results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  flutter:
+    name: Flutter analysis and web build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Flutter stable SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl git unzip xz-utils zip libglu1-mesa
+          git clone --depth 1 --branch stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter-sdk"
+          echo "$RUNNER_TEMP/flutter-sdk/bin" >> "$GITHUB_PATH"
+
+      - name: Analyze actual application source
+        working-directory: flutter
+        run: |
+          flutter --version
+          flutter config --no-analytics
+          flutter pub get
+          flutter analyze
+
+      - name: Compile Flutter web client
+        shell: bash
+        run: |
+          # v0.3.1 is source-only for Flutter. Generate web scaffolding
+          # in a temporary project, then compile the actual shipped code.
+          project="$RUNNER_TEMP/portfolio-flutter-web"
+          flutter create --no-pub --platforms=web --project-name family_portfolio --org com.portfolio.qa "$project"
+          rm -rf "$project/lib"
+          cp -R "$GITHUB_WORKSPACE/flutter/lib" "$project/lib"
+          cp "$GITHUB_WORKSPACE/flutter/pubspec.yaml" "$project/pubspec.yaml"
+          if [ -f "$GITHUB_WORKSPACE/flutter/pubspec.lock" ]; then
+            cp "$GITHUB_WORKSPACE/flutter/pubspec.lock" "$project/pubspec.lock"
+          fi
+          cd "$project"
+          flutter pub get
+          flutter build web --release --dart-define=PORTFOLIO_URL=https://portfolio.example.invalid
+          test -f build/web/index.html
+          test -f build/web/main.dart.js
+
+      - name: Upload Flutter web compile artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-flutter-web-ci-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/portfolio-flutter-web/build/web/
+          if-no-files-found: error
+          retention-days: 14

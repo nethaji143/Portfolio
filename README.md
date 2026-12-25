@@ -48,6 +48,7 @@ The web/PWA is the broadest client. Flutter source includes manual finance/profi
 | [Business Rules](docs/Business-Rules.md) | 25 universal rules |
 | [Financial Formulas](docs/Financial-Formulas.md) | Exact formula definitions and caveats |
 | [Testing](docs/Testing.md) | Test evidence and release gates |
+| [GitHub CI](docs/CI-README.md) | Basic and advanced automated testing, reports and release checks |
 | [Backup and recovery](docs/Backup-and-Recovery.md) | Encrypted database backup and rollback |
 | [Release notes](docs/Release-Notes.md) | Scope and limitations |
 | [User guide](docs/User-Guide.md) | Walkthrough |

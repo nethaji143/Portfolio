@@ -1,0 +1,66 @@
+# Deployment — Portfolio 0.3.1
+
+## MacBook Air M5 — local development
+Install Apple Silicon Docker Desktop, open Docker, wait for readiness.
+```bash
+open -a Docker
+docker version
+docker compose version
+uname -m
+```
+Expected arm64. Extract ZIP. Terminal in Portfolio; follow fresh or upgrade workflow below. Default dev override publishes DB only on Mac loopback, so DBeaver works. No separate Java, Maven or PostgreSQL host install required for Docker.
+```bash
+open http://127.0.0.1:8080
+```
+
+## Ubuntu — local testing or private VM production
+Install Docker Engine and Compose plugin following https://docs.docker.com/engine/install/ubuntu/ ; verify `docker version`, `docker compose version`. For production use a reverse proxy with trusted HTTPS and LAN/VPN access; app defaults to 127.0.0.1:8080. SSH tunnel for local verification: `ssh -N -L 8081:127.0.0.1:8080 user@vm` then http://127.0.0.1:8081 . Never expose PostgreSQL or application plain HTTP directly to the network.
+
+## New deployment (Mac/Ubuntu)
+```bash
+cp -n .env.example .env
+chmod 600 .env
+# edit .env: unique POSTGRES_PASSWORD, PORTFOLIO_ADMIN_PASSWORD (12+ chars)
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=100 app db
+curl -fsS http://127.0.0.1:8080/api/version
+```
+Expected DB healthy, app on 8080, version 0.3.1. Bootstrap user created only if members empty. Never leave placeholder passwords. Admin login and all finance/note writes require authenticated API.
+
+## Upgrade v0.2 with existing data
+1. Keep original project name/directory and existing .env passwords. Do not overwrite .env or volume. Record `docker compose ls` and `docker volume ls`. Backup (see Backup-and-Recovery.md); validate restore first. If directory changes, use same `-p portfolio` (replace with actual existing name) consistently and existing volume.
+2. Extract new ZIP separately, then copy updated files into the original project directory, including new override files. Keep prior source ZIP and .env. Append optional new config only; do not reset existing credentials. The app runs additive DDL and records 0.3.1 in schema_releases. Legacy entries get INR since v0.2 was INR-only.
+3. Replay `docker compose up -d --build` in same project. No `down -v`. DB recreation for port mapping preserves the existing volume. In case of failure, stop app, restore earlier application files and rebuild against same DB; additive schema retained. Do not overwrite database unless recovery explicitly authorized.
+4. Verify login, old entries/Notes and new modules. Reconcile legacy amounts vs detailed records before interpreting totals.
+
+## Development database access — DBeaver
+Implicit compose.override.yaml contains `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`. Verify:
+```bash
+docker compose ps
+docker compose port db 5432
+nc -vz 127.0.0.1 5432
+```
+Expected 127.0.0.1:5432. If port busy set PORTFOLIO_DB_PORT=5433 in .env, then compose up -d. DBeaver JDBC URL jdbc:postgresql://127.0.0.1:5432/portfolio (adapt port), user portfolio, DB password POSTGRES_PASSWORD (not app login). Existing DB password is not reset by changing .env. Verify schema via:
+```bash
+docker compose exec db psql -U portfolio -d portfolio -c '\dt'
+docker compose exec db psql -U portfolio -d portfolio -c 'SELECT * FROM schema_releases;'
+```
+
+## Final production mode
+Explicitly name both files to skip automatic dev override:
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+docker compose -f compose.yaml -f compose.prod.yaml ps
+docker compose -f compose.yaml -f compose.prod.yaml port db 5432
+```
+No host mapping should appear for db (may output :0 or fail). Swagger disabled. Use same flags for all commands or set COMPOSE_FILE=compose.yaml:compose.prod.yaml. App port stays loopback. Configure Nginx/Caddy HTTPS at private hostname, proxy to http://127.0.0.1:8080 (trusted certificate, firewall, request limits). Native devices enter HTTPS server URL. Never enable vault with real passwords until independent review. API integration server key optional; see API-Integration.md. Test with dummy data first.
+
+## Operations
+```bash
+docker compose logs -f app db
+docker compose restart app
+docker compose stop
+docker compose up -d
+```
+App restart invalidates in-memory login sessions. Always preserve volumes. Backup and restore instructions in Backup-and-Recovery.md. Test matrix in Testing.md. Mac M5 and Ubuntu Docker execution of 0.3 remains to be verified.

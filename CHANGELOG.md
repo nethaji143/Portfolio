@@ -1,0 +1,20 @@
+## 0.3.1 • 25 December 2026
+
+- Blocking a non-admin increments a PostgreSQL session counter atomically. Every authenticated request checks the counter. Unblocking requires a new login. The additive migration retains existing records.
+- Permission saves report success or failure within the member row. Navigation tracks the selected module and resets on sign-out. Scope changes clear previous results and ignore late responses. The empty record list explains where to find bank balances.
+- Spring Boot 4.2.1, Tomcat 11, Jackson 3, springdoc 3.3.1 and POI 5.5.1. Rebuild the image and test integrations before deployment.
+- The bundled test runner locates the parent source tree by default. See docs/Testing.md for executed checks and outstanding work.
+
+# Changelog
+
+## 0.3.0 — 2026-12-25 (release candidate)
+- Additive upgrade of existing PostgreSQL tables; new financial, integration, audit and vault tables.
+- Profile, family visibility and block controls; currency-separated summaries; manual financial modules and date reminders.
+- Template export, customizable data export, preview/confirm import.
+- Dynamic encrypted provider connections and read-only snapshot/quote adapters. No order or withdrawal requests.
+- Experimental password vault under Notes, off by default.
+- Development database port 127.0.0.1:5432; explicit production mode without publishing.
+- OpenAPI/Swagger, security controls, versioning, documentation, smoke test, Flutter financial workspace.
+
+## 0.2.0
+- Java backend, PostgreSQL, family accounts, four generic record types, private Notes, PWA, native Flutter source, backup/restore and cross-platform build guides.

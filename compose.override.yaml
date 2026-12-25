@@ -1,0 +1,5 @@
+# Automatic local development override. Use -f compose.yaml -f compose.prod.yaml for production.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432"

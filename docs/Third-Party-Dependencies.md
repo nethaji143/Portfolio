@@ -1,0 +1,26 @@
+# Third-party components and dependencies
+Declared versions from the source. Transitive resolved versions and vulnerabilities must be checked in the actual target build; no claim of current CVE-free versions.
+
+| Component | Declared version | Use | License / official source |
+|---|---|---|---|
+| Java | 17 target | Backend runtime | OpenJDK GPLv2 + Classpath Exception; https://adoptium.net/ |
+| Maven | 3.9 image | Build | Apache-2.0; https://maven.apache.org/ |
+| Spring Boot parent | 4.2.1 | dependency management, web, JDBC, test | Apache-2.0; https://spring.io/projects/spring-boot |
+| Spring Framework/Tomcat/Jackson/Hikari | Boot BOM | web, JSON, connection pool | see BOM and resolved licenses |
+| PostgreSQL | 17 image; JDBC 42.7.15 | persistence | PostgreSQL License; https://www.postgresql.org/ |
+| springdoc-openapi-starter-webmvc-ui | 3.3.1 | OpenAPI and Swagger UI | Apache-2.0; https://springdoc.org/ |
+| Apache POI poi-ooxml | 5.5.1 | XLSX parsing/export | Apache-2.0; https://poi.apache.org/ |
+| Flutter / Dart | SDK range >=3.3.0 <4.0.0 | native UI | BSD-3-Clause; https://flutter.dev/ |
+| http | ^1.3.0 | Flutter HTTP requests | BSD-3-Clause; https://pub.dev/packages/http |
+| url_launcher | ^6.3.1 | Open full web workspace | BSD-3-Clause; https://pub.dev/packages/url_launcher |
+| msix | 3.18.0 Windows release script | Store packaging | inspect https://pub.dev/packages/msix/license |
+| GnuPG | host-installed | encrypted DB dump | GPL; https://gnupg.org/ |
+| Docker/Compose | host-installed | deploy/build | https://docs.docker.com/ |
+| Web Crypto | browser-native | AES-GCM/PBKDF2 | https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API |
+
+Generate actual resolved list on a connected host:
+```bash
+cd backend && mvn dependency:tree -DoutputFile=../dependency-tree.txt
+cd ../flutter && flutter pub get && flutter pub deps
+```
+Keep lockfiles/version pins after validation; review licenses and advisories for complete dependency graph, base images and platform SDKs. External provider terms separate from library licenses. For source test, runtime jars were downloaded separately; no JAR files bundled as dependencies.

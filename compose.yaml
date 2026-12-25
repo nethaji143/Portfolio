@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password}
+    volumes:
+      - portfolio_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U portfolio"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    image: portfolio-app:0.3.1
+    build: ./backend
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password}
+      PORTFOLIO_ADMIN_USER: ${PORTFOLIO_ADMIN_USER:-admin}
+      PORTFOLIO_INTEGRATION_KEY: ${PORTFOLIO_INTEGRATION_KEY:-}
+      PORTFOLIO_SWAGGER_ENABLED: ${PORTFOLIO_SWAGGER_ENABLED:-true}
+      PORTFOLIO_VAULT_ENABLED: ${PORTFOLIO_VAULT_ENABLED:-false}
+      PORTFOLIO_ADMIN_PASSWORD: ${PORTFOLIO_ADMIN_PASSWORD:?Set admin password}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+volumes:
+  portfolio_data:

@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: ${QA_DB_PASSWORD:?}
+    volumes:
+      - qa_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  app:
+    image: ${QA_PROJECT:?}-app:qa
+    build:
+      context: ${QA_SOURCE:?}/backend
+    environment:
+      POSTGRES_PASSWORD: ${QA_DB_PASSWORD:?}
+      PORTFOLIO_ADMIN_USER: admin
+      PORTFOLIO_ADMIN_PASSWORD: ${PORTFOLIO_TEST_ADMIN_PASSWORD:?}
+      PORTFOLIO_INTEGRATION_KEY: ${QA_INTEGRATION_KEY:?}
+      PORTFOLIO_SWAGGER_ENABLED: "true"
+      PORTFOLIO_VAULT_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${QA_PORT:?}:8080"
+volumes:
+  qa_data:

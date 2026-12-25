@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS members (
+ id BIGSERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, display_name TEXT NOT NULL, pass_hash TEXT NOT NULL, admin BOOLEAN NOT NULL DEFAULT false
+);
+CREATE TABLE IF NOT EXISTS entries (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id),
+ kind TEXT NOT NULL CHECK(kind IN ('INVESTMENT','RECEIVABLE','PAYABLE','ASSET')),
+ title TEXT NOT NULL, platform TEXT NOT NULL DEFAULT '', amount NUMERIC(18,2) NOT NULL CHECK(amount>=0),
+ invested NUMERIC(18,2) CHECK(invested>=0), due_date DATE, notes TEXT NOT NULL DEFAULT '',
+ shared BOOLEAN NOT NULL DEFAULT false, updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS personal_notes (
+ id BIGSERIAL PRIMARY KEY,
+ owner_id BIGINT NOT NULL REFERENCES members(id),
+ title VARCHAR(120) NOT NULL,
+ body VARCHAR(20000) NOT NULL,
+ pinned BOOLEAN NOT NULL DEFAULT false,
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS personal_notes_owner_order
+ ON personal_notes(owner_id, pinned DESC, updated_at DESC, id DESC);

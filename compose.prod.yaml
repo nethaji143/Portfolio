@@ -1,0 +1,5 @@
+# Explicit -f compose.yaml -f compose.prod.yaml skips the development override.
+services:
+  app:
+    environment:
+      PORTFOLIO_SWAGGER_ENABLED: "false"

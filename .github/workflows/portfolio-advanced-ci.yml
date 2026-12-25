@@ -30,9 +30,10 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
+          package-manager-cache: false
 
       - name: Install Linux browser dependencies and GPG
         run: |
@@ -139,6 +140,13 @@ jobs:
                   out.write("\n### Release gate failures\n")
                   for problem in problems:
                       out.write(f"- {problem}\n")
+          if results.get("Container image vulnerability scan") == "FAIL":
+              scan = report.parent / "container-scan.log"
+              if scan.is_file():
+                  # The QA data is synthetic. Surface the scanner output in
+                  # workflow logs as well as the uploaded evidence.
+                  print("Container scan details:")
+                  print(scan.read_text(errors="replace"), flush=True)
           if problems:
               raise SystemExit("\n".join(problems))
           print("All required automated QA stages passed.")
@@ -164,11 +172,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Flutter stable SDK
+      - name: Install pinned Flutter 3.50.4 SDK
         run: |
           sudo apt-get update
           sudo apt-get install -y curl git unzip xz-utils zip libglu1-mesa
-          git clone --depth 1 --branch stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter-sdk"
+          git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter-sdk"
           echo "$RUNNER_TEMP/flutter-sdk/bin" >> "$GITHUB_PATH"
 
       - name: Analyze actual application source

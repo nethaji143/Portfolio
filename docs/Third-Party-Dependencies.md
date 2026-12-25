@@ -3,14 +3,16 @@ Declared versions from the source. Transitive resolved versions and vulnerabilit
 
 | Component | Declared version | Use | License / official source |
 |---|---|---|---|
-| Java | 17 target | Backend runtime | OpenJDK GPLv2 + Classpath Exception; https://adoptium.net/ |
+| Java | 17 target; eclipse-temurin:17-jre-noble | Backend runtime (Ubuntu 24.04 LTS, patched packages) | OpenJDK GPLv2 + Classpath Exception; https://adoptium.net/ |
 | Maven | 3.9 image | Build | Apache-2.0; https://maven.apache.org/ |
 | Spring Boot parent | 4.2.1 | dependency management, web, JDBC, test | Apache-2.0; https://spring.io/projects/spring-boot |
 | Spring Framework/Tomcat/Jackson/Hikari | Boot BOM | web, JSON, connection pool | see BOM and resolved licenses |
+| Ubuntu runtime OS | 24.04 LTS; minimum glibc 2.39-0ubuntu8.13 and shadow 1:4.13+dfsg1-4ubuntu3.4 | JRE system packages and CA certificates; see CI-README.md | https://ubuntu.com/security |
 | PostgreSQL | 17 image; JDBC 42.7.15 | persistence | PostgreSQL License; https://www.postgresql.org/ |
 | springdoc-openapi-starter-webmvc-ui | 3.3.1 | OpenAPI and Swagger UI | Apache-2.0; https://springdoc.org/ |
 | Apache POI poi-ooxml | 5.5.1 | XLSX parsing/export | Apache-2.0; https://poi.apache.org/ |
-| Flutter / Dart | SDK range >=3.3.0 <4.0.0 | native UI | BSD-3-Clause; https://flutter.dev/ |
+| Flutter / Dart | Flutter >=3.47.0 (CI: 3.50.4); Dart >=3.3.0 <4.0.0 | native UI | BSD-3-Clause; https://flutter.dev/ |
+| material_ui | 1.0.0 | Flutter Material widgets | https://pub.dev/packages/material_ui/versions/1.0.0 |
 | http | ^1.3.0 | Flutter HTTP requests | BSD-3-Clause; https://pub.dev/packages/http |
 | url_launcher | ^6.3.1 | Open full web workspace | BSD-3-Clause; https://pub.dev/packages/url_launcher |
 | msix | 3.18.0 Windows release script | Store packaging | inspect https://pub.dev/packages/msix/license |

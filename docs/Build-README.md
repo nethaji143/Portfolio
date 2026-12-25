@@ -116,9 +116,11 @@ java -jar backend/target/portfolio-0.3.1.jar
 
 The database and role both default to `portfolio`. Supply `POSTGRES_PASSWORD`
 and, for an empty database, `PORTFOLIO_ADMIN_PASSWORD` in the process environment.
-For the VM deployment image, run `docker compose build app` from `Portfolio/`
+For the VM deployment image, run `docker compose build --pull --no-cache app` from `Portfolio/`
 after preparing `.env` as described in the deployment guide. The Dockerfile
-builds the JAR using Maven and packages it with a Java 17 runtime.
+builds the JAR using Maven and packages it with a Java 17 runtime on Ubuntu 24.04 LTS. Runtime OS
+packages are updated while building; minimum known fixed package versions
+are checked. See [CI-README.md](CI-README.md) for the scan results and gate.
 
 ## Web app build, deployment and installation
 
@@ -129,7 +131,8 @@ volume. See [Deployment-README.md](Deployment-README.md) for the VM and HTTPS
 setup. From the `Portfolio/` directory of the running deployment:
 
 ```bash
-docker compose up -d --build app
+docker compose build --pull --no-cache app
+docker compose up -d app
 docker compose ps
 curl -fsS http://127.0.0.1:8080/portfolio.webmanifest
 curl -fsS http://127.0.0.1:8080/portfolio-worker.js -o /dev/null
@@ -159,7 +162,7 @@ does not cache pages, API responses, or credentials.
 
 ## 2. Prepare Flutter on each build host
 
-Install Flutter stable and the platform tools below. From `Portfolio/flutter/`,
+Install Flutter 3.50.4 (the CI reference SDK), or a compatible stable Flutter version >=3.47.0, and the platform tools below. From `Portfolio/flutter/`,
 generate only the targets you need. For example, on the Mac:
 
 ```bash

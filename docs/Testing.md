@@ -18,10 +18,19 @@ The API suite now also checks a second pre-block token that was unused during th
 
 Additional passes include legacy login, entry and note migration, workbook import, formulas, Swagger, vault functions, database storage checks and restart. A PostgreSQL dump restored to a second database with identical counts for members (5), financial items (15), notes (2), connections (1) and vaults (4). OSV returned zero advisory matches for 105 resolved Maven coordinates, including test dependencies. This check covers only the versions and advisory data at scan time.
 
+## GitHub advanced QA #1 (25 December 2026)
+The uploaded evidence from commit c0aee36 confirms 16 PASS stages, 1 FAIL and
+3 BLOCKED stages. PostgreSQL migration, Java 17 build, both browser UI runs,
+extended API security, storage, restart and encrypted database backup/restore
+passed. The resolved Maven OSV scan passed; the final image scan reported 11
+HIGH and no CRITICAL findings in Ubuntu 26.04 and its bundled Pebble binary.
+The separate Flutter job failed static analysis before web compilation.
+See [CI-README.md](CI-README.md) for the exact findings and follow-up patch.
+The original results are not evidence that the patched image passes.
+
 ## Pending before production
 
-- Run the complete Mac Docker workflow on Java 17 and scan the resulting image with Trivy. The hosted environment lacked Docker.
-- Repeat GPG backup encryption and decryption on a host supporting GPG agent sockets. The local agent could not create a socket.
+- Rerun hosted checks and the complete Mac Docker workflow against the patched runtime; require a passing Trivy HIGH/CRITICAL gate. The first hosted run passed GPG encrypt/decrypt; confirm again after rebuilding.
 - Test live services with dedicated read-only credentials, Flutter analysis, native installers and physical devices. WebKit does not certify Safari or iOS.
 - Recheck Safari with rapid scope changes and permission changes. The screenshot alone did not identify the original failed HTTP request. Record its path and status if it recurs, omitting sensitive headers.
 

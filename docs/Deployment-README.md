@@ -21,7 +21,8 @@ Install Docker Engine and Compose plugin following https://docs.docker.com/engin
 cp -n .env.example .env
 chmod 600 .env
 # edit .env: unique POSTGRES_PASSWORD, PORTFOLIO_ADMIN_PASSWORD (12+ chars)
-docker compose up -d --build
+docker compose build --pull --no-cache app
+docker compose up -d
 docker compose ps
 docker compose logs --tail=100 app db
 curl -fsS http://127.0.0.1:8080/api/version
@@ -31,7 +32,7 @@ Expected DB healthy, app on 8080, version 0.3.1. Bootstrap user created only if 
 ## Upgrade v0.2 with existing data
 1. Keep original project name/directory and existing .env passwords. Do not overwrite .env or volume. Record `docker compose ls` and `docker volume ls`. Backup (see Backup-and-Recovery.md); validate restore first. If directory changes, use same `-p portfolio` (replace with actual existing name) consistently and existing volume.
 2. Extract new ZIP separately, then copy updated files into the original project directory, including new override files. Keep prior source ZIP and .env. Append optional new config only; do not reset existing credentials. The app runs additive DDL and records 0.3.1 in schema_releases. Legacy entries get INR since v0.2 was INR-only.
-3. Replay `docker compose up -d --build` in same project. No `down -v`. DB recreation for port mapping preserves the existing volume. In case of failure, stop app, restore earlier application files and rebuild against same DB; additive schema retained. Do not overwrite database unless recovery explicitly authorized.
+3. Rebuild with `docker compose build --pull --no-cache app` and run `docker compose up -d` in same project. No `down -v`. DB recreation for port mapping preserves the existing volume. In case of failure, stop app, restore earlier application files and rebuild against same DB; additive schema retained. Do not overwrite database unless recovery explicitly authorized.
 4. Verify login, old entries/Notes and new modules. Reconcile legacy amounts vs detailed records before interpreting totals.
 
 ## Development database access — DBeaver
@@ -50,7 +51,8 @@ docker compose exec db psql -U portfolio -d portfolio -c 'SELECT * FROM schema_r
 ## Final production mode
 Explicitly name both files to skip automatic dev override:
 ```bash
-docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+docker compose -f compose.yaml -f compose.prod.yaml build --pull --no-cache app
+docker compose -f compose.yaml -f compose.prod.yaml up -d
 docker compose -f compose.yaml -f compose.prod.yaml ps
 docker compose -f compose.yaml -f compose.prod.yaml port db 5432
 ```
@@ -63,4 +65,4 @@ docker compose restart app
 docker compose stop
 docker compose up -d
 ```
-App restart invalidates in-memory login sessions. Always preserve volumes. Backup and restore instructions in Backup-and-Recovery.md. Test matrix in Testing.md. Mac M5 and Ubuntu Docker execution of 0.3 remains to be verified.
+App restart invalidates in-memory login sessions. Always preserve volumes. Backup and restore instructions in Backup-and-Recovery.md. Test matrix in Testing.md. See Testing.md for historical evidence; after the Docker/Flutter QA remediation, verify the rebuilt image on the hosted runner and Mac M5 before deployment. Rebuild and re-scan on a regular schedule to pick up security fixes.

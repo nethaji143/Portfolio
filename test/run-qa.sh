@@ -70,7 +70,7 @@ if ! dc up -d --wait db >"$QA_OUTPUT/db-start.log" 2>&1; then record "Start isol
 record "Start isolated PostgreSQL" PASS db-start.log
 if ! { dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/tests/fixtures/v0.2-schema.sql" && dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/tests/fixtures/v0.2-dummy-rows.sql"; } >"$QA_OUTPUT/seed.log" 2>&1; then record "Seed synthetic v0.2 schema" FAIL seed.log; exit 1; fi
 record "Seed synthetic v0.2 schema" PASS seed.log
-if ! dc build --no-cache app >"$QA_OUTPUT/build.log" 2>&1; then record "Java 17 Docker Maven build and unit tests" FAIL build.log; exit 1; fi
+if ! dc build --pull --no-cache app >"$QA_OUTPUT/build.log" 2>&1; then record "Java 17 Docker Maven build and unit tests" FAIL build.log; exit 1; fi
 record "Java 17 Docker Maven build and unit tests" PASS build.log
 wait_app(){ for i in $(seq 1 90); do if curl -fsS --max-time 2 "$PORTFOLIO_TEST_URL/api/version" >/dev/null 2>&1; then return 0; fi; sleep 2; done; return 1; }
 if ! dc up -d app >"$QA_OUTPUT/app-start.log" 2>&1 || ! wait_app; then record "Start QA app and migrate v0.2 data" FAIL app-start.log; exit 1; fi
@@ -131,7 +131,7 @@ backup_restore(){
 run "Database backup and restore into second QA database" backup-restore.log backup_restore
 if ! command -v gpg >/dev/null; then record "Encrypted backup round trip" BLOCKED "GPG not installed"; fi
 # Resolve the actual Maven tree in the Java 17 builder; query OSV. No project/source changes.
-if docker build --target build -t "$QA_PROJECT-builder:qa" "$QA_SOURCE/backend" >"$QA_OUTPUT/builder.log" 2>&1 &&
+if docker build --pull --target build -t "$QA_PROJECT-builder:qa" "$QA_SOURCE/backend" >"$QA_OUTPUT/builder.log" 2>&1 &&
    docker run --rm "$QA_PROJECT-builder:qa" mvn -B -Dstyle.color=never dependency:tree >"$QA_OUTPUT/maven-tree.log" 2>&1; then
   run "Resolved Maven dependency advisory scan (OSV)" dependency-scan.log python3 "$HERE/tests/osv.py"
 else record "Resolved Maven dependency advisory scan (OSV)" BLOCKED maven-tree.log; fi

@@ -69,3 +69,5 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `tests/fixtures/v0.2-dummy-rows.sql` | Synthetic migration test data only |
 | `tests/fixtures/v0.2-schema.sql` | Original DDL for migration regression |
 | `tests/smoke.py` | Disposable REST smoke tests |
+
+- [Life Planner](Life-Planner.md) — tasks, topics, goals, habits, learning sessions and current limitations.

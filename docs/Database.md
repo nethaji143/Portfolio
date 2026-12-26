@@ -33,3 +33,8 @@ SELECT table_name FROM information_schema.tables WHERE table_schema='public';
 SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname='public';
 ```
 DBeaver on development: jdbc:postgresql://127.0.0.1:5432/portfolio. Do not query or export pass_hash or secret_envelope. No database port publish in production.
+
+
+## Life Planner (schema release 0.4.0)
+
+The additive `planner_*` tables store member-private tasks, topics, goals, habits, habit check-ins and learning sessions. Foreign keys cascade with member deletion; topic links are owner-aware. `personal_notes` receives nullable task/topic/goal relationship columns as groundwork for future Notes linking. See [Life Planner](Life-Planner.md) for field semantics and endpoint usage.

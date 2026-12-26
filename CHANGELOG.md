@@ -1,3 +1,10 @@
+## 0.4.0 • 26 December 2026
+
+- Added owner-private Life Planner APIs and additive PostgreSQL tables for tasks, topics, goals, habits, habit logs and learning sessions.
+- Added Flutter Life Planner entry point with Today, Topics, Goals and Habits tabs; task creation/completion and habit check-ins.
+- Added Planner API validation tests and documented current UI/API coverage and limitations.
+- Preserved existing finance, Notes and family financial-sharing boundaries.
+
 ## 0.3.1 • 25 December 2026
 
 - Blocking a non-admin increments a PostgreSQL session counter atomically. Every authenticated request checks the counter. Unblocking requires a new login. The additive migration retains existing records.

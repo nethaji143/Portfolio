@@ -20,3 +20,20 @@ Status: release candidate source; see Testing.md and Release-Notes.md before dep
 | 15 | Architecture/build/testing | Modular monolith; preserve v0.2 records; dev/prod configs; platform workflows; no release before target validation. |
 
 See [Business Rules](Business-Rules.md) for cross-cutting requirements.
+
+
+## 16. Life Planner & learning (v0.4.0)
+
+| Area | Acceptance criterion |
+|---|---|
+| Today & tasks | Owner-private tasks with due date, optional schedule, priority and lifecycle status; Today returns progress summary. |
+| Calendar groundwork | Tasks support scheduled start/end timestamps and date filters; full week/month calendar UI is future work. |
+| Topics | Members can create subject/subtopic hierarchies, categorize them and track status/target dates. |
+| Goals | Members can define categorized goals, target dates and 0–100 manual progress. |
+| Habits | Members can define recurring frequency and record one completion state per date; archive preserves history. |
+| Learning sessions | Record topic-linked start/end timestamps and notes; report total session minutes. |
+| Reports | Summarize task creation/completion and learning time over 1–365 days. |
+| Privacy | Planner data is private to the authenticated member; financial family-view permission does not grant planner access. |
+| Migration | Additive/idempotent schema migration; no existing finance or Notes rows are removed. |
+
+See [Life Planner](Life-Planner.md) for endpoint contracts, data model, limitations and rollout.

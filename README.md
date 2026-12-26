@@ -1,4 +1,4 @@
-# Portfolio 0.3.1 — family finance workspace
+# Portfolio 0.4.0 — family finance & life workspace
 
 ## Testing and publication
 
@@ -28,6 +28,7 @@ Open http://127.0.0.1:8080 . DBeaver: `jdbc:postgresql://127.0.0.1:5432/portfoli
 - Excel template and customizable own-data export, validated preview and explicit import confirmation.
 - API dashboard (read-only provider calls; Zerodha, Binance, CoinGecko adapters; review snapshots before adding; live account tests pending).
 - Private ordinary Notes; experimental encrypted password vault under Notes, disabled by default.
+- Life Planner: Today tasks, topics/subtopics, goals, habits, learning sessions and productivity summaries. Planner records are private per member.
 - Swagger UI, audit events, versioned additive schema, dev/prod Compose.
 
 The web/PWA is the broadest client. Flutter source includes manual finance/profile/dashboard screens and existing legacy records/Notes. Advanced API, Excel, admin permission management and vault tools open in the web client; native builds are not yet verified. No payment execution, trading or automatic bank login.
@@ -35,7 +36,8 @@ The web/PWA is the broadest client. Flutter source includes manual finance/profi
 ## Documentation
 | File | Purpose |
 |---|---|
-| [PRD](docs/Portfolio-PRD.md) | 15 agreed topics and acceptance criteria |
+| [PRD](docs/Portfolio-PRD.md) | Product requirements and acceptance criteria |
+| [Life Planner](docs/Life-Planner.md) | Planner features, APIs, privacy and limitations |
 | [Architecture](docs/Architecture.md) | Modules, ownership, regional settings |
 | [Build](docs/Build-README.md) | Mac M5/Linux-first workflows, platform artifacts |
 | [Deployment](docs/Deployment-README.md) | Upgrade, local and VM deployment, DBeaver |

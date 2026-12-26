@@ -37,7 +37,7 @@ RUN set -eux; \
     test ! -L /usr/bin/pebble; \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY --from=build /app/target/portfolio-0.3.1.jar app.jar
+COPY --from=build /app/target/portfolio-0.4.0.jar app.jar
 USER 10001
 EXPOSE 8080
 ENTRYPOINT ["java","-jar","app.jar"]

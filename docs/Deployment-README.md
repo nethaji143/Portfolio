@@ -66,3 +66,8 @@ docker compose stop
 docker compose up -d
 ```
 App restart invalidates in-memory login sessions. Always preserve volumes. Backup and restore instructions in Backup-and-Recovery.md. Test matrix in Testing.md. See Testing.md for historical evidence; after the Docker/Flutter QA remediation, verify the rebuilt image on the hosted runner and Mac M5 before deployment. Rebuild and re-scan on a regular schedule to pick up security fixes.
+
+
+## v0.4.0 Life Planner upgrade
+
+Back up the existing PostgreSQL volume first. Deploy the v0.4.0 app with the existing project name, `.env` and volume; the application applies additive/idempotent `planner_*` DDL and records schema release `0.4.0`. Do not use `docker compose down -v`. Use the development Compose override for localhost-only DBeaver access; production Compose keeps PostgreSQL unpublished. See [Life Planner](Life-Planner.md) for APIs and known limitations.

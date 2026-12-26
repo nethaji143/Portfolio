@@ -35,3 +35,8 @@ The original results are not evidence that the patched image passes.
 - Recheck Safari with rapid scope changes and permission changes. The screenshot alone did not identify the original failed HTTP request. Record its path and status if it recurs, omitting sensitive headers.
 
 See [previous verification](Testing-v0.3.0.md) for historical context.
+
+
+## v0.4.0 Life Planner patch validation status
+
+Added `PlannerApiTest` covering blank titles, invalid priorities/statuses and invalid date rejection before database writes. Extended the existing QA smoke test to assert the version and planner owner isolation. **Execution is pending** in the current build environment because Maven and Flutter SDK are not installed there. Run `mvn test` from `backend/`, then `flutter test` and `flutter analyze` from `flutter/`, followed by `bash test/run-qa.sh` against the disposable QA database. Do not interpret added tests as passed tests.

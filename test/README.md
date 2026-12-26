@@ -1,4 +1,4 @@
-# Portfolio v0.3.1 — Mac QA runner
+# Portfolio v0.4.0 — Mac QA runner
 
 ## How to run on your MacBook Air M5
 Download and unzip this folder in Downloads. Keep Docker Desktop open. You need Docker Compose, Python 3, Node.js (with npm), curl, openssl; no Maven installation is required (Java 17/Maven run in Docker). Browser downloads and dependency scans require internet connectivity. GPG, Trivy and Flutter are optional: missing tools are reported as BLOCKED, not passed.

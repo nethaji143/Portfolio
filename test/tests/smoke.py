@@ -19,7 +19,7 @@ def req(path, token=None, method='GET', body=None, expected=200, raw=False, cont
 def login(user,password):return req('/api/login',method='POST',body={'username':user,'password':password})['token']
 def post(path,t,body,expected=200):return req(path,t,'POST',body,expected)
 def item(module,label,data,provider='Test'):return {'module':module,'label':label,'provider':provider,'data':data}
-assert req('/api/version')['version']=='0.3.1'
+assert req('/api/version')['version']=='0.4.0'
 req('/api/finance/items',expected=401)
 admin=login(os.environ.get('PORTFOLIO_TEST_ADMIN_USER','admin'),PASSWORD)
 if os.environ.get('PORTFOLIO_TEST_LEGACY_SEED')=='true':
@@ -31,6 +31,19 @@ post('/api/members',admin,{'username':user,'name':'Test member','password':pw})
 member=login(user,pw)
 uid=req('/api/me',member)['id']
 adminid=req('/api/me',admin)['id']
+# Life Planner: member-scoped records, task completion, topics, goals and habits.
+planner_topic=post('/api/planner/topics',admin,{'name':'Kafka','description':'Messaging','category':'LEARNING'})['id']
+planner_goal=post('/api/planner/goals',admin,{'title':'Complete Kafka learning','category':'LEARNING','targetDate':'2027-01-31','progress':10})['id']
+planner_task=post('/api/planner/tasks',admin,{'title':'Read consumer groups','description':'Study partitions','category':'LEARNING','priority':'HIGH','status':'OPEN','dueDate':__import__('datetime').date.today().isoformat(),'topicId':planner_topic,'goalId':planner_goal})['id']
+assert any(t['id']==planner_task for t in req('/api/planner/today',admin)['tasks'])
+assert req('/api/planner/tasks',member)==[] and req('/api/planner/topics',member)==[] and req('/api/planner/goals',member)==[]
+req('/api/planner/tasks/'+str(planner_task),admin,'PUT',{'title':'Read consumer groups','description':'Study partitions','category':'LEARNING','priority':'HIGH','status':'DONE','dueDate':__import__('datetime').date.today().isoformat(),'topicId':planner_topic,'goalId':planner_goal})
+assert req('/api/planner/today',admin)['progress']==100
+habit=post('/api/planner/habits',admin,{'name':'Read 20 minutes','frequency':'DAILY','category':'LEARNING'})['id']
+post('/api/planner/habits/'+str(habit)+'/check-ins?completed=true',admin,{})
+assert any(h['id']==habit and h['done_today'] for h in req('/api/planner/habits',admin))
+req('/api/planner/tasks/'+str(planner_task),member,'DELETE',expected=404)
+req('/api/planner/tasks',admin,'POST',{'title':'Bad priority','priority':'CRITICAL','status':'OPEN'},400)
 assert len(req('/api/members',member))==1
 stock=post('/api/finance/items',admin,item('STOCK','TEST STOCK',{'quantity':'2','average':'100','price':'150'}))['id']
 loan=post('/api/finance/items',admin,item('LOAN','TEST LOAN',{'type':'GOLD','principal':'12000','rate':'12','period':'ANNUAL','method':'SIMPLE','start':'2026-01-01','maturity':'2027-01-01','months':'12','outstanding':'10000','status':'ACTIVE'}))['id']

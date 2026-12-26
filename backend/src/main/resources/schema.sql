@@ -65,3 +65,63 @@ INSERT INTO schema_releases(version) VALUES ('0.3.0') ON CONFLICT DO NOTHING;
 -- A block invalidates every token issued in a previous session generation.
 ALTER TABLE members ADD COLUMN IF NOT EXISTS session_epoch BIGINT NOT NULL DEFAULT 0;
 INSERT INTO schema_releases(version) VALUES ('0.3.1') ON CONFLICT DO NOTHING;
+
+
+-- 0.4.0 Life Planner: additive tables; existing finance and Notes data remain untouched.
+CREATE TABLE IF NOT EXISTS planner_topics (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ parent_id BIGINT REFERENCES planner_topics(id) ON DELETE SET NULL,
+ name VARCHAR(120) NOT NULL, description VARCHAR(3000) NOT NULL DEFAULT '',
+ category VARCHAR(40) NOT NULL DEFAULT '', status VARCHAR(20) NOT NULL DEFAULT 'NOT_STARTED'
+   CHECK(status IN ('NOT_STARTED','IN_PROGRESS','COMPLETED','ON_HOLD')),
+ target_date DATE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ UNIQUE(owner_id,id)
+);
+CREATE INDEX IF NOT EXISTS planner_topics_owner_parent ON planner_topics(owner_id,parent_id,name);
+CREATE TABLE IF NOT EXISTS planner_goals (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ title VARCHAR(160) NOT NULL, description VARCHAR(3000) NOT NULL DEFAULT '', category VARCHAR(40) NOT NULL DEFAULT '',
+ status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE' CHECK(status IN ('ACTIVE','COMPLETED','PAUSED','CANCELLED')),
+ target_date DATE, progress SMALLINT NOT NULL DEFAULT 0 CHECK(progress BETWEEN 0 AND 100),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS planner_goals_owner_target ON planner_goals(owner_id,target_date);
+CREATE TABLE IF NOT EXISTS planner_tasks (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ title VARCHAR(160) NOT NULL, description VARCHAR(4000) NOT NULL DEFAULT '', category VARCHAR(40) NOT NULL DEFAULT '',
+ priority VARCHAR(10) NOT NULL DEFAULT 'NORMAL' CHECK(priority IN ('LOW','NORMAL','HIGH','URGENT')),
+ status VARCHAR(20) NOT NULL DEFAULT 'OPEN' CHECK(status IN ('OPEN','IN_PROGRESS','DONE','CANCELLED')),
+ due_date DATE, start_at TIMESTAMPTZ, end_at TIMESTAMPTZ,
+ recurrence VARCHAR(30) NOT NULL DEFAULT '', topic_id BIGINT, goal_id BIGINT REFERENCES planner_goals(id) ON DELETE SET NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), completed_at TIMESTAMPTZ,
+ CONSTRAINT planner_task_time_order CHECK(end_at IS NULL OR start_at IS NULL OR end_at>start_at),
+ FOREIGN KEY(owner_id,topic_id) REFERENCES planner_topics(owner_id,id) ON DELETE SET NULL (topic_id)
+);
+CREATE INDEX IF NOT EXISTS planner_tasks_owner_due ON planner_tasks(owner_id,due_date,status,priority);
+CREATE INDEX IF NOT EXISTS planner_tasks_owner_start ON planner_tasks(owner_id,start_at);
+CREATE TABLE IF NOT EXISTS planner_habits (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ name VARCHAR(120) NOT NULL, description VARCHAR(1000) NOT NULL DEFAULT '',
+ frequency VARCHAR(20) NOT NULL DEFAULT 'DAILY' CHECK(frequency IN ('DAILY','WEEKDAYS','WEEKLY','CUSTOM')),
+ category VARCHAR(40) NOT NULL DEFAULT '', active BOOLEAN NOT NULL DEFAULT true,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS planner_habits_owner_active ON planner_habits(owner_id,active,name);
+CREATE TABLE IF NOT EXISTS planner_habit_logs (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ habit_id BIGINT NOT NULL REFERENCES planner_habits(id) ON DELETE CASCADE,
+ log_date DATE NOT NULL, completed BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ UNIQUE(habit_id,log_date)
+);
+CREATE INDEX IF NOT EXISTS planner_habit_logs_owner_date ON planner_habit_logs(owner_id,log_date DESC);
+CREATE TABLE IF NOT EXISTS planner_sessions (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ topic_id BIGINT, title VARCHAR(160) NOT NULL, started_at TIMESTAMPTZ NOT NULL, ended_at TIMESTAMPTZ NOT NULL,
+ notes VARCHAR(2000) NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ CHECK(ended_at>started_at), FOREIGN KEY(owner_id,topic_id) REFERENCES planner_topics(owner_id,id) ON DELETE SET NULL (topic_id)
+);
+CREATE INDEX IF NOT EXISTS planner_sessions_owner_started ON planner_sessions(owner_id,started_at DESC);
+ALTER TABLE personal_notes ADD COLUMN IF NOT EXISTS task_id BIGINT REFERENCES planner_tasks(id) ON DELETE SET NULL;
+ALTER TABLE personal_notes ADD COLUMN IF NOT EXISTS topic_id BIGINT REFERENCES planner_topics(id) ON DELETE SET NULL;
+ALTER TABLE personal_notes ADD COLUMN IF NOT EXISTS goal_id BIGINT REFERENCES planner_goals(id) ON DELETE SET NULL;
+INSERT INTO schema_releases(version) VALUES ('0.4.0') ON CONFLICT DO NOTHING;

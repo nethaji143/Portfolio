@@ -11,7 +11,7 @@ import org.springframework.context.annotation.*;
 
 @Configuration
 class ApiDocumentation {
- @Bean OpenAPI portfolioOpenApi(){return new OpenAPI().info(new Info().title("Portfolio API").version("0.3.1").description("Private portfolio API. Sign in at POST /api/login and enter the returned bearer token."))
+ @Bean OpenAPI portfolioOpenApi(){return new OpenAPI().info(new Info().title("Portfolio API").version("0.4.0").description("Private portfolio API. Sign in at POST /api/login and enter the returned bearer token."))
   .components(new Components().addSecuritySchemes("bearer",new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer")))
   .addSecurityItem(new SecurityRequirement().addList("bearer"));}
 }

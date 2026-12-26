@@ -28,7 +28,7 @@ public class ProfileApi {
   if(db.update("UPDATE members SET family_view=?,blocked=?,session_epoch=session_epoch+CASE WHEN ? THEN 1 ELSE 0 END WHERE id=? AND NOT admin",p.familyView(),p.blocked(),p.blocked(),id)!=1)throw new ResponseStatusException(HttpStatus.NOT_FOUND);
   accounts.audit(admin.id(),"MEMBER_PERMISSION",Long.toString(id));return Map.of("ok",true);
  }
- @GetMapping("/version") public Map<String,String> version(){return Map.of("version","0.3.1");}
+ @GetMapping("/version") public Map<String,String> version(){return Map.of("version","0.4.0");}
  @GetMapping("/audit") public List<Map<String,Object>> audit(@RequestHeader(value="Authorization",required=false) String a){
   var m=accounts.auth(a);if(!m.admin())throw new ResponseStatusException(HttpStatus.FORBIDDEN);
   return db.queryForList("SELECT actor_id,action,target,created_at FROM audit_events ORDER BY id DESC LIMIT 200");

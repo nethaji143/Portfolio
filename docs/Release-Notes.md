@@ -1,3 +1,7 @@
+## 0.4.0 • 26 December 2026
+
+Life Planner foundation: Today tasks, task priorities/status, topic/subtopic management API, goals, habits and daily habit check-ins, learning session API, productivity summary API, owner-scoped schema and Flutter navigation. See [Life Planner](Life-Planner.md) for exact shipped scope and limitations.
+
 ## 0.3.1 • 25 December 2026
 
 - Blocking a non-admin increments a PostgreSQL session counter atomically. Every authenticated request checks the counter. Unblocking requires a new login. The additive migration retains existing records.

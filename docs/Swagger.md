@@ -12,3 +12,8 @@ Development: http://127.0.0.1:8080/swagger-ui/index.html and /v3/api-docs . Prod
 | Vault | GET /api/vault/status; GET/PUT /api/vault (experimental) |
 
 Scope defaults mine; family requires admin-granted read permission. 400 validation; 401 missing/expired/blocked; 403 permission/disabled; 404 object not owned; 409 duplicates/conflict; 429 throttled; 502 provider failure; 503 integration key missing. See actual OpenAPI JSON for request/response schemas; detailed error examples and per-operation descriptions still need expansion.
+
+
+## Life Planner
+
+Planner endpoints are documented in the generated OpenAPI from the `PlannerApi` controller. All require the standard Portfolio bearer token. See [Life Planner API table and examples](Life-Planner.md).

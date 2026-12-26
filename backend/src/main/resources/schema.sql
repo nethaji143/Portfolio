@@ -125,3 +125,18 @@ ALTER TABLE personal_notes ADD COLUMN IF NOT EXISTS task_id BIGINT REFERENCES pl
 ALTER TABLE personal_notes ADD COLUMN IF NOT EXISTS topic_id BIGINT REFERENCES planner_topics(id) ON DELETE SET NULL;
 ALTER TABLE personal_notes ADD COLUMN IF NOT EXISTS goal_id BIGINT REFERENCES planner_goals(id) ON DELETE SET NULL;
 INSERT INTO schema_releases(version) VALUES ('0.4.0') ON CONFLICT DO NOTHING;
+
+-- 0.5.0 Life Planner completion: recurrence instances, goal milestones and reminder metadata.
+ALTER TABLE planner_tasks ADD COLUMN IF NOT EXISTS recurrence_parent_id BIGINT REFERENCES planner_tasks(id) ON DELETE CASCADE;
+ALTER TABLE planner_tasks ADD COLUMN IF NOT EXISTS reminder_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS planner_tasks_recurrence_instance
+ ON planner_tasks(recurrence_parent_id,due_date) WHERE recurrence_parent_id IS NOT NULL AND due_date IS NOT NULL;
+CREATE TABLE IF NOT EXISTS planner_goal_milestones (
+ id BIGSERIAL PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ goal_id BIGINT NOT NULL REFERENCES planner_goals(id) ON DELETE CASCADE,
+ title VARCHAR(160) NOT NULL, due_date DATE, completed BOOLEAN NOT NULL DEFAULT false,
+ completed_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ UNIQUE(owner_id,id)
+);
+CREATE INDEX IF NOT EXISTS planner_milestones_goal ON planner_goal_milestones(owner_id,goal_id,due_date,id);
+INSERT INTO schema_releases(version) VALUES ('0.5.0') ON CONFLICT DO NOTHING;

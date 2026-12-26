@@ -17,17 +17,17 @@ class PlannerApiTest {
         api=new PlannerApi(db,accounts);
     }
     @Test void rejectsBlankTaskTitleBeforeDatabaseWrite() {
-        var input=new PlannerApi.Task(" ","","PERSONAL","NORMAL","OPEN",null,null,null,"",null,null);
+        var input=new PlannerApi.Task(" ","","PERSONAL","NORMAL","OPEN",null,null,null,"",null,null,null);
         assertThrows(ResponseStatusException.class,()->api.addTask("Bearer test-token",input));
         verifyNoInteractions(db);
     }
     @Test void rejectsUnknownTaskPriorityBeforeDatabaseWrite() {
-        var input=new PlannerApi.Task("Plan","","PERSONAL","CRITICAL","OPEN",null,null,null,"",null,null);
+        var input=new PlannerApi.Task("Plan","","PERSONAL","CRITICAL","OPEN",null,null,null,"",null,null,null);
         assertThrows(ResponseStatusException.class,()->api.addTask("Bearer test-token",input));
         verifyNoInteractions(db);
     }
     @Test void rejectsUnknownTaskStatusBeforeDatabaseWrite() {
-        var input=new PlannerApi.Task("Plan","","PERSONAL","NORMAL","WAITING",null,null,null,"",null,null);
+        var input=new PlannerApi.Task("Plan","","PERSONAL","NORMAL","WAITING",null,null,null,"",null,null,null);
         assertThrows(ResponseStatusException.class,()->api.addTask("Bearer test-token",input));
         verifyNoInteractions(db);
     }

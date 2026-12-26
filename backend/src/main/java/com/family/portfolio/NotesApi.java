@@ -1,5 +1,7 @@
 package com.family.portfolio;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
+@Tag(name = "Notes", description = "Private member notes with optional links to Life Planner tasks, topics and goals")
 @RequestMapping("/api/notes")
 public class NotesApi {
     private final JdbcTemplate db;
@@ -25,7 +28,7 @@ public class NotesApi {
             @RequestHeader(value = "Authorization", required = false) String authorization) {
         long owner = accounts.auth(authorization).id();
         return db.queryForList("""
-            SELECT id, title, body, pinned, updated_at
+            SELECT id, title, body, pinned, task_id, topic_id, goal_id, updated_at
             FROM personal_notes
             WHERE owner_id = ?
             ORDER BY pinned DESC, updated_at DESC, id DESC
@@ -56,6 +59,24 @@ public class NotesApi {
             UPDATE personal_notes SET title = ?, body = ?, pinned = ?, updated_at = now()
             WHERE id = ? AND owner_id = ?
             """, note.title(), note.body(), note.pinned(), id, owner));
+    }
+
+    public record NoteLinks(Long taskId, Long topicId, Long goalId) {}
+
+    @Operation(summary = "Link a note to planner records", description = "Each optional task, topic and goal must belong to the authenticated member.")
+    @PutMapping("/{id}/links")
+    public Map<String, Boolean> updateLinks(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable long id, @RequestBody NoteLinks links) {
+        long owner = accounts.auth(authorization).id();
+        if (links.taskId() != null && db.queryForObject("SELECT count(*) FROM planner_tasks WHERE id=? AND owner_id=?", Long.class, links.taskId(), owner) == 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Task not found");
+        if (links.topicId() != null && db.queryForObject("SELECT count(*) FROM planner_topics WHERE id=? AND owner_id=?", Long.class, links.topicId(), owner) == 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Topic not found");
+        if (links.goalId() != null && db.queryForObject("SELECT count(*) FROM planner_goals WHERE id=? AND owner_id=?", Long.class, links.goalId(), owner) == 0)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Goal not found");
+        int changed = db.update("UPDATE personal_notes SET task_id=?,topic_id=?,goal_id=?,updated_at=now() WHERE id=? AND owner_id=?", links.taskId(), links.topicId(), links.goalId(), id, owner);
+        return changed(changed);
     }
 
     @DeleteMapping("/{id}")

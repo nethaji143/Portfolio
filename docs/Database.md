@@ -6,7 +6,7 @@ Engine: PostgreSQL 17 (Compose tag postgres:17 selects installed patch; live smo
 |---|---|---|
 | members | id bigint; username text; display_name text; pass_hash text; admin boolean; email varchar(254); phone varchar(40); country char(2); currency char(3); family_view boolean; blocked boolean | id PK; username UNIQUE |
 | entries | id bigint; owner_id bigint; kind text; title/platform text; amount/invested numeric(18,2); due_date date; notes text; shared boolean; updated_at timestamptz; currency char(3) | id PK; owner_id FK members; entries_owner_id_idx(owner_id,updated_at DESC) |
-| personal_notes | id bigint; owner_id bigint; title varchar(120); body varchar(20000); pinned boolean; updated_at timestamptz | id PK; owner_id FK; personal_notes_owner_order(owner_id,pinned DESC,updated_at DESC,id DESC) |
+| personal_notes | id bigint; owner_id bigint; title varchar(120); body varchar(20000); pinned boolean; task_id/topic_id/goal_id nullable planner links; updated_at timestamptz | id PK; owner_id FK; personal_notes_owner_order(owner_id,pinned DESC,updated_at DESC,id DESC) |
 | financial_items | id bigint; owner_id bigint; module varchar(20); currency char(3); label varchar(160); provider varchar(120); data jsonb; updated_at timestamptz; source varchar(30); external_id varchar(200) | id PK; owner_id FK; financial_items_owner_module(owner_id,module,updated_at DESC); partial UNIQUE(owner_id,source,external_id) where external_id not null (reserved for automatic sync) |
 | api_connections | id bigint; owner_id bigint; provider varchar(30); label varchar(120); secret_envelope text; enabled boolean; expires_at/last_sync timestamptz; status varchar(30); last_error varchar(250); updated_at timestamptz | id PK; owner_id FK; api_connections_owner(owner_id) |
 | vault_envelopes | owner_id bigint; revision bigint; envelope text; updated_at timestamptz | owner_id PK/FK members; optimistic revision |
@@ -35,6 +35,6 @@ SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname='public';
 DBeaver on development: jdbc:postgresql://127.0.0.1:5432/portfolio. Do not query or export pass_hash or secret_envelope. No database port publish in production.
 
 
-## Life Planner (schema release 0.4.0)
+## Life Planner (schema releases 0.4.0 and 0.5.0)
 
-The additive `planner_*` tables store member-private tasks, topics, goals, habits, habit check-ins and learning sessions. Foreign keys cascade with member deletion; topic links are owner-aware. `personal_notes` receives nullable task/topic/goal relationship columns as groundwork for future Notes linking. See [Life Planner](Life-Planner.md) for field semantics and endpoint usage.
+The additive `planner_*` tables store member-private tasks, topics, goals, goal milestones, habits, habit check-ins and learning sessions. v0.5.0 adds task recurrence-parent and reminder timestamps plus milestone storage. Foreign keys cascade with member deletion; topic/goal/note relationships are owner-validated by APIs. See [Life Planner](Life-Planner.md) for field semantics and endpoint usage.

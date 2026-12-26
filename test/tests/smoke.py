@@ -19,7 +19,10 @@ def req(path, token=None, method='GET', body=None, expected=200, raw=False, cont
 def login(user,password):return req('/api/login',method='POST',body={'username':user,'password':password})['token']
 def post(path,t,body,expected=200):return req(path,t,'POST',body,expected)
 def item(module,label,data,provider='Test'):return {'module':module,'label':label,'provider':provider,'data':data}
-assert req('/api/version')['version']=='0.4.0'
+assert req('/api/version')['version']=='0.5.0'
+openapi=req('/v3/api-docs')
+assert any(tag.get('name')=='Life Planner' for tag in openapi.get('tags',[]))
+assert '/api/planner/calendar' in openapi.get('paths',{}) and '/api/notes/{id}/links' in openapi.get('paths',{})
 req('/api/finance/items',expected=401)
 admin=login(os.environ.get('PORTFOLIO_TEST_ADMIN_USER','admin'),PASSWORD)
 if os.environ.get('PORTFOLIO_TEST_LEGACY_SEED')=='true':
@@ -42,6 +45,17 @@ assert req('/api/planner/today',admin)['progress']==100
 habit=post('/api/planner/habits',admin,{'name':'Read 20 minutes','frequency':'DAILY','category':'LEARNING'})['id']
 post('/api/planner/habits/'+str(habit)+'/check-ins?completed=true',admin,{})
 assert any(h['id']==habit and h['done_today'] for h in req('/api/planner/habits',admin))
+assert any(h['id']==habit and h['streak']>=1 for h in req('/api/planner/habits',admin))
+req('/api/planner/habits/'+str(habit),admin,'PUT',{'name':'Read 30 minutes','frequency':'WEEKDAYS','category':'LEARNING'})
+assert any(t['id']==planner_task for t in req('/api/planner/calendar?from='+__import__('datetime').date.today().isoformat()+'&to='+__import__('datetime').date.today().isoformat(),admin)['tasks'])
+recurring=post('/api/planner/tasks',admin,{'title':'Weekly review','priority':'NORMAL','status':'OPEN','dueDate':__import__('datetime').date.today().isoformat(),'recurrence':'WEEKLY'})['id']
+completed=post('/api/planner/tasks/'+str(recurring)+'/complete',admin,{})
+assert completed['ok'] and completed['nextTaskId']>0
+milestone=post('/api/planner/goals/'+str(planner_goal)+'/milestones',admin,{'title':'Finish Kafka basics','dueDate':'2027-01-15'})['id']
+assert any(m['id']==milestone for m in req('/api/planner/goals/'+str(planner_goal)+'/milestones',admin))
+req('/api/planner/goals/'+str(planner_goal)+'/milestones/'+str(milestone),admin,'PUT',{'title':'Finish Kafka basics','dueDate':'2027-01-15','completed':True})
+reminder=post('/api/planner/tasks',admin,{'title':'Reminder test','dueDate':__import__('datetime').date.today().isoformat(),'reminderAt':(__import__('datetime').datetime.now(__import__('datetime').timezone.utc)+__import__('datetime').timedelta(minutes=30)).isoformat()})['id']
+assert any(r['id']==reminder for r in req('/api/planner/reminders?days=1',admin))
 req('/api/planner/tasks/'+str(planner_task),member,'DELETE',expected=404)
 req('/api/planner/tasks',admin,'POST',{'title':'Bad priority','priority':'CRITICAL','status':'OPEN'},400)
 assert len(req('/api/members',member))==1
@@ -68,6 +82,8 @@ assert req('/api/finance/items?scope=family&module=STOCK',member)[0]['id']==stoc
 req('/api/members/'+str(uid)+'/permissions',admin,'PUT',{'familyView':False,'blocked':False})
 assert not req('/api/finance/items?scope=family&module=STOCK',member)
 note=post('/api/notes',admin,{'title':'private test','body':'dummy','pinned':True},201)['id']
+req('/api/notes/'+str(note)+'/links',admin,'PUT',{'taskId':planner_task,'topicId':planner_topic,'goalId':planner_goal})
+assert any(n['id']==note and n['topic_id']==planner_topic for n in req('/api/notes',admin))
 assert not req('/api/notes',member)
 req('/api/notes/'+str(note),member,'DELETE',expected=404)
 post('/api/finance/items',member,item('STOCK','Bad',{'quantity':'-2','average':'1'}),400)

@@ -40,3 +40,17 @@ See [previous verification](Testing-v0.3.0.md) for historical context.
 ## v0.4.0 Life Planner patch validation status
 
 Added `PlannerApiTest` covering blank titles, invalid priorities/statuses and invalid date rejection before database writes. Extended the existing QA smoke test to assert the version and planner owner isolation. **Execution is pending** in the current build environment because Maven and Flutter SDK are not installed there. Run `mvn test` from `backend/`, then `flutter test` and `flutter analyze` from `flutter/`, followed by `bash test/run-qa.sh` against the disposable QA database. Do not interpret added tests as passed tests.
+
+
+## v0.5.0 Life Planner verification
+
+- Backend: `cd backend && mvn test` (includes task validation and planner API tests).
+- Frontend syntax: `node --check backend/src/main/resources/static/planner.js` and `node --check backend/src/main/resources/static/app.js`.
+- Database: start disposable PostgreSQL and apply `schema.sql`; verify `schema_releases` includes `0.5.0`, planner tables and recurrence/milestone indexes.
+- API: authenticate, then test Today, calendar (week and month), CRUD for tasks/topics/goals/habits, recurring completion idempotency, milestone CRUD, sessions, reports, reminders and note links.
+- Isolation: create a second member and verify all planner endpoints return only the authenticated member's rows; cross-owner note links and topic/goal references must be rejected.
+- Browser: sign in, open Life Planner, switch all tabs, resize to mobile width, create/edit/delete a task and verify the existing Notes/finance modules remain available.
+- Flutter: `cd flutter && flutter analyze && flutter test`; run on macOS and an Android emulator/device.
+- Release: run the full QA script against a disposable deployment; do not use production family data for destructive tests.
+
+Execution results must be recorded in the release checklist; commands listed here are test instructions, not a claim that each environment-specific test was executed in patch preparation.

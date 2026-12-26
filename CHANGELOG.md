@@ -1,3 +1,10 @@
+## 0.5.0 • 26 December 2026
+
+- Expanded Life Planner with responsive web UI, Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports and Notes navigation.
+- Added scheduled task fields, calendar range API, supported recurrence generation on completion, goal milestones, habit updates/streaks and reminder queries.
+- Added owner-validated Notes-to-planner relationship API and updated Swagger/OpenAPI documentation.
+- Added additive PostgreSQL schema release 0.5.0; existing financial and Notes data is retained.
+
 ## 0.4.0 • 26 December 2026
 
 - Added owner-private Life Planner APIs and additive PostgreSQL tables for tasks, topics, goals, habits, habit logs and learning sessions.

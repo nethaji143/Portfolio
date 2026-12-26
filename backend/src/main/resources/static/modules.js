@@ -36,7 +36,7 @@ async function refreshV3(){
  // overview above legacy records
  $('legacyPanel').before(v3);
 }
-async function openModule(m){activeModule=m;$('legacyPanel').hidden=true;$('add').hidden=true;$('heading').textContent=m.title;await renderModule();}
+async function openModule(m){$('plannerBtn')?.classList.remove('active');activeModule=m;$('legacyPanel').hidden=true;$('add').hidden=true;$('heading').textContent=m.title;await renderModule();}
 async function renderModule(){
  const m=activeModule;if(!m)return;
  const rev=scopeRevision;const rows=await api('/finance/items?scope='+scope+'&module='+m.key);if(rev!==scopeRevision||activeModule!==m)return;

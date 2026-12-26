@@ -14,7 +14,7 @@ services:
       retries: 20
     restart: unless-stopped
   app:
-    image: portfolio-app:0.4.0
+    image: portfolio-app:0.5.0
     build: ./backend
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password}

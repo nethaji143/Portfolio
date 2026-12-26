@@ -1,4 +1,4 @@
-# Portfolio 0.4.0 — family finance & life workspace
+# Portfolio 0.5.0 — family finance & life workspace
 
 ## Testing and publication
 
@@ -71,3 +71,8 @@ Portfolio/
 ```
 
 See [file inventory](docs/README.md) for every path. Never store production secrets in this ZIP. See [testing](docs/Testing.md) for exact executed and pending checks.
+
+
+## Life Planner
+
+Portfolio includes a private Life Planner workspace in the web/PWA and Flutter clients. Open **Life Planner** in the sidebar to use Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports and the existing Notes module. See [Life Planner documentation](docs/Life-Planner.md) and [Swagger documentation](docs/Swagger.md).

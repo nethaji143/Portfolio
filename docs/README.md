@@ -19,7 +19,8 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `backend/src/main/java/com/family/portfolio/FinanceMath.java` | Java backend: FinanceMath |
 | `backend/src/main/java/com/family/portfolio/FinanceService.java` | Java backend: FinanceService |
 | `backend/src/main/java/com/family/portfolio/IntegrationApi.java` | Java backend: IntegrationApi |
-| `backend/src/main/java/com/family/portfolio/NotesApi.java` | Java backend: NotesApi |
+| `backend/src/main/java/com/family/portfolio/NotesApi.java` | Java backend: NotesApi and planner-note links |
+| `backend/src/main/java/com/family/portfolio/PlannerApi.java` | Java backend: Life Planner API |
 | `backend/src/main/java/com/family/portfolio/PortfolioApi.java` | Java backend: PortfolioApi |
 | `backend/src/main/java/com/family/portfolio/PortfolioApplication.java` | Java backend: PortfolioApplication |
 | `backend/src/main/java/com/family/portfolio/ProfileApi.java` | Java backend: ProfileApi |
@@ -35,6 +36,7 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `backend/src/main/resources/static/index.html` | Web/PWA asset: index.html |
 | `backend/src/main/resources/static/install.js` | Web/PWA asset: install.js |
 | `backend/src/main/resources/static/modules.js` | Web/PWA asset: modules.js |
+| `backend/src/main/resources/static/planner.js` | Web/PWA asset: Life Planner UI |
 | `backend/src/main/resources/static/portfolio-worker.js` | Web/PWA asset: portfolio-worker.js |
 | `backend/src/main/resources/static/portfolio.webmanifest` | Web/PWA asset: portfolio.webmanifest |
 | `backend/src/main/resources/static/style.css` | Web/PWA asset: style.css |
@@ -70,4 +72,5 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `tests/fixtures/v0.2-schema.sql` | Original DDL for migration regression |
 | `tests/smoke.py` | Disposable REST smoke tests |
 
-- [Life Planner](Life-Planner.md) — tasks, topics, goals, habits, learning sessions and current limitations.
+
+- [Life Planner](Life-Planner.md) — feature scope, workflows, API contract, recurrence and privacy.

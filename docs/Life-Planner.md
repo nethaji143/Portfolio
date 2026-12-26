@@ -1,41 +1,55 @@
-# Life Planner — v0.4.0
+# Life Planner — Portfolio v0.5.0
 
-## Purpose
-Life Planner is an owner-private productivity workspace inside Portfolio. It complements, and does not replace, financial records or private Notes. All planner endpoints require the same Portfolio bearer session as the rest of the API. Data is scoped to the authenticated member; family financial sharing does not expose planner records.
+## Overview
+Life Planner is a responsive web/PWA workspace and a Flutter module inside Portfolio. It is backed by the same Java 17 / Spring Boot API and PostgreSQL database as the finance application. It is private to the authenticated member; family-finance viewing permissions do not grant access to another member's planner records.
 
-## First release scope
+## Release plan and completion status
 
-- **Today:** tasks due today or scheduled to start today, priority ordering, completion count and progress percentage.
-- **Tasks:** title, description, category, priority, status, due date, optional start/end time, recurrence label, optional topic and goal links. Status values: `OPEN`, `IN_PROGRESS`, `DONE`, `CANCELLED`. Priority values: `LOW`, `NORMAL`, `HIGH`, `URGENT`.
-- **Topics:** editable subject hierarchy through `parentId`, description, category, status and target date. Suggested starter categories include Software Engineering, AI & Learning, Portfolio Project, Finance and Personal; these are not hard-coded.
-- **Goals:** title, description, category, status, target date and manual progress percentage.
-- **Habits:** daily/weekday/weekly/custom frequency, category, active state and dated check-ins. A habit is archived by deactivation rather than deleting its history.
-- **Learning sessions:** topic-linked start/end timestamps and notes, with a 200-session history limit in the client-facing API response (latest 200).
-- **Reports:** task created/completed counts and learning session minutes for a requested period (1–365 days).
+1. **Website-style UI** — delivered in the responsive Portfolio web/PWA: Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports and Notes navigation; responsive sidebar/tab layout; task and productivity cards; mobile overflow navigation. Flutter retains native planner screens and a separate Notes screen. The shared REST API is the source of truth.
+2. **Core functionality** — delivered: task create/read/update/delete; completion; due-date and schedule filtering; weekly/monthly calendar ranges; DAILY/WEEKDAYS/WEEKLY/MONTHLY recurrence materialized on completion; topics and subtopics; goals and milestones; habit create/edit/check-in/archive; session capture; link existing Notes to task/topic/goal; reminder timestamp storage and due-reminder query.
+3. **Productivity** — delivered: Today progress, priority ordering, habit completion totals and current streak, learning-session history, goal progress/milestones and 30-day task/learning summary. Browser notifications are opt-in and work only while the Portfolio page is open in a supported browser; this is not a background push service and does not guarantee delivery when the browser is closed.
+4. **Full testing** — test coverage is included for validation, owner isolation, API smoke checks, frontend syntax and migration structure. Actual Maven/Flutter/PostgreSQL/Docker integration execution must be performed in the user's environment if those toolchains/services are not available in the patch preparation environment. Do not treat unexecuted tests as passing.
+5. **Release** — v0.5.0 migration is additive/idempotent; update the application image and preserve the existing PostgreSQL volume. Backup before deployment; never run `docker compose down -v` during an upgrade.
 
-The Flutter first screen currently exposes Today, Topics, Goals and Habits. Task creation and completion are available from Today. Calendar navigation, editing dialogs for all item types, recurrence generation, push/local notifications, rich habit streak calculation, milestone editing, and Notes linking UI are future increments; the database/API groundwork must not be mistaken for completed UI.
+## Web navigation
 
-## REST API
+- **Today** — completion progress, priority-sorted tasks, habit check-ins and browser-reminder opt-in.
+- **Calendar** — week and month task calendar. Tasks appear by due date or scheduled start date.
+- **Tasks** — create/edit/delete, status, category, priority, due date, scheduled start/end, recurrence and reminder time.
+- **Topics** — topic/subtopic hierarchy and learning session entry.
+- **Goals** — target date, progress and milestones.
+- **Habits** — frequency, check-ins, completion totals, streak and archive.
+- **Learning** — recorded sessions and notes.
+- **Reports** — task created/completed and learning session totals for the last 30 days.
+- **Notes** — opens the existing Portfolio Notes module; there is no duplicate Notebook store.
 
-All paths are prefixed `/api/planner` and require `Authorization: Bearer <token>`.
+## API contract
 
-| Method | Path | Description |
+All endpoints below require `Authorization: Bearer <Portfolio token>`. Dates use `YYYY-MM-DD`; timestamps should be ISO-8601 with an offset. The Swagger UI at `/swagger-ui/index.html` and JSON at `/v3/api-docs` are generated from the Spring controllers and DTOs. Development only: enable Swagger with `PORTFOLIO_SWAGGER_ENABLED=true`; production defaults it off.
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/today?date=YYYY-MM-DD` | Day tasks and completion summary |
-| GET | `/tasks?from=&to=&status=` | Filter tasks by due date/status |
-| POST | `/tasks` | Create task |
-| PUT/DELETE | `/tasks/{id}` | Update/delete own task |
-| GET/POST | `/topics` | List/create topics |
-| PUT/DELETE | `/topics/{id}` | Update/delete own topic |
-| GET/POST | `/goals` | List/create goals |
-| PUT/DELETE | `/goals/{id}` | Update/delete own goal |
-| GET/POST | `/habits` | List/create active habits |
-| POST | `/habits/{id}/check-ins?date=&completed=` | Upsert dated check-in |
-| DELETE | `/habits/{id}` | Deactivate own habit |
-| GET/POST | `/sessions` | List latest 200/create learning sessions |
-| GET | `/reports/summary?days=30` | Productivity summary |
+| GET | `/api/planner/today?date=` | Today tasks and completion progress |
+| GET | `/api/planner/tasks?from=&to=&status=` | Query tasks by date/status |
+| POST | `/api/planner/tasks` | Create task |
+| PUT/DELETE | `/api/planner/tasks/{id}` | Update/delete task |
+| POST | `/api/planner/tasks/{id}/complete` | Complete task and materialize next recurring instance |
+| GET | `/api/planner/calendar?from=&to=` | Calendar tasks; maximum 63 days |
+| GET | `/api/planner/reminders?days=7` | Owner's reminders in the requested horizon |
+| GET/POST | `/api/planner/topics` | List/create topics |
+| PUT/DELETE | `/api/planner/topics/{id}` | Update/delete topic |
+| GET/POST | `/api/planner/goals` | List/create goals |
+| PUT/DELETE | `/api/planner/goals/{id}` | Update/delete goal |
+| GET/POST | `/api/planner/goals/{goalId}/milestones` | List/create goal milestones |
+| PUT/DELETE | `/api/planner/goals/{goalId}/milestones/{id}` | Update/delete milestone |
+| GET/POST | `/api/planner/habits` | List/create habits |
+| PUT/DELETE | `/api/planner/habits/{id}` | Update/archive habit |
+| POST | `/api/planner/habits/{id}/check-ins?date=&completed=` | Upsert habit check-in |
+| GET/POST | `/api/planner/sessions` | List latest 200 / create learning sessions |
+| GET | `/api/planner/reports/summary?days=30` | Productivity summary (1–365 days) |
+| PUT | `/api/notes/{id}/links` | Link an existing note to owned task/topic/goal |
 
-Example task:
+### Task example
 
 ```json
 {
@@ -45,32 +59,25 @@ Example task:
   "priority": "HIGH",
   "status": "OPEN",
   "dueDate": "2026-12-27",
-  "startAt": null,
-  "endAt": null,
-  "recurrence": "",
+  "startAt": "2026-12-27T19:00:00+05:30",
+  "endAt": "2026-12-27T20:00:00+05:30",
+  "recurrence": "WEEKLY",
   "topicId": null,
-  "goalId": null
+  "goalId": null,
+  "reminderAt": "2026-12-27T18:45:00+05:30"
 }
 ```
 
-Use ISO date strings (`YYYY-MM-DD`) and ISO-8601 timestamps with an offset for scheduled/session times. Do not send a local timestamp without an offset.
+Supported recurrence values are `DAILY`, `WEEKDAYS`, `WEEKLY`, `MONTHLY`, or empty. The next task instance is created when the current recurring task is completed; it is not pre-generated in advance. The unique recurrence-instance index makes completion idempotent for a given parent/date.
 
-## Data and privacy
+## Privacy and data model
 
-`planner_tasks`, `planner_topics`, `planner_goals`, `planner_habits`, `planner_habit_logs`, and `planner_sessions` are additive tables. They reference the authenticated member. The API always obtains `owner_id` from the bearer session and never accepts an owner ID from a client request. Topic links use owner-aware foreign keys. Habit check-ins are unique per habit/date. Existing finance tables and records are not rewritten. Notes have nullable relationship columns prepared for future linking; the current Notes UI does not yet expose those relationships.
+Tables are additive: `planner_tasks`, `planner_topics`, `planner_goals`, `planner_goal_milestones`, `planner_habits`, `planner_habit_logs`, `planner_sessions`. Tasks may store reminder timestamps and recurrence-parent references. Notes remain in `personal_notes`; the `/links` endpoint validates every linked object against the authenticated owner. Owner IDs are never accepted from client payloads. Existing finance sharing settings do not affect planner visibility.
 
-## Migration and deployment
+## Known limitations
 
-The migration is appended to the existing idempotent `backend/src/main/resources/schema.sql` and records release `0.4.0`. Back up PostgreSQL before deployment. Existing installations should keep their current Compose project name, `.env`, and volume, then rebuild/restart the app using the normal upgrade process. Never run `docker compose down -v` for an upgrade.
-
-Development database access remains bound to `127.0.0.1:5432`; production must use `compose.prod.yaml`, which does not publish the database port. Planner data is included in normal PostgreSQL backups.
-
-## Known limitations / next increment
-
-1. Recurrence is stored as a rule label; this release does not materialize future task instances.
-2. No notification delivery or background scheduler is included.
-3. Week/month calendar UI and event/time-block entity are not included yet; tasks can carry scheduled timestamps.
-4. Goal progress is manually maintained; task completion does not automatically update goal progress.
-5. Habit completion history is stored, but consecutive-day streaks are not yet calculated.
-6. Flutter currently provides create flows and task/habit completion; full edit forms and delete/archive confirmations remain to be implemented.
-7. The existing Notes list remains independent in the UI despite nullable link columns.
+- Browser notifications require explicit permission and an open Portfolio page. Native push delivery, server-side scheduling, and guaranteed background notifications are not included.
+- Recurrence generates the next occurrence only when a task is completed; skipped/overdue occurrences are not auto-filled.
+- Flutter's planner UI is native and shares the same APIs, but its screen set is not pixel-identical to the web interface; the responsive website is the closest match to the reference page.
+- Goal progress is user-maintained; completing tasks does not automatically change goal progress.
+- The web Notes tab opens the existing Notes experience. The existing note editor exposes optional task/topic/goal relationship selectors.

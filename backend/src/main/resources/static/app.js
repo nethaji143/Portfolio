@@ -47,6 +47,7 @@ async function listMembers(){let data=await api('/members');$('members').replace
 $('familyBtn').onclick=async()=>{try{$('error').textContent='';await listMembers();$('memberDialog').showModal();}catch(x){$('error').textContent=x.message;}};
 $('memberForm').onsubmit=async e=>{e.preventDefault();try{await api('/members','POST',Object.fromEntries(new FormData(e.target)));e.target.reset();await listMembers();}catch(x){e.target.querySelector('.formError').textContent=x.message;}};
 let personalNotes = [];
+let plannerLinks = {tasks:[],topics:[],goals:[]};
 let selectedNote = null;
 let notesBusy = false;
 
@@ -56,6 +57,7 @@ function resetNotes() {
  personalNotes = [];
  selectedNote = null;
  $('noteForm').reset();
+ plannerLinks={tasks:[],topics:[],goals:[]};
  $('noteForm').hidden = true;
  $('noteSearch').value = '';
  $('notesError').textContent = '';
@@ -85,6 +87,7 @@ function editNote(note) {
  form.elements.title.value = note?.title ?? '';
  form.elements.body.value = note?.body ?? '';
  form.elements.pinned.checked = note?.pinned ?? false;
+ for(const [key,items,label,source] of [['taskId',plannerLinks.tasks,'title','task_id'],['topicId',plannerLinks.topics,'name','topic_id'],['goalId',plannerLinks.goals,'title','goal_id']]){const select=form.elements[key];select.replaceChildren(new Option('None',''),...items.map(item=>new Option(item[label],String(item.id))));select.value=note?.[source]!=null?String(note[source]):'';}
  $('deleteNote').hidden = !note;
  $('notesError').textContent = '';
  form.hidden = false;
@@ -93,9 +96,9 @@ function editNote(note) {
 
 async function loadNotes() {
  const session = token;
- const result = await api('/notes');
+ const [result,tasks,topics,goals] = await Promise.all([api('/notes'),api('/planner/tasks'),api('/planner/topics'),api('/planner/goals')]);
  if (session !== token || !$('notesDialog').open) return;
- personalNotes = result;
+ personalNotes = result; plannerLinks={tasks,topics,goals};
  renderNotes();
 }
 
@@ -136,7 +139,10 @@ $('noteForm').onsubmit = event => {
  const id = selectedNote?.id;
  const payload = {title: title.value, body: body.value, pinned: pinned.checked};
  performNoteAction(async () => {
-  await api(id ? '/notes/' + id : '/notes', id ? 'PUT' : 'POST', payload);
+  const saved = await api(id ? '/notes/' + id : '/notes', id ? 'PUT' : 'POST', payload);
+  const noteId = id || saved.id;
+  const linkValue = key => event.target.elements[key].value ? Number(event.target.elements[key].value) : null;
+  await api('/notes/' + noteId + '/links', 'PUT', {taskId:linkValue('taskId'),topicId:linkValue('topicId'),goalId:linkValue('goalId')});
   $('noteForm').reset();
   $('noteForm').hidden = true;
   selectedNote = null;

@@ -1,3 +1,13 @@
+## v0.5.0 — Life Planner completion increment
+
+- Added responsive Life Planner web navigation and Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports and Notes views.
+- Added task schedule/reminder metadata, calendar query, supported recurrence generation on completion, goal milestones, habit editing/streak data and reminder query.
+- Added owner-validated links from existing Notes to planner records.
+- Updated generated OpenAPI tag/description and Swagger documentation.
+- Added additive PostgreSQL v0.5.0 schema changes; finance and Notes records remain in place.
+- Browser reminders are opt-in and only delivered while the web app is open; server push/background notifications are not part of this release.
+
+
 ## 0.4.0 • 26 December 2026
 
 Life Planner foundation: Today tasks, task priorities/status, topic/subtopic management API, goals, habits and daily habit check-ins, learning session API, productivity summary API, owner-scoped schema and Flutter navigation. See [Life Planner](Life-Planner.md) for exact shipped scope and limitations.

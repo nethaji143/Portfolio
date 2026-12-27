@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio UI mockup — Life style</title>
+<style>
+:root{--bg:#FDFBF7;--card:#fff;--ink:#2A2623;--muted:#7a716a;--line:#eee6dc;--soft:#f6f1ea;--accent:#D98E4A;--good:#8DA585;--bad:#c05a4a;--serif:Newsreader,"Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.2}
+h1{font-size:clamp(28px,5vw,42px)}h2{font-size:21px}h3{font-size:16px}
+p{margin:4px 0}
+button{border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--card);color:inherit;cursor:pointer;font:inherit}
+button.primary,button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:2}
+.brand{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:0;font:600 20px var(--serif)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#F0B893,#D9A0A6);color:#2A2623;font:600 16px var(--serif)}
+.tools{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+nav button{white-space:nowrap;border-radius:999px;border-color:transparent;background:transparent}
+nav button.on{background:var(--ink);color:var(--bg)}
+nav.sub button{font-size:13px;padding:7px 12px}
+main{display:grid;gap:16px;padding-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.big{font:600 56px/1 var(--serif)}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.strip button{display:grid;justify-items:center;padding:8px 2px;min-width:0}
+.strip button.on{background:var(--ink);color:var(--bg)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row .grow{flex:1}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--good);border-radius:9px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;border-radius:999px;padding:2px 9px;background:var(--soft);border-left:4px solid var(--accent)}
+.notes{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+.notes .list button{display:block;width:100%;text-align:left;margin-top:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.notes input,.notes textarea,.notes select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;color:inherit;width:100%}
+.notes .title{font:600 20px var(--serif)}
+.notes textarea{min-height:200px;margin-top:8px;resize:vertical}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.label{font-size:13px;font-weight:600;display:grid;gap:4px;margin:10px 0}
+@media(max-width:700px){.notes{grid-template-columns:1fr}.big{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="brand"><span class="avatar">N</span><span>Nikitha's planner</span></button>
+    <div class="tools"><span>Saved ✓</span><span>EN ▾</span><span>◐</span><span>⚙</span><span>Sign out</span></div>
+  </header>
+  <nav aria-label="Primary"><button class="on">Plan</button><button>Wellbeing</button><button>Money</button><button>Notebook</button><button>Workspace</button></nav>
+  <nav class="sub" aria-label="Secondary"><button class="on">Today</button><button>Calendar</button><button>Work</button><button>Goals</button><button>Vision Board</button><button>Assistant</button></nav>
+  <main>
+    <section class="card">
+      <div class="hero">
+        <div><input value="Friday plan" style="border:0;background:transparent;font:600 18px var(--serif);padding:0"><h1>Friday, 27 December 2026</h1></div>
+        <div style="text-align:center"><div class="big">68%</div><div class="muted">done</div></div>
+      </div>
+      <div class="strip">
+        <button><small>Mon</small><strong>22</strong><small class="muted">40%</small></button>
+        <button><small>Tue</small><strong>23</strong><small class="muted">55%</small></button>
+        <button><small>Wed</small><strong>24</strong><small class="muted">60%</small></button>
+        <button><small>Thu</small><strong>25</strong><small class="muted">50%</small></button>
+        <button><small>Fri</small><strong>26</strong><small class="muted">68%</small></button>
+        <button class="on"><small>Sat</small><strong>27</strong><small>62%</small></button>
+        <button><small>Sun</small><strong>28</strong><small class="muted">0%</small></button>
+      </div>
+    </section>
+    <div class="cols2">
+      <section class="card">
+        <div class="head"><h2>Friday schedule</h2><div class="chips"><button>+ Add block</button></div></div>
+        <div class="row"><input type="checkbox" checked><span class="grow">Deep work</span><small class="muted">10:00</small></div>
+        <div class="row"><input type="checkbox"><span class="grow">Focus block</span><small class="muted">15:00</small></div>
+        <div class="row"><input type="checkbox" checked><span class="grow">Workout</span><small class="muted">18:00</small></div>
+      </section>
+      <section class="card">
+        <div class="head"><h2>Trackers</h2><span class="muted">4/6 glasses</span></div>
+        <div class="chips"><button>−</button><span class="tag" style="border-left-color:#8FB8CC">💧</span><span class="tag" style="border-left-color:#8FB8CC">💧</span><span class="tag" style="border-left-color:#8FB8CC">💧</span><span class="tag" style="border-left-color:#8FB8CC">💧</span><button>+</button></div>
+        <p class="muted" style="margin-top:12px">Mood</p>
+        <div class="chips"><button>1</button><button>2</button><button>3</button><button class="on">4</button><button>5</button></div>
+      </section>
+    </div>
+    <div class="head" style="margin-top:8px"><h1>Notebook</h1><button class="ghost">Password vault</button></div>
+    <div class="notes">
+      <section class="card list">
+        <button class="primary" style="width:100%">New note</button>
+        <input type="search" placeholder="Search notes" style="margin-top:8px">
+        <button>● Trip ideas</button>
+        <button>○ Grocery ideas</button>
+        <button>○ Work notes</button>
+      </section>
+      <section class="card">
+        <input class="title" value="Trip ideas" aria-label="Note title">
+        <textarea placeholder="Write here…">Pack list, book train tickets, check hotel near the beach.</textarea>
+        <div class="toolbar"><button class="on">📌 Pinned</button><select style="width:auto"><option>Link task</option></select><select style="width:auto"><option>Link goal</option></select><button style="color:var(--bad)">Delete</button></div>
+        <div class="head" style="margin-top:10px"><span class="muted">Last edited 27 Dec, 12:40</span><span class="muted">Saved ✓</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

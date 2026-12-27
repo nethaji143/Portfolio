@@ -7,7 +7,7 @@ A modular monolith: one Spring Boot 4.2.1 service (Java 17 target), one PostgreS
 - Reporting: WorkbookApi uses POI and server-side short-lived previews; all exports owner-scoped.
 - Integration: IntegrationApi uses fixed official endpoints and encrypted user credentials. No arbitrary URLs, trades, payments or withdrawal.
 - Notes: NotesApi remains owner-scoped. VaultApi stores only versioned encrypted envelopes from browser.
-- Web: modules.js uses same field metadata as Flutter. Vault uses Web Crypto in secure contexts. No private API response caching by service worker.
+- Web: one Life-styled single-page shell (`index.html`, `life.css`, `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `life-app.js`) uses the same finance field metadata as Flutter. Vault uses Web Crypto in secure contexts; no private API response caching by the service worker. `/life.html` redirects to `/#today`.
 - Deployment: Compose database/app network; localhost binding for app. Dev override adds database localhost mapping. Production explicit override disables Swagger and leaves DB private.
 
 Data boundaries are enforced on backend, not only UI. Admin can view other family finances but cannot edit them or access their Notes/vault/connection data. Family sharing flag belongs to viewing member; blocked members cannot authenticate. The application operator/database owner can access non-vault data; a malicious server can deliver modified client code. No claim of protection from a compromised server.
@@ -15,9 +15,4 @@ Data boundaries are enforced on backend, not only UI. Admin can view other famil
 
 ## Related diagrams
 
-[Application architecture](diagrams/architecture.mmd) and [navigation](diagrams/navigation.mmd). Life Planner is a planned Portfolio module, not a separate application.
-
-
-## Related diagrams
-
-[Application architecture](diagrams/architecture.mmd) and [navigation](diagrams/navigation.mmd). Life Planner is a planned Portfolio module, not a separate application.
+[Application architecture](diagrams/architecture.mmd) and [navigation](diagrams/navigation.mmd). Life Planner is part of the same Portfolio application, not a separate service.

@@ -73,11 +73,10 @@ App restart invalidates in-memory login sessions. Always preserve volumes. Backu
 [Deployment diagram](diagrams/deployment.mmd). Database host access is development-only.
 
 
-## Related diagrams
-
-[Deployment diagram](diagrams/deployment.mmd). Database host access is development-only.
-
-
 ## v0.5.0 Life Planner upgrade
 
 Back up the existing PostgreSQL volume first. Deploy the v0.5.0 app with the existing project name, `.env` and volume; the application applies additive/idempotent `planner_*` DDL and records schema release `0.5.0`. Do not use `docker compose down -v`. Use the development Compose override for localhost-only DBeaver access; production Compose keeps PostgreSQL unpublished. See [Life Planner](Life-Planner.md) for APIs and known limitations.
+
+## Unified workspace schema (0.6.0)
+
+The same upgrade path applies: the application adds `planner_state` with `CREATE TABLE IF NOT EXISTS` and records schema release `0.6.0` without altering existing rows. Preserve the volume and `.env`; `/life.html` redirects to `/#today` after upgrade.

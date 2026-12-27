@@ -1,0 +1,13 @@
+# Local secrets and environment overrides
+.env
+
+# Build outputs
+backend/target/
+node_modules/
+__pycache__/
+*.pyc
+
+# Local QA artifacts
+test/results/
+*.log
+.DS_Store

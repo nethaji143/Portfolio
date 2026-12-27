@@ -1,0 +1,373 @@
+'use strict';
+/* Unified shell: primary/secondary pill navigation, hash routing, auth, settings, saving and reminders. */
+(() => {
+const GROUPS = [
+  {id: 'plan', label: 'Plan', tabs: [
+    ['today', 'Today'], ['calendar', 'Calendar'], ['work', 'Work'], ['goals', 'Goals'], ['vision', 'Vision Board'], ['assistant', 'Assistant']
+  ]},
+  {id: 'wellbeing', label: 'Wellbeing', tabs: [
+    ['fitness', 'Fitness'], ['selfcare', 'Self-care'], ['groceries', 'Groceries']
+  ]},
+  {id: 'money', label: 'Money', tabs: [
+    ['overview', 'Overview'], ['money', 'Money'], ['bank', 'Bank accounts'], ['stocks', 'Stocks'], ['crypto', 'Crypto'],
+    ['staking', 'Crypto staking'], ['fund', 'Mutual funds'], ['loans', 'Loans'], ['legacy-investments', 'Legacy investments'],
+    ['legacy-receivable', 'Money to receive'], ['legacy-payable', 'Money to repay'], ['legacy-asset', 'Other assets']
+  ]},
+  {id: 'notebook', label: 'Notebook', tabs: [
+    ['notebook', 'Notebook']
+  ]},
+  {id: 'workspace', label: 'Workspace', tabs: [
+    ['family', 'Family & admin'], ['profile', 'Profile'], ['workbooks', 'Import / export'], ['connections', 'API connections'], ['study', 'Study & reports']
+  ]}
+];
+const TAB_LABELS = Object.fromEntries(GROUPS.flatMap(g => g.tabs));
+const ROUTES = new Set(Object.keys(TAB_LABELS));
+const $ = id => document.getElementById(id);
+const dialog = $('dialog');
+let installPrompt = null, noticeTimer = null, shown = '', renderSeq = 0;
+
+Life.date = today();
+Life.calView = 'month';
+Life.scope = 'mine';
+Life.views = Life.views || {};
+
+Life.route = () => {
+  let r = location.hash.slice(1);
+  try { r = decodeURIComponent(r); } catch (e) { /* keep raw */ }
+  return ROUTES.has(r) ? r : 'today';
+};
+Life.go = view => {
+  if (!ROUTES.has(view)) return;
+  if (Life.route() === view) Life.render();
+  else location.hash = view;
+};
+Life.error = text => {
+  clearTimeout(noticeTimer);
+  Life.notice = text;
+  drawBanner();
+  noticeTimer = setTimeout(() => { Life.notice = ''; drawBanner(); }, 8000);
+};
+Life.changed = () => { store.queue(); Life.render(); };
+
+function normaliseHash() {
+  if (ROUTES.has(location.hash.slice(1))) return;
+  try { history.replaceState(null, '', '#today'); }
+  catch (e) { location.hash = 'today'; }
+}
+
+function drawBanner() {
+  const items = [];
+  if (Life.notice) items.push(h('div', {className: 'note', role: 'alert'}, Life.notice, store.blocked ? btn('Reload', () => location.reload()) : null));
+  if (Life.data?.sample) items.push(h('div', {className: 'note'}, 'You’re looking at sample data.', btn('Start my own', () => {
+    if (confirm('Clear the sample data and start with a blank planner?')) replace({...blank(Life.data.name, Life.data.currency), onboarded: true});
+  })));
+  $('banner').replaceChildren(...items);
+  $('banner').hidden = !items.length;
+}
+
+function drawChrome(view) {
+  const group = GROUPS.find(g => g.tabs.some(([id]) => id === view)) || GROUPS[0];
+  $('primaryNav').replaceChildren(...GROUPS.map(g => h('button', {
+    type: 'button', className: g === group ? 'on' : '', 'aria-current': g === group ? 'page' : null,
+    onclick: () => { if (g === group) Life.render(); else Life.go(g.tabs[0][0]); }
+  }, g.label)));
+  $('subNav').replaceChildren(...group.tabs.map(([id, label]) => h('button', {
+    type: 'button', className: id === view ? 'on' : '', 'aria-current': id === view ? 'page' : null,
+    onclick: () => Life.go(id)
+  }, label)));
+}
+
+/* Render waits for async views and ignores stale responses after a newer navigation. */
+Life.render = async () => {
+  if (!Life.data) return;
+  const view = Life.route(), y = view === shown ? window.scrollY : 0;
+  shown = view;
+  const seq = ++renderSeq;
+  document.documentElement.classList.toggle('dark', Life.data.dark);
+  document.documentElement.lang = Life.data.lang;
+  $('lang').value = Life.data.lang;
+  $('plannerName').textContent = Life.data.name ? Life.data.name + '’s planner' : 'My planner';
+  $('avatar').textContent = (Life.data.name || Life.profile?.name || 'M').trim().charAt(0).toUpperCase() || 'M';
+  drawChrome(view);
+  document.title = (TAB_LABELS[view] || 'Today') + ' · Portfolio';
+  const viewEl = $('view');
+  let nodes;
+  try {
+    nodes = await Life.views[view]();
+  } catch (e) {
+    if (seq !== renderSeq) return;
+    if (e.status === 401) return;
+    viewEl.replaceChildren(card(h('h2', {}, 'Could not open this view'), muted(e.message || 'Please try again.'),
+      h('div', {className: 'form'}, btn('Try again', () => Life.render(), 'primary'))));
+    drawBanner();
+    window.scrollTo(0, y);
+    return;
+  }
+  if (seq !== renderSeq) return;
+  viewEl.replaceChildren(...[nodes].flat(Infinity).filter(Boolean));
+  drawBanner();
+  window.scrollTo(0, y);
+};
+
+function replace(data) {
+  dialog.oncancel = null;
+  Life.data = normalise(data);
+  store.blocked = false;
+  if (dialog.open) dialog.close();
+  Life.changed();
+}
+
+/* ---------- session lifecycle ---------- */
+function resetSession() {
+  renderSeq++;
+  shown = '';
+  Life.data = null;
+  Life.profile = null;
+  Life.scope = 'mine';
+  Life.entryQuery = '';
+  Life.date = today();
+  Life.calView = 'month';
+  Life.notice = '';
+  clearTimeout(noticeTimer);
+  noticeTimer = null;
+  store.reset();
+  if (Life.book?.reset) Life.book.reset();
+  if (Life.resetFinance) Life.resetFinance();
+  if (typeof window.lockVault === 'function') window.lockVault();
+  document.querySelectorAll('dialog[open]').forEach(d => { d.oncancel = null; d.close(); });
+  document.documentElement.classList.remove('dark');
+  document.documentElement.lang = 'en';
+  $('app').hidden = true;
+  $('login').hidden = false;
+  $('view').replaceChildren();
+  $('primaryNav').replaceChildren();
+  $('subNav').replaceChildren();
+  $('banner').replaceChildren();
+  $('banner').hidden = true;
+  $('loginForm').reset();
+  $('loginError').textContent = '';
+  document.title = 'Portfolio | Plans, notes and family finance';
+}
+
+function showLogin(message) {
+  resetSession();
+  if (message) $('loginError').textContent = message;
+}
+
+Life.onUnauthorized = () => { resetSession(); };
+
+async function startApp() {
+  const [saved, me] = await Promise.all([api('/planner/state'), api('/profile')]);
+  Life.profile = me;
+  store.version = saved.version;
+  let parsed = null;
+  if (saved.data) {
+    try { parsed = JSON.parse(saved.data); } catch (e) { parsed = null; }
+  }
+  Life.data = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+    ? normalise(parsed)
+    : blank(me.name || '', (me.currency || 'INR').trim());
+  if (!Life.data.currency) Life.data.currency = (me.currency || 'INR').trim();
+  store.status('');
+  normaliseHash();
+  await Life.render();
+  if (!Life.data.onboarded) welcome();
+}
+
+async function loadSession() {
+  $('login').hidden = true;
+  $('app').hidden = false;
+  try {
+    await startApp();
+  } catch (e) {
+    if (e.status === 401) return;
+    token = null;
+    sessionStorage.removeItem('portfolio_token');
+    showLogin(e.message || 'Could not open your workspace. Please try again.');
+  }
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, errEl = $('loginError');
+  errEl.textContent = '';
+  const username = form.elements.username.value.trim(), password = form.elements.password.value;
+  if (!username || !password) { errEl.textContent = 'Enter your username and password.'; return; }
+  const submitBtn = form.querySelector('button[type=submit]');
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    let r;
+    try {
+      r = await fetch('/api/login', {method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username, password})});
+    } catch (e) {
+      throw new Error('Could not reach the server. Check your connection and try again.');
+    }
+    if (!r.ok) {
+      let detail = '';
+      try { const data = await r.json(); detail = data?.detail || data?.message || data?.error || ''; } catch (e) { /* non-JSON */ }
+      throw new Error(r.status === 401 ? 'Invalid username or password.' : r.status === 429 ? 'Too many attempts. Try again later.' : detail || 'Sign in failed. Please try again.');
+    }
+    const data = await r.json();
+    if (!data?.token) throw new Error('Sign in failed. Please try again.');
+    token = data.token;
+    sessionStorage.setItem('portfolio_token', token);
+    form.elements.password.value = '';
+    resetSession();
+    await loadSession();
+  } catch (e) {
+    errEl.textContent = e.message || 'Sign in failed. Please try again.';
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+};
+
+$('logout').onclick = async () => {
+  const current = token;
+  try {
+    await fetch('/api/logout', {method: 'POST', cache: 'no-store', headers: current ? {Authorization: 'Bearer ' + current} : {}});
+  } catch (e) { /* local sign-out still proceeds */ }
+  token = null;
+  sessionStorage.removeItem('portfolio_token');
+  showLogin();
+};
+
+/* ---------- legacy planner data import/export ---------- */
+async function importOld() {
+  const [tasks, goals, habits] = await Promise.all([api('/planner/tasks'), api('/planner/goals'), api('/planner/habits')]);
+  const d = Life.data, have = new Set([...d.tasks, ...d.goals, ...d.habits].map(i => i.id));
+  const day = v => v ? String(v).slice(0, 10) : '';
+  let n = 0;
+  for (const k of tasks) if (!have.has('old-t' + k.id) && k.status !== 'CANCELLED') {
+    const at = k.start_at ? new Date(k.start_at) : null;
+    d.tasks.push({id: 'old-t' + k.id, title: k.title, cat: ({WORK: 'work', HEALTH: 'fitness', FAMILY: 'home'})[k.category] || 'personal', date: day(k.due_date) || (at ? iso(at) : ''),
+      time: at ? at.toTimeString().slice(0, 5) : '', done: k.status === 'DONE', priority: ({URGENT: 'High', HIGH: 'High', LOW: 'Low'})[k.priority] || 'Medium', projectId: ''}); n++;
+  }
+  for (const g of goals) if (!have.has('old-g' + g.id)) {
+    const ms = await api('/planner/goals/' + g.id + '/milestones');
+    d.goals.push({id: 'old-g' + g.id, title: g.title, deadline: day(g.target_date), progress: g.progress || 0, milestones: ms.map(m => ({id: uid(), title: m.title, done: m.completed}))}); n++;
+  }
+  for (const hb of habits) if (!have.has('old-h' + hb.id)) { d.habits.push({id: 'old-h' + hb.id, name: hb.name, log: hb.done_today ? {[today()]: true} : {}}); n++; }
+  return n;
+}
+async function exportJson() {
+  await Life.book.flush();
+  const notes = (await api('/notes')).map(n => ({title: n.title, body: n.body, pinned: n.pinned}));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({planner: Life.data, notes}, null, 2)], {type: 'application/json'}));
+  h('a', {href: url, download: 'life-planner-' + today() + '.json'}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function importJson() {
+  h('input', {type: 'file', accept: 'application/json,.json', onchange: async e => {
+    try {
+      const file = e.target.files[0];
+      if (!file || file.size > 5e6) throw new Error('Choose a backup file under 5 MB.');
+      const raw = JSON.parse(await file.text());
+      if (!raw?.planner || raw.planner.schema !== 1) throw new Error('This is not a Life Planner backup.');
+      if (!confirm('Replace your current planner with this backup? Notes in the backup are added, not replaced.')) return;
+      await Life.book.flush();
+      replace({...raw.planner, onboarded: true});
+      const have = new Set((await api('/notes')).map(n => n.title + '\u0000' + n.body));
+      for (const n of raw.notes || []) if (!have.has(n.title + '\u0000' + n.body)) await api('/notes', 'POST', {title: n.title || '', body: n.body || '', pinned: !!n.pinned});
+      if (Life.book.reset) Life.book.reset();
+      Life.render();
+      Life.error('Backup restored.');
+    } catch (err) { Life.error(err instanceof SyntaxError ? 'That file is not valid JSON.' : err.message); }
+  }}).click();
+}
+
+/* ---------- settings and onboarding ---------- */
+function settings() {
+  const d = Life.data;
+  if (!d) return;
+  const run = fn => async () => { try { await fn(); } catch (e) { if (dialog.open) dialog.close(); Life.error(e.message); } };
+  dialog.oncancel = null;
+  dialog.replaceChildren(h('form', {onsubmit: e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      d.name = String(f.get('name') || '').trim();
+      d.waterGoal = Math.min(20, Math.max(1, Math.round(Number(f.get('water')) || 6)));
+      d.categories.forEach(c => { c.name = String(f.get('name-' + c.id) || '').trim() || c.name; c.color = String(f.get('color-' + c.id) || c.color); });
+      dialog.close(); Life.changed();
+    }}, h('div', {className: 'head'}, h('h2', {}, t('Settings')), btn('✕', () => dialog.close(), 'ghost', 'Close')),
+    labelled('Your name', input('name', '', {value: d.name, maxLength: 60})),
+    labelled('Water goal (glasses)', input('water', '', {type: 'number', min: 1, max: 20, value: d.waterGoal})),
+    h('h3', {}, 'Categories and colours'),
+    d.categories.map(c => h('div', {className: 'row'}, input('color-' + c.id, '', {type: 'color', value: c.color, 'aria-label': c.name + ' colour'}), h('span', {className: 'grow'}, input('name-' + c.id, '', {value: c.name, maxLength: 30, 'aria-label': c.name + ' name'})))),
+    h('div', {className: 'form'}, btn(t('Cancel'), () => dialog.close()), h('button', {className: 'primary'}, t('Save'))),
+    h('h3', {}, 'Your data'),
+    muted('Your planner is saved privately in your Portfolio account. Export a copy now and then.'),
+    h('div', {className: 'form'}, btn('Export JSON', run(exportJson)), btn('Import JSON', importJson),
+      btn('Import from old planner', run(async () => { const n = await importOld(); dialog.close(); Life.changed(); Life.error(n + ' items copied from the old planner.'); })),
+      btn('Add to Home Screen', run(async () => { if (installPrompt) { installPrompt.prompt(); installPrompt = null; } else { dialog.close(); Life.error('Use your browser menu → “Add to Home Screen” or “Install”.'); } })),
+      btn('Reset demo data', () => { if (confirm('Replace your whole planner with sample data? This cannot be undone.')) replace(sample(d.name, d.currency)); }, 'danger'),
+      btn('Start with a blank planner', () => { if (confirm('Erase your whole planner? Notes are kept. This cannot be undone.')) replace({...blank(d.name, d.currency), onboarded: true}); }, 'danger'))));
+  if (!dialog.open) dialog.showModal();
+}
+
+function welcome() {
+  const d = Life.data;
+  if (!d) return;
+  const start = withSample => {
+    const name = String(dialog.querySelector('[name=name]')?.value || '').trim();
+    const currency = dialog.querySelector('[name=currency]')?.value || d.currency || 'INR';
+    replace(withSample ? sample(name, currency) : {...blank(name, currency), onboarded: true});
+  };
+  const currencies = [...new Set([Life.profile?.currency || 'INR', 'INR', 'USD', 'EUR'].filter(Boolean))];
+  dialog.oncancel = e => { if (!Life.data?.onboarded) e.preventDefault(); };
+  dialog.replaceChildren(h('form', {onsubmit: e => { e.preventDefault(); start(false); }},
+    h('h2', {}, 'Your calm, organized day'), muted('Private to your Portfolio account.'),
+    labelled('Your name', input('name', '', {value: d.name, maxLength: 60})),
+    labelled('Currency', select('currency', currencies.map(c => [c, c]), d.currency || currencies[0])),
+    h('div', {className: 'form'}, h('button', {className: 'primary'}, 'Start my planner'), btn('Look around with sample data', () => start(true))),
+    h('div', {className: 'form'}, btn('I have a backup file', importJson, 'ghost'))));
+  if (!dialog.open) dialog.showModal();
+}
+
+/* Reminders work while this page is open. */
+Life.reminders = async () => {
+  if (!('Notification' in window)) return Life.error('This browser does not support notifications.');
+  const p = await Notification.requestPermission();
+  Life.error(p === 'granted' ? 'Reminders are on while the planner is open.' : 'Notification permission was not granted.');
+};
+setInterval(() => {
+  if (!Life.data || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date().toTimeString().slice(0, 5);
+  for (const k of Life.data.tasks) {
+    const key = 'life-reminder-' + k.id + '-' + today() + now;
+    if (!k.done && k.date === today() && k.time === now && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      try { new Notification('Reminder', {body: k.title}); } catch (e) { Life.error('Reminder: ' + k.title); }
+    }
+  }
+}, 20000);
+
+/* ---------- wiring ---------- */
+$('vaultDialog').querySelector('.close').onclick = () => $('vaultDialog').close();
+$('lang').onchange = e => { if (Life.data) { Life.data.lang = e.target.value; Life.changed(); } };
+$('darkBtn').onclick = () => { if (Life.data) { Life.data.dark = !Life.data.dark; Life.changed(); } };
+$('settingsBtn').onclick = $('brand').onclick = () => { if (Life.data) settings(); };
+window.addEventListener('hashchange', () => {
+  void (async () => {
+    normaliseHash();
+    if (Life.data) {
+      if (Life.route() === 'notebook') {
+        try { await Life.book.flush(); } catch (e) { /* flush reports errors */ }
+        Life.book.notes = null;
+      } else {
+        Life.book.flush();
+      }
+    }
+    Life.render();
+  })();
+});
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Life.book.flush(); store.flush(); } });
+window.addEventListener('beforeunload', e => { if (store.dirty || store.busy || Life.book.pending) e.preventDefault(); });
+window.addEventListener('pagehide', () => { if (Life.book.pending) Life.book.flush(); });
+
+if (token) {
+  loadSession();
+} else {
+  showLogin();
+}
+})();

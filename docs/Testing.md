@@ -54,3 +54,17 @@ Added `PlannerApiTest` covering blank titles, invalid priorities/statuses and in
 - Release: run the full QA script against a disposable deployment; do not use production family data for destructive tests.
 
 Execution results must be recorded in the release checklist; commands listed here are test instructions, not a claim that each environment-specific test was executed in patch preparation.
+
+## Unified Life workspace verification (27 December 2026)
+
+Executed in the development environment on macOS with Docker Desktop, PostgreSQL 17 and a local Playwright Chromium browser:
+
+- Syntax: `node --check` passed for `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `life-app.js`, `vault.js`, `tests/browser-smoke.cjs` and `test/tests/ui.cjs`.
+- Backend unit tests: `mvn -B package` in the Java 17/Maven container passed **15/15** tests, including 9 new `PlannerStateApiTest` cases for empty reads, saved reads, invalid data, negative version, 4 MB limit, first save, update versioning and conflict handling.
+- Vault functions: `QA_SOURCE="$PWD" node test/tests/vault-unit.cjs` passed all crypto/CSV/lock checks.
+- Full browser UI suite: `node test/tests/ui.cjs chromium` passed **30/30** on the unified shell (login/pill tabs, bank CRUD and calculation, family permissions, scope switching, Notebook auto-save/search/delete, full vault lifecycle, workbook preview/import, connections, module mandatory fields, profile, dashboard, Study & reports tabs, all primary/secondary routes at desktop and phone widths, mobile overflow, logout, no JS errors).
+- Standalone smoke: `tests/browser-smoke.cjs` passed unified login/tabs, bank preview/save, Study & reports task/calendar, Notebook auto-save and task link, and vault encryption/lock/unlock.
+- Route sweep: all primary/secondary routes rendered without JS errors or horizontal overflow at 1280px and 390px (including `Study & reports` tabs). Dark mode and EN/HI/ES language selection worked (translations remain partial as designed). PWA manifest and service worker registered, and `/life.html` redirected to `/#today` with no CSP console errors after removing its inline redirect script.
+- Backend integration: isolated QA Maven build/unit tests passed and `test/tests/smoke.py` passed on a fresh v0.2 fixture migration (profile/currencies, formulas, family access, notes, workbook preview/commit, vault envelope isolation, connections, Swagger). `test/tests/extended-api.py` passed all 10 security/access-control/rate-limit checks against the development app.
+
+Partial full runner: `QA_PORT=18081 QA_HEADLESS=1 bash test/run-qa.sh "$PWD"` reached and passed PostgreSQL start, v0.2 seed, Docker Maven build/unit tests, app start/migration, backend smoke and vault functions, then stalled in Playwright's Chromium headless-shell download (`ECONNRESET`) until the 20-minute command timeout. The runner cleaned up its containers and saved a partial report under `test/results/portfolio-qa-20261227134742-7132/`; WebKit, extended API in the QA container, storage assertions, restart and backup/restore stages did not run in that pass.

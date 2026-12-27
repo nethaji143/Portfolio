@@ -1,0 +1,448 @@
+'use strict';
+/* One function per module. Each returns the elements for the page. */
+(() => {
+const V = Life.views;
+const D = () => Life.data;
+const changed = () => Life.changed();
+const drop = (list, item) => { list.splice(list.indexOf(item), 1); changed(); };
+const cat = id => D().categories.find(c => c.id === id) || D().categories[0];
+const catTag = id => h('span', {className: 'tag', style: {borderLeftColor: cat(id).color}}, t(cat(id).name));
+const catSelect = () => select('cat', D().categories.map(c => [c.id, t(c.name)]));
+const byTime = (a, b) => (a.time || '99').localeCompare(b.time || '99');
+const x = (fn, label) => btn('×', fn, 'ghost', label || 'Remove');
+const row = (done, ...kids) => h('div', {className: 'row' + (done ? ' done' : '')}, ...kids);
+const grow = (...kids) => h('span', {className: 'grow'}, ...kids);
+const time = v => h('small', {className: 'muted'}, fmtTime(v));
+const weekNav = () => [btn('‹', () => { Life.date = addDays(Life.date, -7); Life.render(); }, '', 'Previous week'),
+  btn(t('Today'), () => { Life.date = today(); Life.render(); }),
+  btn('›', () => { Life.date = addDays(Life.date, 7); Life.render(); }, '', 'Next week')];
+const strip = () => h('div', {className: 'strip'}, weekOf(Life.date).map(s => h('button', {type: 'button', className: s === Life.date ? 'on' : '',
+  onclick: () => { Life.date = s; Life.render(); }, 'aria-label': fmtDay(s) + ', ' + dayScore(s) + '% complete'},
+  h('small', {}, fmtDay(s, {weekday: 'short'})), h('strong', {}, String(parseDay(s).getDate())), h('small', {className: 'muted'}, dayScore(s) + '%'))));
+
+function taskRow(task, ...extra) {
+  return row(task.done, check(task.done, () => { task.done = !task.done; changed(); }, task.title), grow(task.title),
+    ...extra, time(task.time), catTag(task.cat), x(() => drop(D().tasks, task), 'Delete task'));
+}
+function scale(label, key) {
+  return h('div', {}, h('p', {}, t(label)), h('div', {className: 'scale'}, [1, 2, 3, 4, 5].map(n =>
+    btn(String(n), () => { writeDay(Life.date)[key] = n; changed(); }, readDay(Life.date)[key] === n ? 'on' : '', label + ' ' + n))));
+}
+function supplementRows(removable) {
+  const day = readDay(Life.date);
+  return D().supplements.map(s => row(day.supp?.[s.id], check(day.supp?.[s.id], () => { const d = writeDay(Life.date); d.supp[s.id] = !d.supp[s.id]; changed(); }, s.name),
+    grow(s.name, ' ', h('small', {className: 'muted'}, s.dose || '')), time(s.time), removable && x(() => drop(D().supplements, s))));
+}
+const addSupplement = () => editor('Add supplement', [['name', 'Name'], ['dose', 'Dose'], ['time', 'Time', 'time']], f => { D().supplements.push({id: uid(), ...f}); });
+const upcoming = () => D().events.filter(e => e.date >= Life.date).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+V.today = () => {
+  const date = Life.date, day = readDay(date), blocks = [...(day.blocks || [])].sort(byTime);
+  const water = day.water || 0, goal = D().waterGoal;
+  const tasks = D().tasks.filter(k => k.date === date).sort(byTime);
+  const summary = (title, view, items) => card(head(title, btn('Open →', () => Life.go(view), 'ghost')),
+    items.length ? items.map(([label, done]) => row(done, grow((done ? '✓ ' : '○ ') + label))) : muted('Nothing planned.'));
+  const week = weekOf(date);
+  return [
+    card(h('div', {className: 'hero'}, h('div', {},
+        h('input', {value: day.label || '', placeholder: fmtDay(date, {weekday: 'long'}) + ' plan', 'aria-label': 'Day label', maxLength: 60,
+          onchange: e => { writeDay(date).label = e.target.value; store.queue(); }}),
+        h('h1', {}, fmtDay(date, {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}))),
+      h('div', {}, h('div', {className: 'big'}, dayScore(date) + '%'), muted('done')))),
+    card(h('div', {className: 'head'}, muted('Your day at a glance'), h('div', {className: 'chips'}, weekNav())), strip()),
+    card(head(fmtDay(date, {weekday: 'long'}) + ' schedule', btn('Add block', () => editor('Add block', [['title', 'What'], ['time', 'Time', 'time']],
+          f => { writeDay(date).blocks.push({id: uid(), ...f, done: false}); })),
+        btn('Use for new days', () => { D().template = blocks.map(b => ({id: uid(), title: b.title, time: b.time})); changed(); Life.error('New days will start with this schedule.'); })),
+      muted(blocks.filter(b => b.done).length + '/' + blocks.length + ' blocks done'),
+      blocks.map(b => row(b.done, check(b.done, () => { const item = writeDay(date).blocks.find(i => i.id === b.id); item.done = !item.done; changed(); }, b.title),
+        grow(b.title), time(b.time), x(() => { const d = writeDay(date); d.blocks = d.blocks.filter(i => i.id !== b.id); changed(); }, 'Remove block')))),
+    card(head('Trackers'), h('p', {}, t('Water') + ' ' + water + '/' + goal),
+      h('div', {className: 'chips'}, btn('−', () => { writeDay(date).water = Math.max(0, water - 1); changed(); }, '', 'Less water'),
+        Array.from({length: goal}, (_, i) => btn('', () => { writeDay(date).water = i + 1; changed(); }, 'drop' + (i < water ? ' on' : ''), 'Glass ' + (i + 1))),
+        btn('+', () => { writeDay(date).water = water + 1; changed(); }, '', 'More water')),
+      h('p', {}, t('Supplements')), supplementRows(false), h('div', {className: 'cols2'}, scale('Mood', 'mood'), scale('Energy', 'energy'))),
+    h('div', {className: 'cols3'},
+      summary('Work', 'work', tasks.filter(k => k.cat === 'work').map(k => [k.title, k.done])),
+      summary('Fitness', 'fitness', D().workouts.filter(w => w.date === date).map(w => [w.type + ' · ' + w.min + ' min', w.done])),
+      summary('Self-care', 'selfcare', [...D().routines.morning, ...D().routines.evening].filter(s => !day.routine?.[s.id]).slice(0, 3).map(s => [s.title, false]))),
+    card(head('Coming up', btn(t('Calendar') + ' →', () => Life.go('calendar'), 'ghost')),
+      upcoming().length ? upcoming().slice(0, 7).map(e => row(false, grow(e.title), h('small', {className: 'muted'}, fmtDay(e.date) + (e.time ? ' · ' + fmtTime(e.time) : '')))) : muted('No upcoming events.')),
+    card(head('Tasks & reminders', btn('Enable reminders', () => Life.reminders(), 'ghost')),
+      adder([input('title', 'Add a task…', {required: true}), catSelect(), input('time', 'Time', {type: 'time'})],
+        f => { D().tasks.push({id: uid(), ...f, date, done: false, priority: 'Medium', projectId: ''}); changed(); }),
+      tasks.map(k => taskRow(k))),
+    card(head('Habits', btn('Add habit', () => editor('Add habit', [['name', 'Habit']], f => { D().habits.push({id: uid(), name: f.name, log: {}}); }))),
+      D().habits.length ? h('div', {className: 'scroll'}, h('table', {},
+        h('tr', {}, h('th', {}, ''), week.map(s => h('th', {}, fmtDay(s, {weekday: 'narrow'}))), h('th', {}, ''), h('th', {}, '')),
+        D().habits.map(hb => h('tr', {}, h('td', {}, hb.name),
+          week.map(s => h('td', {}, btn(hb.log[s] ? '✓' : '', () => { if (hb.log[s]) delete hb.log[s]; else hb.log[s] = true; changed(); }, 'habit' + (hb.log[s] ? ' on' : ''), hb.name + ' ' + fmtDay(s)))),
+          h('td', {}, week.filter(s => hb.log[s]).length + '/7'),
+          h('td', {}, btn('✎', () => editor('Edit habit', [['name', 'Habit', 'text', hb.name]], f => { hb.name = f.name; }, () => drop(D().habits, hb)), 'ghost', 'Edit habit'))))))
+        : muted('Add a habit you want to repeat.'))
+  ];
+};
+
+/* Pomodoro keeps running while you move between modules. */
+const clock = {minutes: 25, left: 1500, end: 0};
+const clockText = () => String(Math.floor(clock.left / 60)).padStart(2, '0') + ':' + String(clock.left % 60).padStart(2, '0');
+setInterval(() => {
+  if (!clock.end) return;
+  clock.left = Math.max(0, Math.round((clock.end - Date.now()) / 1000));
+  const face = document.getElementById('timer');
+  if (face) face.textContent = clockText();
+  if (!clock.left) { clock.end = 0; Life.error('Focus session finished. Take a short break.'); Life.render(); }
+}, 500);
+
+V.work = () => {
+  const date = Life.date, work = D().tasks.filter(k => k.cat === 'work'), todays = work.filter(k => k.date === date);
+  const top = (readDay(date).top3 || []).map(id => D().tasks.find(k => k.id === id)).filter(Boolean);
+  const priority = k => select('priority', [['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low']], k.priority || 'Medium', {onchange: e => { k.priority = e.target.value; changed(); }});
+  const star = k => { const on = top.includes(k); return btn(on ? '★' : '☆', () => {
+    const d = writeDay(date);
+    d.top3 = top.map(i => i.id);
+    if (on) d.top3 = d.top3.filter(id => id !== k.id);
+    else if (d.top3.length < 3) d.top3.push(k.id);
+    else return Life.error('Your top 3 is full. Remove one first.');
+    changed();
+  }, 'ghost', on ? 'Remove from top 3' : 'Add to top 3'); };
+  const task = k => row(k.done, check(k.done, () => { k.done = !k.done; changed(); }, k.title), grow(k.title), priority(k), star(k), x(() => drop(D().tasks, k), 'Delete task'));
+  const project = (p, list) => card(head(p.name, p.id && x(() => { if (confirm('Delete this project? Its tasks move to Other work.')) { D().tasks.forEach(k => { if (k.projectId === p.id) k.projectId = ''; }); drop(D().projects, p); } }, 'Delete project')),
+    muted(list.filter(k => k.done).length + '/' + list.length + ' tasks done'), bar(pct(list.filter(k => k.done).length, list.length)), list.map(task),
+    adder([input('title', 'Add a task to ' + p.name, {required: true})], f => { D().tasks.push({id: uid(), title: f.title, cat: 'work', date, time: '', done: false, priority: 'Medium', projectId: p.id}); changed(); }));
+  const loose = work.filter(k => !D().projects.some(p => p.id === k.projectId));
+  return [
+    h('div', {}, h('h1', {}, t('Work')), muted(todays.filter(k => k.done).length + ' of ' + todays.length + ' work tasks done on ' + fmtDay(date))),
+    h('div', {className: 'cols2'},
+      card(head('Plan for the day'), muted('Your top 3. Star a task to add it.'), top.length ? top.map(task) : muted('Nothing starred yet.'), bar(pct(top.filter(k => k.done).length, top.length))),
+      card(head('Focus timer'), h('div', {className: 'timer', id: 'timer'}, clockText()),
+        h('div', {className: 'chips'}, [15, 25, 45, 60].map(m => btn(m + ' min', () => { Object.assign(clock, {minutes: m, left: m * 60, end: 0}); Life.render(); }, clock.minutes === m ? 'on' : ''))),
+        h('div', {className: 'form'}, btn(clock.end ? 'Pause' : 'Start', () => { if (clock.end) clock.end = 0; else { if (!clock.left) clock.left = clock.minutes * 60; clock.end = Date.now() + clock.left * 1000; } Life.render(); }, 'primary'),
+          btn('Reset', () => { clock.end = 0; clock.left = clock.minutes * 60; Life.render(); })))),
+    head('Projects'), adder([input('name', 'New project name', {required: true})], f => { D().projects.push({id: uid(), name: f.name}); changed(); }, 'Add project'),
+    h('div', {className: 'cols3'}, D().projects.map(p => project(p, work.filter(k => k.projectId === p.id))), project({id: '', name: 'Other work'}, loose))
+  ];
+};
+
+V.calendar = () => {
+  const base = parseDay(Life.date), weekly = Life.calView === 'week';
+  const move = n => { if (weekly) Life.date = addDays(Life.date, 7 * n); else Life.date = iso(new Date(base.getFullYear(), base.getMonth() + n, 1, 12)); Life.render(); };
+  const items = s => [...D().events.filter(e => e.date === s), ...D().tasks.filter(k => k.date === s)].sort(byTime);
+  const open = s => { Life.date = s; Life.go('today'); };
+  const first = iso(new Date(base.getFullYear(), base.getMonth(), 1, 12)), start = monday(first);
+  const cells = Math.ceil(((parseDay(first).getDay() + 6) % 7 + new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate()) / 7) * 7;
+  const grid = weekly
+    ? h('div', {className: 'week'}, weekOf(Life.date).map(s => h('button', {type: 'button', onclick: () => open(s)}, h('strong', {}, fmtDay(s)),
+        items(s).map(i => h('span', {}, (i.time ? fmtTime(i.time) + ' ' : '') + i.title)))))
+    : h('div', {className: 'month'}, weekOf(today()).map(s => h('small', {className: 'muted'}, fmtDay(s, {weekday: 'short'}))),
+        Array.from({length: cells}, (_, n) => { const s = addDays(start, n), list = items(s);
+          return h('button', {type: 'button', className: (s.slice(0, 7) !== first.slice(0, 7) ? 'other ' : '') + (s === today() ? 'now' : ''), onclick: () => open(s), 'aria-label': fmtDay(s) + ', ' + list.length + ' items'},
+            h('strong', {}, String(parseDay(s).getDate())), list.slice(0, 3).map(i => h('span', {style: {borderLeftColor: cat(i.cat).color}}, i.title)), list.length > 3 && h('small', {}, '+' + (list.length - 3))); }));
+  const month = D().events.filter(e => e.date.startsWith(Life.date.slice(0, 7))).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return [
+    card(head('Calendar', btn(t('Month'), () => { Life.calView = 'month'; Life.render(); }, weekly ? '' : 'on'), btn(t('Week'), () => { Life.calView = 'week'; Life.render(); }, weekly ? 'on' : '')),
+      h('div', {className: 'head'}, btn('‹ ' + t('Previous'), () => move(-1)), h('h3', {}, weekly ? fmtDay(monday(Life.date)) + ' – ' + fmtDay(addDays(monday(Life.date), 6)) : base.toLocaleDateString(locale(), {month: 'long', year: 'numeric'})),
+        h('div', {className: 'chips'}, btn(t('Next') + ' ›', () => move(1)), btn(t('Today'), () => { Life.date = today(); Life.render(); }))), grid),
+    card(head('Add event'), adder([input('title', 'Title', {required: true}), input('date', 'Date', {type: 'date', value: Life.date, required: true}), input('time', 'Time', {type: 'time'}), catSelect()],
+      f => { D().events.push({id: uid(), ...f}); Life.date = f.date; changed(); }, 'Add')),
+    card(head('Events this month'), month.length ? month.map(e => row(false, grow(e.title), h('small', {className: 'muted'}, fmtDay(e.date) + (e.time ? ' · ' + fmtTime(e.time) : '')), catTag(e.cat), x(() => drop(D().events, e), 'Delete event'))) : muted('No events yet.'))
+  ];
+};
+
+V.groceries = () => {
+  const list = D().groceries, done = list.filter(i => i.done).length;
+  const kinds = ['Produce', 'Dairy', 'Pantry', 'Other'];
+  return [h('h1', {}, t('Groceries')), h('div', {className: 'cols2'},
+    card(head('Grocery list', btn('Clear checked', () => { D().groceries = list.filter(i => !i.done); changed(); })), muted(done + ' of ' + list.length + ' picked up'), bar(pct(done, list.length)),
+      kinds.map(k => { const items = list.filter(i => i.cat === k); return items.length ? h('div', {}, h('h3', {}, k), items.map(i => row(i.done,
+        check(i.done, () => { i.done = !i.done; changed(); }, i.name), grow(i.name), h('small', {className: 'muted'}, i.qty), x(() => drop(list, i))))) : null; }),
+      adder([input('name', 'Item', {required: true}), input('qty', 'Quantity'), select('cat', kinds.map(k => [k, k]))], f => { list.push({id: uid(), ...f, done: false}); changed(); })),
+    card(head('Meal plan', weekNav()), muted(fmtDay(monday(Life.date)) + ' – ' + fmtDay(addDays(monday(Life.date), 6))),
+      h('div', {className: 'scroll'}, h('table', {className: 'meals'}, h('tr', {}, ['', 'Breakfast', 'Lunch', 'Dinner'].map(c => h('th', {}, c))),
+        weekOf(Life.date).map(s => h('tr', {}, h('td', {}, fmtDay(s, {weekday: 'short'})), ['breakfast', 'lunch', 'dinner'].map(m => h('td', {},
+          h('input', {value: D().meals[s]?.[m] || '', maxLength: 120, 'aria-label': fmtDay(s) + ' ' + m, onchange: e => { (D().meals[s] ||= {})[m] = e.target.value; store.queue(); }}))))))))
+  )];
+};
+
+V.selfcare = () => {
+  const day = readDay(Life.date), all = [...D().routines.morning, ...D().routines.evening];
+  const count = list => list.filter(s => day.routine?.[s.id]).length;
+  const routine = (title, key) => { const list = D().routines[key]; return card(head(title), muted(count(list) + ' of ' + list.length + ' steps complete'), bar(pct(count(list), list.length)),
+    [...list].sort(byTime).map(s => row(day.routine?.[s.id], check(day.routine?.[s.id], () => { const d = writeDay(Life.date); d.routine[s.id] = !d.routine[s.id]; changed(); }, s.title), grow(s.title), time(s.time),
+      btn('✎', () => editor('Edit step', [['title', 'Step', 'text', s.title], ['time', 'Time', 'time', s.time]], f => { Object.assign(s, f); }), 'ghost', 'Edit step'), x(() => drop(list, s)))),
+    adder([input('title', 'Add a step…', {required: true}), input('time', 'Time', {type: 'time'})], f => { list.push({id: uid(), ...f}); changed(); })); };
+  return [h('div', {}, h('h1', {}, t('Self-care')), muted(pct(count(all), all.length) + '% complete · ' + count(all) + ' of ' + all.length + ' steps on ' + fmtDay(Life.date))),
+    card(strip()), h('div', {className: 'cols2'}, routine('Morning routine', 'morning'), routine('Evening routine', 'evening'),
+      card(head('Supplements', btn(t('Add'), addSupplement)), supplementRows(true)),
+      card(head('Mood & energy'), scale('Mood', 'mood'), scale('Energy', 'energy'), h('table', {}, h('tr', {}, ['Day', 'Mood', 'Energy'].map(c => h('th', {}, t(c)))),
+        weekOf(Life.date).map(s => h('tr', {}, h('td', {}, fmtDay(s, {weekday: 'short'})), h('td', {}, String(readDay(s).mood || '–')), h('td', {}, String(readDay(s).energy || '–')))))))];
+};
+
+V.fitness = () => {
+  const week = weekOf(Life.date), list = D().workouts.filter(w => week.includes(w.date));
+  const done = list.filter(w => w.done), minutes = l => l.reduce((n, w) => n + Number(w.min || 0), 0);
+  const onDay = list.filter(w => w.date === Life.date);
+  const weeks = [7, 6, 5, 4, 3, 2, 1, 0].map(n => { const s = addDays(week[0], -7 * n), days = weekOf(s); return [s, D().workouts.filter(w => w.done && days.includes(w.date)).length]; });
+  const max = Math.max(1, ...weeks.map(w => w[1]));
+  const stat = (label, value, note) => card(h('div', {className: 'stat'}, muted(label), h('strong', {}, value), muted(note)));
+  return [h('div', {}, h('h1', {}, t('Fitness')), muted(done.length + ' of ' + list.length + ' workouts completed for the week of ' + fmtDay(week[0]) + ' – ' + fmtDay(week[6]))),
+    h('div', {className: 'cols3'}, stat('Minutes this week', String(minutes(done)), 'of ' + minutes(list) + ' planned'), stat('Completed', pct(done.length, list.length) + '%', 'this week'),
+      stat(fmtDay(Life.date, {weekday: 'long'}), pct(onDay.filter(w => w.done).length, onDay.length) + '%', 'selected day')),
+    card(head('Workout log', weekNav()), week.flatMap(s => list.filter(w => w.date === s).map(w => row(w.done, check(w.done, () => { w.done = !w.done; changed(); }, w.type),
+        grow(fmtDay(s, {weekday: 'short'}) + ' · ' + w.type), h('small', {className: 'muted'}, w.min + ' min'), x(() => drop(D().workouts, w))))), !list.length && muted('No workouts planned this week.'),
+      adder([select('date', week.map(s => [s, fmtDay(s)]), Life.date), input('type', 'Workout type', {required: true}), input('min', 'Minutes', {type: 'number', min: 1, max: 1440, required: true})],
+        f => { D().workouts.push({id: uid(), date: f.date, type: f.type, min: Number(f.min), done: false}); changed(); }, 'Add')),
+    card(head('Workouts per week'), h('div', {className: 'chart'}, weeks.map(([s, n]) => h('div', {}, h('span', {}, String(n)), h('i', {style: {height: (n * 75 / max) + '%'}}), h('span', {}, fmtDay(s, {month: 'short', day: 'numeric'}))))))];
+};
+
+/* Notebook merges Portfolio Notes and the Life Planner Notebook: both use the same private notes API/table. */
+const book = {notes: null, links: null, id: null, selectedId: null, query: '', timer: null, pending: null, saving: Promise.resolve(), statusText: '', gen: 0};
+Life.book = book;
+book.setStatus = text => { book.statusText = text; store.status(text); const el = $('noteState'); if (el) el.textContent = text; };
+book.load = async () => {
+  const [notes, tasks, topics, goals] = await Promise.all([api('/notes'), api('/planner/tasks'), api('/planner/topics'), api('/planner/goals')]);
+  book.notes = notes;
+  book.links = {tasks, topics, goals};
+  if ((!book.id || !notes.includes(book.id)) && book.selectedId !== null) book.id = notes.find(n => n.id === book.selectedId) || null;
+};
+book.reset = () => {
+  book.gen++;
+  clearTimeout(book.timer); book.timer = null;
+  book.notes = null; book.links = null; book.id = null; book.selectedId = null;
+  book.query = ''; book.pending = null; book.saving = Promise.resolve(); book.statusText = '';
+};
+book.isBlank = n => !String(n.title || '').trim() && !String(n.body || '').trim();
+book.dropBlank = () => {
+  const note = book.pending;
+  if (!note || note.id || !book.isBlank(note)) return;
+  book.pending = null;
+  if (book.notes) book.notes = book.notes.filter(n => n !== note);
+  if (book.id === note) { book.id = null; book.selectedId = null; }
+};
+book.sorted = () => [...book.notes].sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+book.flush = () => {
+  clearTimeout(book.timer);
+  book.timer = null;
+  const note = book.pending;
+  book.pending = null;
+  if (!note) return book.saving;
+  if (book.isBlank(note)) return book.saving;
+  const gen = book.gen;
+  book.setStatus('…');
+  book.saving = book.saving.then(async () => {
+    if (gen !== book.gen || !book.notes || !book.notes.includes(note)) return;
+    const body = {title: note.title || '', body: note.body || '', pinned: !!note.pinned};
+    if (note.id) await api('/notes/' + note.id, 'PUT', body);
+    else note.id = (await api('/notes', 'POST', body)).id;
+    if (gen !== book.gen) return;
+    note.updated_at = new Date().toISOString();
+    book.setStatus('Saved ✓');
+  }).catch(e => {
+    if (gen !== book.gen) return;
+    if (book.notes && book.notes.includes(note)) book.pending ||= note;
+    book.setStatus('Not saved');
+    Life.error(e.message);
+  });
+  return book.saving;
+};
+book.saveLinks = async note => {
+  clearTimeout(book.timer);
+  book.timer = null;
+  const gen = book.gen;
+  if (book.pending === note) await book.flush();
+  else await book.saving;
+  if (gen !== book.gen || !note.id || !book.notes || !book.notes.includes(note)) return;
+  const link = value => value === null || value === undefined || value === '' ? null : Number(value);
+  try {
+    book.setStatus('…');
+    await api('/notes/' + note.id + '/links', 'PUT', {taskId: link(note.task_id), topicId: link(note.topic_id), goalId: link(note.goal_id)});
+    if (gen !== book.gen) return;
+    note.updated_at = new Date().toISOString();
+    book.setStatus('Saved ✓');
+  } catch (e) {
+    if (gen !== book.gen) return;
+    book.setStatus('Not saved');
+    Life.error(e.message);
+  }
+};
+V.notebook = async () => {
+  if (!book.notes) {
+    try { await book.load(); }
+    catch (e) {
+      return [card(h('h2', {}, t('Notebook')), muted(e.message), btn('Try again', () => { book.notes = null; Life.render(); }))];
+    }
+  }
+  const note = (book.id && book.notes.includes(book.id)) ? book.id : (book.notes.find(n => n.id === book.selectedId) || book.notes[0] || null);
+  book.id = note;
+  if (!note) book.selectedId = null;
+  const labelFor = n => (String(n.title || '').trim() || String(n.body || '').trim().split(/\r?\n/)[0].slice(0, 60) || 'Untitled');
+  const list = h('div', {className: 'noteList'});
+  function fillList() {
+    const q = book.query.trim().toLowerCase();
+    const matches = book.sorted().filter(n => ((n.title || '') + ' ' + (n.body || '')).toLowerCase().includes(q));
+    if (!matches.length) { list.replaceChildren(muted(book.notes.length ? 'No matching notes.' : 'No notes yet.')); return; }
+    list.replaceChildren(...matches.map(n => btn(h('span', {}, n.pinned ? '📌 ' : '', labelFor(n)), () => {
+      book.dropBlank(); book.flush(); book.id = n; book.selectedId = n.id ?? null; Life.render();
+    }, n === note ? 'on' : '')));
+  }
+  fillList();
+  const edit = (key, value) => {
+    note[key] = value; book.pending = note; book.setStatus('…');
+    if (key === 'title' || key === 'body') fillList();
+    clearTimeout(book.timer); book.timer = setTimeout(book.flush, 700);
+  };
+  const linkSelect = (label, key, items, itemLabel) => {
+    const s = h('select', {'aria-label': label, name: key,
+      onchange: e => { note[key] = e.target.value ? Number(e.target.value) : null; book.saveLinks(note); }},
+      h('option', {value: ''}, label), ...(items || []).map(item => h('option', {value: String(item.id)}, item[itemLabel] || String(item.id))));
+    s.value = note[key] === null || note[key] === undefined ? '' : String(note[key]);
+    return s;
+  };
+  const toolbar = note ? h('div', {className: 'toolbar'},
+    btn(note.pinned ? '📌 Pinned' : 'Pin', () => { note.pinned = !note.pinned; book.pending = note; Life.render(); book.flush(); }, note.pinned ? 'on' : '', note.pinned ? 'Unpin note' : 'Pin note'),
+    linkSelect('Link task', 'task_id', book.links?.tasks, 'title'),
+    linkSelect('Link topic', 'topic_id', book.links?.topics, 'name'),
+    linkSelect('Link goal', 'goal_id', book.links?.goals, 'title'),
+    btn(t('Delete'), async () => {
+      if (!confirm('Delete this note?')) return;
+      clearTimeout(book.timer); book.timer = null; book.pending = null;
+      await book.saving.catch(() => {});
+      try {
+        if (note.id) await api('/notes/' + note.id, 'DELETE');
+        if (book.notes) book.notes = book.notes.filter(n => n !== note);
+        book.id = null; book.selectedId = null;
+        Life.render();
+      } catch (e) { Life.error(e.message); }
+    }, 'danger')) : null;
+  return [
+    h('div', {className: 'head'},
+      h('div', {}, h('h1', {}, t('Notebook')), muted('Notes save as you type. Pin a note or link it to an old planner task, topic or goal.')),
+      btn('Password vault', () => window.openVault ? window.openVault() : Life.error('Vault is unavailable.'), 'ghost')),
+    h('div', {className: 'notes'},
+      card(h('div', {className: 'list'},
+        btn('New note', () => {
+          book.dropBlank();
+          book.flush();
+          const n = {id: null, title: '', body: '', pinned: false, task_id: null, topic_id: null, goal_id: null, updated_at: null};
+          book.notes.unshift(n); book.id = n; book.selectedId = null; book.query = ''; book.setStatus('');
+          Life.render();
+          setTimeout(() => document.querySelector('.notes .title')?.focus(), 0);
+        }, 'primary'),
+        h('input', {type: 'search', placeholder: 'Search notes', 'aria-label': 'Search notes', value: book.query,
+          oninput: e => { book.query = e.target.value; fillList(); }}),
+        list)),
+      card(note ? [
+        h('input', {className: 'title', value: note.title || '', placeholder: 'Title', 'aria-label': 'Note title', maxLength: 120, oninput: e => edit('title', e.target.value)}),
+        h('textarea', {value: note.body || '', placeholder: 'Write here…', 'aria-label': 'Note text', maxLength: 20000, oninput: e => edit('body', e.target.value)}),
+        toolbar,
+        h('div', {className: 'head'},
+          muted(note.updated_at ? 'Last edited ' + new Date(note.updated_at).toLocaleString(locale()) : 'Not saved yet'),
+          h('span', {className: 'muted', id: 'noteState', role: 'status'}, book.statusText || ''))
+      ] : muted('Create your first note.'))
+    )
+  ];
+};
+
+const SPEND = ['Food', 'Transport', 'Shopping', 'Home', 'Health', 'Fun', 'Other'];
+V.money = () => {
+  const month = Life.date.slice(0, 7), base = parseDay(month + '-01');
+  const shift = n => { Life.date = iso(new Date(base.getFullYear(), base.getMonth() + n, 1, 12)); Life.render(); };
+  const expenses = D().expenses.filter(e => e.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
+  const paid = D().bills.filter(b => b.paid?.[month]);
+  const totals = {};
+  expenses.forEach(e => totals[e.cat] = (totals[e.cat] || 0) + Number(e.amount));
+  paid.forEach(b => totals.Bills = (totals.Bills || 0) + Number(b.amount));
+  const spent = Object.values(totals).reduce((a, b) => a + b, 0), income = Number(D().income[month] || 0), budget = Number(D().budget);
+  const stat = (label, value) => card(h('div', {className: 'stat'}, muted(label), h('strong', {}, money(value))));
+  const currencies = [...new Set([D().currency, 'INR', 'USD', 'EUR'])];
+  const bill = b => editor(b ? 'Edit bill' : 'Add bill', [['name', 'Name', 'text', b?.name], ['amount', 'Amount', 'number', b?.amount], ['day', 'Due day of month (1–31)', 'number', b?.day]],
+    f => { const v = {name: f.name, amount: Number(f.amount), day: Math.min(31, Math.max(1, Math.round(Number(f.day) || 1)))}; if (b) Object.assign(b, v); else D().bills.push({id: uid(), ...v, paid: {}}); }, b && (() => drop(D().bills, b)));
+  return [h('div', {className: 'head'}, h('div', {}, h('h1', {}, t('Money')), muted('Spent counts your expenses plus any bill you mark as paid.')),
+      select('currency', currencies.map(c => [c, c]), D().currency, {onchange: e => { D().currency = e.target.value; changed(); }})),
+    h('div', {className: 'head'}, btn('‹', () => shift(-1), '', 'Previous month'), h('h2', {}, base.toLocaleDateString(locale(), {month: 'long', year: 'numeric'})), btn('›', () => shift(1), '', 'Next month')),
+    h('div', {className: 'cols3'}, stat('Left this month', income - spent), stat('Income', income), stat('Spent', spent)),
+    card(h('div', {className: 'head'}, muted(budget ? pct(spent, budget) + '% of your ' + money(budget) + ' budget used' : 'No budget set.'),
+      btn('Edit income & budget', () => editor('Income & budget', [['income', 'Income for this month', 'number', income], ['budget', 'Monthly budget', 'number', budget]],
+        f => { D().income[month] = Number(f.income); D().budget = Number(f.budget); }))), bar(pct(spent, budget))),
+    h('div', {className: 'cols2'},
+      card(head('Expenses'), adder([input('what', 'What was it?', {required: true}), input('amount', 'Amount', {type: 'number', min: 0.01, step: 'any', required: true}), select('cat', SPEND.map(c => [c, c])), input('date', 'Date', {type: 'date', value: Life.date, required: true})],
+          f => { D().expenses.push({id: uid(), ...f, amount: Number(f.amount)}); changed(); }, 'Add expense'),
+        expenses.map(e => row(false, h('small', {className: 'muted'}, fmtDay(e.date, {month: 'short', day: 'numeric'})), grow(e.what), h('span', {className: 'tag'}, e.cat), h('strong', {}, money(e.amount)), x(() => drop(D().expenses, e), 'Delete expense')))),
+      h('div', {className: 'cols1'},
+        card(head('Where it went'), spent ? Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', {}, muted(k + ' — ' + money(v) + ' · ' + pct(v, spent) + '%'), bar(pct(v, spent)))) : muted('Nothing spent yet.')),
+        card(head('Bills & subscriptions', btn('Add bill', () => bill())), [...D().bills].sort((a, b) => a.day - b.day).map(b => row(false,
+          check(b.paid?.[month], () => { b.paid ||= {}; b.paid[month] = !b.paid[month]; changed(); }, b.name + ' paid'), grow(b.name, ' ', h('small', {className: 'muted'}, 'due day ' + b.day)), h('strong', {}, money(b.amount)), btn('✎', () => bill(b), 'ghost', 'Edit bill'))))))];
+};
+
+V.goals = () => {
+  const days = s => Math.round((parseDay(s) - parseDay(today())) / 864e5);
+  const due = g => !g.deadline ? 'No deadline' : fmtDay(g.deadline, {year: 'numeric', month: 'short', day: 'numeric'}) + ' · ' + (days(g.deadline) >= 0 ? days(g.deadline) + ' days to go' : -days(g.deadline) + ' days late');
+  const edit = g => editor(g ? 'Edit goal' : 'New goal', [['title', 'Goal', 'text', g?.title], ['deadline', 'Deadline', 'date', g?.deadline]],
+    f => { if (g) Object.assign(g, f); else D().goals.push({id: uid(), ...f, progress: 0, milestones: []}); }, g && (() => drop(D().goals, g)));
+  const follow = g => { if (g.milestones.length) g.progress = pct(g.milestones.filter(m => m.done).length, g.milestones.length); };
+  return [h('div', {className: 'head'}, h('div', {}, h('h1', {}, t('Goals')), muted('Drag a slider, or tick a milestone and the percentage follows.')), btn('New goal', () => edit(), 'primary')),
+    h('div', {className: 'cols2'}, D().goals.map(g => card(head(g.title, btn('Edit goal', () => edit(g), 'ghost')), muted(due(g)),
+      h('div', {className: 'big'}, (g.progress || 0) + '%'),
+      h('input', {type: 'range', min: 0, max: 100, value: g.progress || 0, 'aria-label': g.title + ' progress', onchange: e => { g.progress = Number(e.target.value); changed(); }}),
+      (g.milestones ||= []).map(m => row(m.done, check(m.done, () => { m.done = !m.done; follow(g); changed(); }, m.title), grow(m.title), x(() => { drop(g.milestones, m); follow(g); changed(); }, 'Delete ' + m.title))),
+      adder([input('title', 'Add a milestone', {required: true})], f => { g.milestones.push({id: uid(), title: f.title, done: false}); follow(g); changed(); })))),
+    !D().goals.length && card(muted('No goals yet. Start with one.'))];
+};
+
+/* Shrink pictures so the planner stays small enough to save. */
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => { const img = new Image(); img.onerror = () => reject(new Error('That file is not a picture.'));
+      img.onload = () => { const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = h('canvas', {width: Math.round(img.width * s), height: Math.round(img.height * s)});
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL('image/jpeg', 0.78)); };
+      img.src = reader.result; };
+    reader.readAsDataURL(file);
+  });
+}
+V.vision = () => {
+  const edit = (v, withPicture) => {
+    const picture = v && v.image;
+    editor(v ? 'Edit card' : withPicture ? 'Add image' : 'Add affirmation', [['title', 'Words', 'text', v?.text], ['emoji', 'Emoji', 'text', v?.emoji],
+      ['size', 'Size', 'select', v?.size || 'normal', [['normal', 'Standard'], ['tall', 'Tall'], ['wide', 'Wide']]], ['file', 'Picture', 'file']], async f => {
+        let image = picture || '';
+        try { if (f.file?.size) image = await shrink(f.file); } catch (e) { Life.error(e.message); return false; }
+        const val = {text: f.title, emoji: f.emoji.slice(0, 8), size: f.size, image};
+        if (v) Object.assign(v, val); else D().vision.push({id: uid(), ...val});
+      }, v && (() => drop(D().vision, v)), picture ? [btn('Remove picture', e => { v.image = ''; e.target.remove(); changed(); })] : []);
+  };
+  return [h('div', {className: 'head'}, h('div', {}, h('h1', {}, t('Vision Board')), muted('Tap any card to change its words, picture or size.')),
+      h('div', {className: 'chips'}, btn('Add affirmation', () => edit(null, false)), btn('Add image', () => edit(null, true)))),
+    D().vision.length ? h('div', {className: 'board'}, D().vision.map(v => h('button', {type: 'button', className: v.size, onclick: () => edit(v),
+      style: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.image) ? {backgroundImage: 'url("' + v.image + '")'} : {}},
+      v.emoji && h('span', {className: 'emoji'}, v.emoji), h('span', {className: v.image ? 'caption' : ''}, v.text)))) : card(muted('Add words or pictures that keep you going.'))];
+};
+
+/* A small on-device helper that understands a few commands. Nothing is sent to an AI service. */
+const chat = [['bot', 'Hi! Tell me what to add, or ask me to plan your day.']];
+function answer(text) {
+  const q = text.trim(), now = today();
+  const open = () => D().tasks.filter(k => k.date === now && !k.done).sort(byTime);
+  const line = k => '• ' + (k.time ? fmtTime(k.time) + ' ' : '') + k.title;
+  let m;
+  if ((m = q.match(/^remind me to (.+?)(?:\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?)?$/i))) {
+    let time = '';
+    if (m[2]) { let hr = Number(m[2]); if (m[4]) hr = hr % 12 + (m[4].toLowerCase() === 'pm' ? 12 : 0); if (hr > 23 || Number(m[3] || 0) > 59) return 'I could not read that time.'; time = String(hr).padStart(2, '0') + ':' + (m[3] || '00'); }
+    D().tasks.push({id: uid(), title: m[1], cat: 'personal', date: now, time, done: false, priority: 'Medium', projectId: ''}); store.queue();
+    return 'Added “' + m[1] + '” for today' + (time ? ' at ' + fmtTime(time) : '') + '.';
+  }
+  if ((m = q.match(/^add (.+?) to (?:my )?(?:groceries|grocery list|shopping list)$/i))) { D().groceries.push({id: uid(), name: m[1], qty: '', cat: 'Other', done: false}); store.queue(); return 'Added ' + m[1] + ' to groceries.'; }
+  if ((m = q.match(/^add (?:a )?task:? (.+)$/i))) { D().tasks.push({id: uid(), title: m[1], cat: 'personal', date: now, time: '', done: false, priority: 'Medium', projectId: ''}); store.queue(); return 'Added a task: ' + m[1]; }
+  if (/left|remaining|pending/i.test(q)) return open().length ? 'Still open today:\n' + open().map(line).join('\n') : 'All of today’s tasks are done.';
+  if (/plan/i.test(q)) { const items = [...open(), ...D().events.filter(e => e.date === now), ...(readDay(now).blocks || []).filter(b => !b.done)].sort(byTime); return items.length ? 'Here is your day:\n' + items.map(line).join('\n') : 'Your day is open. Add a task or a schedule block.'; }
+  return 'I can do these:\n• Plan my day\n• What’s left today?\n• Remind me to drink water at 4pm\n• Add milk to groceries\n• Add task call the bank';
+}
+V.assistant = () => {
+  const say = text => { if (!text.trim()) return; chat.push(['me', text], ['bot', answer(text)]); Life.render(); };
+  const log = h('div', {className: 'chat', 'aria-live': 'polite'}, chat.map(([who, text]) => h('div', {className: who}, text)));
+  setTimeout(() => { log.scrollTop = log.scrollHeight; document.querySelector('[name=message]')?.focus(); });
+  return [h('div', {}, h('h1', {}, t('Assistant')), muted('Everything stays in your Portfolio server. No outside AI service is used.')),
+    card(log, h('div', {className: 'form'}, ['Plan my day', 'What’s left today?', 'Remind me to drink water at 4pm', 'Help'].map(c => btn(c, () => say(c)))),
+      adder([input('message', 'Type a message', {type: 'text', autocomplete: 'off'})], f => say(f.message), 'Send'))];
+};
+})();

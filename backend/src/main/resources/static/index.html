@@ -1,26 +1,60 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142b2a"><title>Portfolio | Family wealth</title><link rel="manifest" href="/portfolio.webmanifest"><link rel="apple-touch-icon" href="/icons/portfolio-180.png"><link rel="stylesheet" href="/style.css"></head>
-<body><div id="login" class="login"><form id="loginForm" class="login-card"><div class="brand">◈ <span>Portfolio</span></div><p class="eyebrow">PRIVATE FAMILY FINANCE</p><h1>Your wealth,<br>in one place.</h1><label><span>Username<span class="requiredStar"> *</span></span><input name="username" autocomplete="username" required></label><label><span>Password<span class="requiredStar"> *</span></span><input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button><button type="button" id="installApp" class="plain" hidden>Install Portfolio</button><p id="loginError" role="alert"></p></form></div>
-<div id="app" hidden><aside><div class="brand">◈ <span>Portfolio</span></div><nav><button data-kind="ALL" class="active">Overview</button><button data-kind="INVESTMENT">Legacy investments</button><button id="plannerBtn" type="button">Life Planner</button><div id="financeNav"></div><button data-kind="RECEIVABLE">Money to receive</button><button data-kind="PAYABLE">Money to repay</button><button data-kind="ASSET">Other assets</button><button id="notesBtn">Notes</button><button id="familyBtn">Family &amp; admin</button><button id="profileBtn">Profile</button><button id="workbookBtn">Import / export</button><button id="connectionsBtn">API connections</button></nav><div class="private">Private workspace · v0.5.0</div><button id="logout" class="link">Sign out</button></aside>
-<main><header><div><p class="eyebrow">YOUR PORTFOLIO</p><h1 id="heading">Overview</h1><p id="greeting"></p></div><button id="add">+ Add record</button></header>
-<div class="seg"><button id="mine" class="selected">My portfolio</button><button id="family">Family portfolio</button></div>
-<div class="metrics" id="legacyMetrics"><article class="hero"><p>Net worth</p><h2 id="net">₹0</h2><small>Assets + receivables − payables</small></article><article><p>Investments</p><h2 id="invest">₹0</h2><small>Current value</small></article><article><p>Money to receive</p><h2 id="receive">₹0</h2><small>Outstanding balance</small></article><article><p>Money to repay</p><h2 id="pay">₹0</h2><small>Outstanding liability</small></article></div>
-<section class="panel" id="legacyPanel"><div class="sectionhead"><div><h2>Records</h2><p id="recordCount"></p></div><input id="search" placeholder="Search records" aria-label="Search records"></div><div id="records"></div></section><section id="v3Panel" hidden></section><p id="error" role="alert"></p></main></div>
-<dialog id="entryDialog"><form id="entryForm"><div class="sectionhead"><h2 id="entryHeading">Add record</h2><button type="button" class="plain close" aria-label="Close">✕</button></div><label><span>Category<span class="requiredStar"> *</span></span><select name="kind" required><option value="INVESTMENT">Investment</option><option value="RECEIVABLE">Money to receive</option><option value="PAYABLE">Money to repay</option><option value="ASSET">Other asset</option></select></label><label><span>Name / description<span class="requiredStar"> *</span></span><input name="title" maxlength="120" required></label><label>Platform / person<input name="platform" maxlength="100" placeholder="e.g. Zerodha"></label><div class="twocol"><label><span>Current / outstanding value<span class="requiredStar"> *</span></span><input name="amount" type="number" step=".01" min="0" required></label><label>Original investment<input name="invested" type="number" step=".01" min="0"></label></div><label>Due date (optional)<input type="date" name="dueDate"></label><label>Notes<textarea name="notes" maxlength="2000"></textarea></label><label class="check"><input type="checkbox" name="shared"> Legacy sharing marker (admin permissions control access)</label><div class="sectionhead"><button type="button" id="delete" class="danger" hidden>Delete</button><button>Save record</button></div><p class="formError" role="alert"></p></form></dialog>
-<dialog id="memberDialog"><div class="sectionhead"><h2>Family members</h2><button class="plain close" aria-label="Close">✕</button></div><div id="members"></div><form id="memberForm"><h3>Add family member</h3><label><span>Display name<span class="requiredStar"> *</span></span><input name="name" required maxlength="100"></label><label><span>Username<span class="requiredStar"> *</span></span><input name="username" required autocomplete="off" pattern="[A-Za-z0-9_.-]{3,64}"></label><label><span>Temporary password<span class="requiredStar"> *</span></span><input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label><button>Create member</button><p class="formError" role="alert"></p></form></dialog>
-<dialog id="notesDialog" aria-labelledby="notesHeading">
- <div class="sectionhead"><h2 id="notesHeading">Notes</h2><button type="button" class="plain close" aria-label="Close">✕</button></div>
- <button id="vaultBtn" type="button" class="plain">Password vault</button><label>Search notes<input id="noteSearch" type="search"></label>
- <div id="noteList"></div>
- <button type="button" id="newNote">New note</button>
- <form id="noteForm" hidden>
-  <label>Title<input name="title" maxlength="120"></label>
-  <label>Note<textarea name="body" rows="8" maxlength="20000"></textarea></label>
-  <label>Linked task<select name="taskId"><option value="">None</option></select></label>
-  <label>Linked topic<select name="topicId"><option value="">None</option></select></label>
-  <label>Linked goal<select name="goalId"><option value="">None</option></select></label>
-  <label class="check"><input type="checkbox" name="pinned"> Pin note</label>
-  <div class="sectionhead"><button type="button" id="deleteNote" class="danger" hidden>Delete</button><button>Save note</button></div>
- </form>
- <p id="notesError" role="alert"></p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FDFBF7">
+<title>Portfolio | Plans, notes and family finance</title>
+<link rel="manifest" href="/portfolio.webmanifest">
+<link rel="apple-touch-icon" href="/icons/portfolio-180.png">
+<link rel="stylesheet" href="/life.css">
+</head>
+<body>
+<div id="login" class="login">
+  <form id="loginForm" class="login-card">
+    <div class="brand">◈ <span>Portfolio</span></div>
+    <p class="eyebrow">Private family workspace</p>
+    <h1>Your wealth,<br>your days.</h1>
+    <p class="muted">Plans, notes and family finance in one calm place.</p>
+    <label><span>Username<span class="requiredStar"> *</span></span><input name="username" autocomplete="username" required></label>
+    <label><span>Password<span class="requiredStar"> *</span></span><input name="password" type="password" autocomplete="current-password" required></label>
+    <p id="loginError" class="formError" role="alert"></p>
+    <button type="submit" class="primary">Sign in</button>
+    <button type="button" id="installApp" class="ghost" hidden>Install Portfolio</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <button type="button" id="brand" class="brand"><span id="avatar" class="avatar"></span><span id="plannerName">My planner</span></button>
+    <div class="tools">
+      <span id="saveState" role="status"></span>
+      <select id="lang" aria-label="Language"><option value="en">EN</option><option value="hi">हिं</option><option value="es">ES</option></select>
+      <button type="button" id="darkBtn" aria-label="Switch dark mode">◐</button>
+      <button type="button" id="settingsBtn" aria-label="Open settings">⚙</button>
+      <button type="button" id="logout">Sign out</button>
+    </div>
+  </header>
+  <nav id="primaryNav" class="primaryNav" aria-label="Primary"></nav>
+  <nav id="subNav" class="subNav" aria-label="Section views"></nav>
+  <div id="banner" hidden></div>
+  <main id="view"><p class="muted">Loading…</p></main>
+</div>
+
+<dialog id="dialog"></dialog>
+
+<dialog id="vaultDialog" aria-labelledby="vaultTitle">
+  <div class="head"><h2 id="vaultTitle">Password vault</h2><button type="button" class="ghost close" aria-label="Close">✕</button></div>
+  <div id="vaultBody"></div>
+  <p id="vaultError" class="formError" role="alert"></p>
 </dialog>
-<dialog id="v3Dialog"><div class="sectionhead"><h2 id="v3Title"></h2><button type="button" class="plain close" aria-label="Close">✕</button></div><div id="v3Body"></div><p id="v3Error" role="alert"></p></dialog><dialog id="vaultDialog"><div class="sectionhead"><h2>Password vault</h2><button type="button" class="plain close" aria-label="Close">✕</button></div><div id="vaultBody"></div><p id="vaultError" role="alert"></p></dialog><script src="/install.js" defer></script><script src="/app.js" defer></script><script src="/modules.js" defer></script><script src="/planner.js" defer></script><script src="/vault.js" defer></script></body></html>
+
+<script src="/install.js" defer></script>
+<script src="/life-core.js" defer></script>
+<script src="/life-views.js" defer></script>
+<script src="/portfolio-views.js" defer></script>
+<script src="/study-views.js" defer></script>
+<script src="/vault.js" defer></script>
+<script src="/life-app.js" defer></script>
+</body>
+</html>

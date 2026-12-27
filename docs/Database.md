@@ -37,14 +37,12 @@ DBeaver on development: jdbc:postgresql://127.0.0.1:5432/portfolio. Do not query
 
 ## Related diagrams
 
-[Core ownership ER diagram](diagrams/database.mmd). Planner schema is not present in this baseline; update this diagram when migrations are available.
+[Core ownership ER diagram](diagrams/database.mmd). Planner tables are additive; see [Life Planner](Life-Planner.md) for their fields and API ownership rules.
 
 
-## Related diagrams
+## Planner and unified workspace state
 
-[Core ownership ER diagram](diagrams/database.mmd). Planner schema is not present in this baseline; update this diagram when migrations are available.
+- **v0.4.0–0.5.0** — additive `planner_*` tables store member-private tasks, topics, goals, goal milestones, habits, habit check-ins and learning sessions. v0.5.0 adds task recurrence-parent and reminder timestamps plus milestone storage.
+- **v0.6.0** — additive `planner_state` stores one private JSONB Life Planner document per member with an optimistic `version` counter and `updated_at`; the unified web shell saves through `/api/planner/state`. Existing finance, Notes and vault tables are unchanged.
 
-
-## Life Planner (schema releases 0.4.0 and 0.5.0)
-
-The additive `planner_*` tables store member-private tasks, topics, goals, goal milestones, habits, habit check-ins and learning sessions. v0.5.0 adds task recurrence-parent and reminder timestamps plus milestone storage. Foreign keys cascade with member deletion; topic/goal/note relationships are owner-validated by APIs. See [Life Planner](Life-Planner.md) for field semantics and endpoint usage.
+Foreign keys cascade with member deletion; topic/goal/note relationships and planner state are owner-validated by APIs. See [Life Planner](Life-Planner.md) for field semantics and endpoint usage.

@@ -21,6 +21,7 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `backend/src/main/java/com/family/portfolio/IntegrationApi.java` | Java backend: IntegrationApi |
 | `backend/src/main/java/com/family/portfolio/NotesApi.java` | Java backend: NotesApi and planner-note links |
 | `backend/src/main/java/com/family/portfolio/PlannerApi.java` | Java backend: Life Planner API |
+| `backend/src/main/java/com/family/portfolio/PlannerStateApi.java` | Java backend: owner-private unified planner document state |
 | `backend/src/main/java/com/family/portfolio/PortfolioApi.java` | Java backend: PortfolioApi |
 | `backend/src/main/java/com/family/portfolio/PortfolioApplication.java` | Java backend: PortfolioApplication |
 | `backend/src/main/java/com/family/portfolio/ProfileApi.java` | Java backend: ProfileApi |
@@ -29,19 +30,26 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `backend/src/main/java/com/family/portfolio/WorkbookApi.java` | Java backend: WorkbookApi |
 | `backend/src/main/resources/application.properties` | Application configuration |
 | `backend/src/main/resources/schema.sql` | Versioned additive database DDL |
-| `backend/src/main/resources/static/app.js` | Web/PWA asset: app.js |
+| `backend/src/main/resources/static/index.html` | Web/PWA unified shell: login, pill navigation, dialogs and script loading |
 | `backend/src/main/resources/static/icons/portfolio-180.png` | Original application icon |
 | `backend/src/main/resources/static/icons/portfolio-192.png` | Original application icon |
 | `backend/src/main/resources/static/icons/portfolio-512.png` | Original application icon |
-| `backend/src/main/resources/static/index.html` | Web/PWA asset: index.html |
-| `backend/src/main/resources/static/install.js` | Web/PWA asset: install.js |
-| `backend/src/main/resources/static/modules.js` | Web/PWA asset: modules.js |
-| `backend/src/main/resources/static/planner.js` | Web/PWA asset: Life Planner UI |
-| `backend/src/main/resources/static/portfolio-worker.js` | Web/PWA asset: portfolio-worker.js |
-| `backend/src/main/resources/static/portfolio.webmanifest` | Web/PWA asset: portfolio.webmanifest |
-| `backend/src/main/resources/static/style.css` | Web/PWA asset: style.css |
-| `backend/src/main/resources/static/vault.js` | Web/PWA asset: vault.js |
+| `backend/src/main/resources/static/install.js` | Web/PWA asset: install button and service worker registration |
+| `backend/src/main/resources/static/life.css` | Web/PWA unified Life-style theme, components, responsive and dark mode |
+| `backend/src/main/resources/static/life-core.js` | Web/PWA shared helpers, translations, planner data model and storage |
+| `backend/src/main/resources/static/life-views.js` | Web/PWA Plan, Wellbeing, Money monthly and merged Notebook views |
+| `backend/src/main/resources/static/portfolio-views.js` | Web/PWA finance overview/modules, legacy records, family, profile, workbook and connection views |
+| `backend/src/main/resources/static/study-views.js` | Web/PWA Study & reports tabs using legacy planner APIs |
+| `backend/src/main/resources/static/life-app.js` | Web/PWA shell routing, authentication, onboarding, settings and reminders |
+| `backend/src/main/resources/static/life.html` | Web/PWA redirect to `/#today` for old bookmarks and links |
+| `backend/src/main/resources/static/vault.js` | Web/PWA client-side encrypted password vault |
+| `backend/src/main/resources/static/portfolio-worker.js` | Web/PWA service worker for app-shell navigation |
+| `backend/src/main/resources/static/portfolio.webmanifest` | Web/PWA install manifest |
 | `backend/src/test/java/com/family/portfolio/FinanceMathTest.java` | JUnit formula test |
+| `backend/src/test/java/com/family/portfolio/PlannerApiTest.java` | JUnit Life Planner API validation tests |
+| `backend/src/test/java/com/family/portfolio/PlannerStateApiTest.java` | JUnit unified planner state version/validation/conflict tests |
+| `docs/UI-Design.md` | Unified Life-style UI design specification |
+| `docs/mockups/life-ui-sample.html` | Static visual mockup of the unified UI |
 | `compose.override.yaml` | Development loopback database port |
 | `compose.prod.yaml` | Production Swagger override |
 | `compose.yaml` | Base services; app and internal PostgreSQL |
@@ -67,15 +75,11 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `scripts/backup.sh` | Encrypted DB backup |
 | `scripts/build-windows.ps1` | Windows desktop and Store packaging |
 | `scripts/restore.sh` | Explicitly authorized encrypted DB restore |
-| `tests/browser-smoke.cjs` | Playwright browser smoke test (not yet verified) |
+| `tests/browser-smoke.cjs` | Standalone Playwright smoke test for the unified web UI |
+| `test/tests/ui.cjs` | Full Chromium/WebKit UI test suite used by the QA runner |
 | `tests/fixtures/v0.2-dummy-rows.sql` | Synthetic migration test data only |
 | `tests/fixtures/v0.2-schema.sql` | Original DDL for migration regression |
 | `tests/smoke.py` | Disposable REST smoke tests |
-
-
-## Related diagrams
-
-[Diagram index](diagrams/README.md).
 
 
 ## Related diagrams

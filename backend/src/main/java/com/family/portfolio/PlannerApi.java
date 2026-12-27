@@ -40,7 +40,7 @@ public class PlannerApi {
     @Operation(summary = "Get Today dashboard", description = "Returns owner-private tasks for a date with completion totals and progress.")
     @GetMapping("/today") public Map<String,Object> today(@RequestHeader(value="Authorization",required=false) String a,@RequestParam(required=false) String date) {
         long id=owner(a); String day=date(date==null?LocalDate.now().toString():date,"date");
-        List<Map<String,Object>> tasks=db.queryForList("SELECT * FROM planner_tasks WHERE owner_id=? AND (due_date=? OR (start_at IS NOT NULL AND start_at::date=?)) ORDER BY CASE priority WHEN 'URGENT' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'NORMAL' THEN 2 ELSE 3 END,start_at NULLS LAST,id",id,day,day);
+        List<Map<String,Object>> tasks=db.queryForList("SELECT * FROM planner_tasks WHERE owner_id=? AND (due_date=?::date OR (start_at IS NOT NULL AND start_at::date=?::date)) ORDER BY CASE priority WHEN 'URGENT' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'NORMAL' THEN 2 ELSE 3 END,start_at NULLS LAST,id",id,day,day);
         long completed=tasks.stream().filter(t->"DONE".equals(t.get("status"))).count();
         return Map.of("date",day,"tasks",tasks,"total",tasks.size(),"completed",completed,"progress",tasks.isEmpty()?0:(int)Math.round(completed*100.0/tasks.size()));
     }

@@ -9,9 +9,12 @@ def req(path, token=None, method='GET', body=None, expected=200, raw=False, cont
     if body is not None:
         if content:headers['Content-Type']=content
         else:headers['Content-Type']='application/json';body=json.dumps(body).encode()
+    def same_status(status):
+        # Create endpoints legitimately return either 200 or 201.
+        return status==expected or (method=='POST' and expected==200 and status==201)
     try:
         with urllib.request.urlopen(urllib.request.Request(BASE+path,body,headers,method=method),timeout=15) as r:
-            assert r.status==expected,(path,r.status,expected)
+            assert same_status(r.status),(path,r.status,expected)
             data=r.read();return data if raw else json.loads(data)
     except urllib.error.HTTPError as e:
         assert e.code==expected,(path,e.code,expected,e.read().decode()[:250])

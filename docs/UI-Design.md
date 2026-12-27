@@ -1,0 +1,248 @@
+# Portfolio — Unified Life-Style App UI Design
+
+Version: 0.5.x (UI refresh)
+Status: Approved direction — full app uses the Life Planner look with top pill tabs.
+
+## 1. Design principles
+
+- Calm, warm, personal workspace (cream paper + editorial serif headings).
+- Border-driven surfaces (`1px solid` lines, minimal shadows).
+- Rounded cards (`22px`) and pill buttons/navigation.
+- Fully responsive; works in light and dark mode.
+- Finance and workspace views adopt the same visual language as the Life Planner.
+- One page (`/`) with top pill tabs; no separate Life Planner page.
+
+## 2. Color tokens
+
+### Light theme (default)
+
+| Token | Hex | Usage |
+|---|---|---|
+| `--bg` | `#FDFBF7` | Page background |
+| `--card` | `#FFFFFF` | Cards, inputs, buttons, dialogs |
+| `--ink` | `#2A2623` | Main text, active pills/buttons |
+| `--muted` | `#7A716A` | Secondary text, meta, labels |
+| `--line` | `#EEE6DC` | Borders, dividers |
+| `--soft` | `#F6F1EA` | Hover, chips, tags, progress track |
+| `--accent` | `#D98E4A` | Focus ring, selected day, sliders |
+| `--good` | `#8DA585` | Progress fill, checkboxes, completed |
+| `--bad` | `#C05A4A` | Delete/danger, errors |
+| Water | `#8FB8CC` | Water drops tracker |
+
+### Dark theme (`html.dark`)
+
+| Token | Hex |
+|---|---|
+| `--bg` | `#1C1A18` |
+| `--card` | `#262320` |
+| `--ink` | `#F3EEE7` |
+| `--muted` | `#A99F95` |
+| `--line` | `#3A3530` |
+| `--soft` | `#312D29` |
+
+### Fixed accents
+
+| Element | Value |
+|---|---|
+| Avatar gradient | `#F0B893 → #D9A0A6`, text `#2A2623` |
+| Work | `#D98E4A` |
+| Fitness | `#8DA585` |
+| Self-care | `#D9A0A6` |
+| Home | `#E58872` |
+| Personal | `#F0B893` |
+| Vision card gradient | `#F6D8C2 → #ECD0D5`; alternate `#DBE6D5 → #CFDDE4` |
+| Dialog backdrop | `#00000077` |
+| Mist / water | `#8FB8CC` |
+
+## 3. Typography
+
+**Fonts**
+- Body/UI: `Inter, system-ui, -apple-system, "Segoe UI", sans-serif`
+- Headings/display: `Newsreader, "Iowan Old Style", Georgia, serif`
+
+| Element | Size | Weight / line-height | Font |
+|---|---|---|---|
+| Body | 15px | 400 / 1.5 | Inter |
+| Page `h1` | `clamp(28px, 5vw, 42px)` | 600 / 1.2 | Serif |
+| Section `h2` | 21px | 600 / 1.2 | Serif |
+| Card `h3` | 16px | 600 / 1.2 | Serif |
+| `.big` score / number | 56px (44px ≤700px) | 600 / 1.1 | Serif |
+| Focus timer | 64px | 600 / 1.1 | Serif |
+| Stat value | 30px | 600 | Serif |
+| Net worth | `clamp(40px, 6vw, 56px)` | 600 | Serif |
+| Brand | 20px | 600 | Serif |
+| Note editor title | 20px | 600 | Serif |
+| Muted meta | 13px | 400 | Inter |
+| Tag | 11px | 400 | Inter |
+| Calendar event text | 10px | 400 | Inter |
+| Chart labels | 11px | 400 | Inter |
+| Buttons / inputs | 15px (inherit) | 400 | Inter |
+
+## 4. Spacing, radii, borders
+
+| Property | Value |
+|---|---|
+| Content max width | `1080px`, centered |
+| Horizontal padding | `16px` |
+| Grid gap | `16px` (cards/columns), `12px` (card internals), `8px` (chips/forms), `6px` (tabs) |
+| Card padding | `20px` desktop / `15px` ≤700px |
+| Row padding | `8px 0`, 1px top border `--line` |
+| Border | `1px solid var(--line)` |
+| Radius — cards | `22px` |
+| Radius — dialogs | `22px` |
+| Radius — buttons / inputs | `14px` / `12px` |
+| Radius — pills / tags / nav | `999px` |
+| Radius — month cells | `12px` |
+| Focus ring | `2px solid var(--accent)`, offset `2px` |
+| Shadows | None by default; dialog `0 12px 32px #0000001f` (light) |
+
+## 5. App shell
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ ◉ Avatar/Name        …  Saved ✓  EN▾  ◐  ⚙  Sign out        │  header (sticky)
+├──────────────────────────────────────────────────────────────┤
+│ ( Plan )  Wellbeing  Money  Notebook  Workspace               │  primary tabs (pills)
+│ Today  Calendar  Work  Goals  Vision Board  Assistant          │  secondary tabs (pills)
+├──────────────────────────────────────────────────────────────┤
+│ Banner (errors / notices / sample-data hint)                 │
+│ Content area — page title + cards                            │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- Header: 36px gradient avatar, user/planner name, save status (`Saved ✓`), language select (EN / हिं / ES), dark-mode toggle `◐`, settings `⚙`, Sign out. Sticky with page background.
+- Primary tabs: pill buttons; active = `--ink` background with `--bg` text. Horizontally scrollable.
+- Secondary tabs: same pill style, shown for the active group. Horizontally scrollable on mobile.
+- Login: centered cream card, brand mark, username/password, Sign in button.
+
+### Routes and tabs
+
+| Primary | Secondary tabs |
+|---|---|
+| **Plan** | Today (default), Calendar, Work, Goals, Vision Board, Assistant |
+| **Wellbeing** | Fitness, Self-care, Groceries |
+| **Money** | Overview, Money (monthly budget), Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds, Loans, Legacy investments, Money to receive, Money to repay, Other assets |
+| **Notebook** | Notebook (merged Notes + Notebook) + Password vault button |
+| **Workspace** | Family & admin, Profile, Import / export, API connections, Study & reports |
+
+`/life.html` redirects to `/#today` so existing bookmarks/PWA links keep working.
+
+## 6. Components
+
+### Buttons
+
+| Variant | Style |
+|---|---|
+| Default | `--card` bg, 1px `--line`, radius 14px, padding `8px 14px` |
+| Primary / `.on` | `--ink` bg, `--bg` text |
+| Ghost | transparent, `--muted` text, padding `4px 9px` |
+| Danger | border `--line`, text `--bad` |
+| Hover | background `--soft` |
+| Active tab | `--ink` bg, `--bg` text |
+| Disabled | 0.55 opacity, wait cursor |
+
+Minimum touch height 36–40px.
+
+### Cards
+- `background: var(--card)`, border `--line`, radius 22, padding 20 (15 mobile).
+- `.head`: flex space-between, wraps; left title + muted note, right controls/chips.
+- Empty state: muted centered message.
+
+### Inputs, forms, dialogs
+- Inputs/selects/textareas: card background, `--line` border, radius 12, padding `9px 11px`.
+- Labels: 13px / 600, gap 4px. Required marker `*` in `--bad` (`.requiredStar`).
+- Checkbox 19px, accent `--good`; range accent `--accent`; color 48×36.
+- Dialog: width `min(460px, 100% - 24px)`, max-height 90vh, radius 22, padding 22, backdrop `#0007`. Wide forms allowed up to `min(760px, 100% - 24px)`.
+- Forms stack fields; `.formError` / `#vaultError` in `--bad` 13px.
+
+### Rows and lists
+- `.row`: flex center, gap 10, padding `8px 0`, top border `--line`.
+- Done rows: strikethrough title + muted.
+- Ghost actions `✎`, `×` on the right.
+
+### Tags, bars, metrics
+- `.tag`: 11px pill, `--soft` bg, 4px left border in category color.
+- `.bar`: 8px height, radius 9, `--soft` track, `--good` fill.
+- `.calcGrid`: responsive grid `repeat(auto-fit, minmax(145px, 1fr))` gap 12.
+- `.miniMetric`: `--soft`/card surface, radius 14, padding 14–16, small muted label (capitalized), strong value 20px serif; `.heroMetric` = ink background with cream text.
+- Module record card (`.financeCard`): title 16–18px serif, meta muted 13px, details row, calculated metric grid, Edit ghost button for owner.
+
+### Life views (carried over)
+- **Today**: hero date/day label + big day score, week strip (7 equal cells), schedule checklist cards, water drops (`#8FB8CC`), supplements, 1–5 mood/energy scales, Work/Fitness/Self-care summary cards, Coming up, Tasks & reminders inline add, Habits weekly grid.
+- **Work**: top-3 daily tasks with star toggle, focus timer (64px serif, 15/25/45/60 min chips, Start/Pause/Reset), project cards with progress bars and inline add.
+- **Calendar**: month grid (7 cols, min-height 72px cells, today 2px accent border, event bars with category color, `.other` muted) / week grid (min 130px columns); Month/Week toggle; add event form; month event list.
+- **Groceries**: category checklist (Produce/Dairy/Pantry/Other) + week meal-plan table inputs.
+- **Self-care**: morning/evening routine cards with progress, supplements list, mood/energy weekly table.
+- **Fitness**: 3 stat cards, weekly workout log with inline add, 8-week bar chart (130px tall, max bar 34px).
+- **Money**: month navigation, Left/Income/Spent stat cards, budget bar, expenses list + category breakdown bars, bills checklist.
+- **Goals**: goal cards with % big, range slider, milestones; deadline countdown.
+- **Vision Board**: 4-column mosaic (rows 160px; `.tall` spans 2 rows, `.wide` spans 2 columns; mobile 2 cols), image cover + caption pill.
+- **Assistant**: on-device command chat (bubbles bot `--soft` / me ink), suggestion chips, input.
+
+### Notebook (merged Notes + Notebook)
+
+```
+┌───────────────────────────┬────────────────────────────────┐
+│ Notebook      [Password vault]                             │
+│ [New note]  [Search…]     │  [Title input — serif 20px]    │
+│ ● Pinned note    2h ago   │  ┌──────────────────────────┐  │
+│ ○ Another note   yest.    │  │ Textarea min-height 320  │  │
+│                           │  └──────────────────────────┘  │
+│                           │  [Pin] [Link task▾] [Link topic▾] │
+│                           │  [Link goal▾] [Delete]          │
+│                           │  Last edited …      Saved ✓     │
+└───────────────────────────┴────────────────────────────────┘
+```
+
+- Two-panel grid: `280px minmax(0, 1fr)`, gap 16; stacks to one column ≤700px.
+- Left: primary **New note**, search input, note buttons full width left aligned ellipsis; active note ink bg; pinned first, then `updated_at` DESC.
+- Right: title input, body textarea, auto-save debounce 700ms (`POST /api/notes` then `PUT /api/notes/{id}`), Pin toggle, optional links to old-planner Task/Topic/Goal via `PUT /api/notes/{id}/links`, Delete confirm, last edited + global save indicator.
+- Shows **Password vault** button (experimental, off by default; client-side Web Crypto).
+- Same `personal_notes` table as the previous Portfolio Notes dialog — no data migration.
+
+### Finance & Workspace views (Life style)
+- **Overview**: header `Portfolio overview`, scope toggle (My portfolio / Family portfolio), one card per currency with metric grid (recorded net worth, assets, liabilities, banks, stocks, crypto, staking, mutual funds, loans), reminders card, notice.
+- **Finance modules**: title + Add button, scope toggle, record cards with edit for owner, add/edit dialog with module fields, Calculate preview, Save/Delete.
+- **Legacy categories**: Legacy investments / Money to receive / Money to repay / Other assets — scope toggle, list cards, add/edit record dialog.
+- **Family & admin**: member rows direct children of `#members`; admin permissions (Can view family finances, Block login, Save permissions, inline status); create member form `#memberForm`.
+- **Profile**: inline card with name, email, phone, ISO country, currency; note on no FX conversion; Save profile.
+- **Import / export**: export card (mode select, module checkboxes, optional fields input, Download XLSX) and import card (XLSX file input, Preview file, preview rows/errors, Confirm import valid rows).
+- **API connections**: connection cards with status meta, Add/Edit/Delete, provider actions (Zerodha login link/authorize, CoinGecko fetch price, Test / fetch snapshot with Review and add), credentials masked.
+- **Study & reports**: legacy planner tabs (Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports) using existing `/api/planner/*` endpoints, Life-styled.
+
+## 7. States & feedback
+
+| State | Visual |
+|---|---|
+| Saving | `…` muted |
+| Saved | `Saved ✓` |
+| Save failed | `Not saved` + banner note with Reload |
+| Conflict (409) | Banner: changed on another device; Reload |
+| Error | Banner `.note` / inline `.formError` in `--bad` |
+| Empty | Muted centered text inside a card |
+| Hover | background `--soft` |
+| Focus-visible | 2px accent outline, offset 2px |
+
+## 8. Responsive
+
+| Breakpoint | Behavior |
+|---|---|
+| >1080px | 1080px centered content, multi-column grids, Notebook 2-pane |
+| ≤700px | Card padding 15px; `h1`/`.big` shrink; Notebook stacks; Vision board 2 cols; month cells 52px with event text hidden to 6px color bar; top tabs scroll horizontally; header wraps |
+
+## 9. Accessibility
+- `lang` updates with language; icon buttons have `aria-label`.
+- Dialogs use native `<dialog>` + `showModal()`.
+- Text is always set as text (never HTML) via `h()`.
+- Reminder/status messages use `role="status"` / `role="alert"`.
+- Contrast: ink on bg passes in both themes; muted reserved for secondary text.
+
+## 10. Files
+- `backend/src/main/resources/static/index.html` — unified login + shell
+- `life.css` — unified theme (absorbs needed old finance/dialog styles)
+- `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `vault.js`, `life-app.js`
+- `life.html` — redirect to `/#today`
+- Old `style.css`, `app.js`, `modules.js`, `planner.js` retired
+
+## 11. Sample mockup
+`docs/mockups/life-ui-sample.html` is a standalone visual preview (no backend) of the top tabs, Today view and Notebook view.

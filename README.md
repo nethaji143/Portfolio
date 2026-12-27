@@ -73,6 +73,6 @@ Portfolio/
 See [file inventory](docs/README.md) for every path. Never store production secrets in this ZIP. See [testing](docs/Testing.md) for exact executed and pending checks.
 
 
-## Life Planner
+## Unified Life workspace
 
-Portfolio includes a private Life Planner workspace in the web/PWA and Flutter clients. Open **Life Planner** in the sidebar to use Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports and the existing Notes module. See [Life Planner documentation](docs/Life-Planner.md) and [Swagger documentation](docs/Swagger.md).
+The web/PWA at `/` uses top pill tabs (**Plan · Wellbeing · Money · Notebook · Workspace**) with the Life Planner look. The private planner document (Today, Calendar, Work, Goals, Vision Board, Wellbeing, monthly money and merged Notebook) is stored per member through `/api/planner/state`; finance, family, workspace and legacy finance screens share the same shell and API. The earlier planner tools remain available as **Study & reports** under Workspace. See [UI design](docs/UI-Design.md), [Life Planner documentation](docs/Life-Planner.md) and [Swagger documentation](docs/Swagger.md). `/life.html` redirects to `/#today`.

@@ -140,3 +140,11 @@ CREATE TABLE IF NOT EXISTS planner_goal_milestones (
 );
 CREATE INDEX IF NOT EXISTS planner_milestones_goal ON planner_goal_milestones(owner_id,goal_id,due_date,id);
 INSERT INTO schema_releases(version) VALUES ('0.5.0') ON CONFLICT DO NOTHING;
+
+-- 0.6.0 Life Planner screens: one private JSON document per member. Additive only.
+CREATE TABLE IF NOT EXISTS planner_state (
+ owner_id BIGINT PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+ data JSONB NOT NULL, version BIGINT NOT NULL DEFAULT 1,
+ updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+INSERT INTO schema_releases(version) VALUES ('0.6.0') ON CONFLICT DO NOTHING;

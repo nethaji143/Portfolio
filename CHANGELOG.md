@@ -5,6 +5,17 @@
 - Added owner-validated Notes-to-planner relationship API and updated Swagger/OpenAPI documentation.
 - Added additive PostgreSQL schema release 0.5.0; existing financial and Notes data is retained.
 
+## Unreleased — unified Life workspace UI
+
+- Merged Portfolio and Life Planner into one single-page app at `/`: primary top pill tabs **Plan · Wellbeing · Money · Notebook · Workspace**, with horizontally scrollable secondary pills for each group, responsive mobile layout and light/dark themes.
+- Replaced the old sidebar and separate planner page with Life-styled views for Today, Calendar, Work, Goals, Vision Board, Assistant, Fitness, Self-care, Groceries, Monthly money, Overview, finance modules, legacy categories, Family & admin, Profile, Import/export, API connections and Study & reports.
+- Merged Notes and Notebook into one auto-saving Notebook with pin, search, delete, optional links to legacy planner tasks/topics/goals and the Password vault button.
+- Added `/api/planner/state` and additive `planner_state` table (schema release 0.6.0) so the unified planner document saves per member with optimistic version checks. Existing tables remain unchanged.
+- Fixed `/api/planner/today` date comparison casts for fresh and migrated PostgreSQL schemas.
+- `/life.html` redirects to `/#today`; PWA manifest, service worker and install helper remain active. UI design: `docs/UI-Design.md`; static mockup: `docs/mockups/life-ui-sample.html`.
+- Retired unused old static assets (`app.js`, `modules.js`, `planner.js`, `style.css`), added the root `.gitignore` for local secrets/build/QA artifacts, and removed inline script from the `/life.html` redirect for strict CSP compatibility.
+- Verified locally: JS syntax checks, Maven unit tests (15/15, including `PlannerStateApiTest`), vault unit tests, Chromium UI suite (30/30), standalone unified browser smoke test, API smoke/security checks, and all primary/secondary routes at desktop/mobile with no horizontal overflow or JS errors. Full QA rerun details in `docs/Testing.md`.
+
 ## 0.4.0 • 26 December 2026
 
 - Added owner-private Life Planner APIs and additive PostgreSQL tables for tasks, topics, goals, habits, habit logs and learning sessions.

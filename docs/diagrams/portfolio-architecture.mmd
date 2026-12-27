@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph Clients["Client applications"]
+        WEB["Web / PWA"]
+        MOBILE["iOS / Android"]
+        DESKTOP["macOS / Windows / Linux"]
+    end
+
+    subgraph Backend["Portfolio backend"]
+        API["Spring Boot REST API"]
+        AUTH["Authentication and authorisation"]
+        FIN["Finance and investments"]
+        NOTES["Notes"]
+        PLANNER["Life Planner"]
+        API --> AUTH
+        API --> FIN
+        API --> NOTES
+        API --> PLANNER
+    end
+
+    DB[("PostgreSQL")]
+    DOCS["API documentation / OpenAPI"]
+
+    WEB --> API
+    MOBILE --> API
+    DESKTOP --> API
+    AUTH --> DB
+    FIN --> DB
+    NOTES --> DB
+    PLANNER --> DB
+    API -. "OpenAPI specification" .-> DOCS
+

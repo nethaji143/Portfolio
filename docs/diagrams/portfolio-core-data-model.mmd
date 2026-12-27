@@ -1,0 +1,42 @@
+erDiagram
+    USER ||--o{ ACCOUNT : owns
+    USER ||--o{ NOTE : creates
+    USER ||--o{ TASK : manages
+    USER ||--o{ GOAL : sets
+    USER ||--o{ HABIT : tracks
+    USER ||--o{ CONTACT : records
+    ACCOUNT ||--o{ TRANSACTION : contains
+    CONTACT ||--o{ MONEY_ENTRY : relates_to
+    USER ||--o{ MONEY_ENTRY : records
+    USER ||--o{ INVESTMENT : owns
+    INVESTMENT ||--o{ INVESTMENT_TRANSACTION : has
+    GOAL ||--o{ TASK : supports
+    GOAL ||--o{ HABIT : supports
+    TASK }o--o| PLANNER_TOPIC : categorised_as
+    USER ||--o{ PLANNER_TOPIC : maintains
+
+    USER {
+        uuid id PK
+        string display_name
+        string email
+    }
+    ACCOUNT {
+        uuid id PK
+        uuid user_id FK
+        string name
+        string account_type
+    }
+    TRANSACTION {
+        uuid id PK
+        uuid account_id FK
+        decimal amount
+        date transaction_date
+    }
+    MONEY_ENTRY {
+        uuid id PK
+        uuid user_id FK
+        uuid contact_id FK
+        decimal amount
+        string direction
+        string status
+    }

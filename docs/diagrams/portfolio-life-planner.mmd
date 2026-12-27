@@ -1,0 +1,29 @@
+flowchart TB
+    PORTFOLIO["Portfolio application"]
+    subgraph PLANNER["Life Planner module (part of Portfolio)"]
+        TODAY["Today dashboard"]
+        CAL["Calendar"]
+        TASKS["Tasks and reminders"]
+        TOPICS["Topics"]
+        GOALS["Goals"]
+        HABITS["Habit tracking"]
+        LEARN["Learning tracker"]
+        REPORTS["Reports and progress"]
+    end
+    subgraph SHARED["Shared Portfolio capabilities"]
+        ID["Shared user identity and access"]
+        API["Portfolio REST API"]
+        DB[("Shared PostgreSQL database")]
+        NOTES["Notes module"]
+    end
+
+    PORTFOLIO --> PLANNER
+    TODAY --> TASKS
+    TODAY --> CAL
+    TASKS --> GOALS
+    HABITS --> GOALS
+    LEARN --> TOPICS
+    REPORTS --> TASKS
+    REPORTS --> GOALS
+    REPORTS --> HABITS
+    PLANNER --> ID

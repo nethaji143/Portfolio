@@ -8,14 +8,17 @@ services:
     volumes:
       - portfolio_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U portfolio"]
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
       interval: 5s
       timeout: 5s
       retries: 20
     restart: unless-stopped
+
   app:
-    image: portfolio-app:0.5.0
-    build: ./backend
+    image: ${PORTFOLIO_IMAGE:-portfolio-app:0.5.0}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password}
       PORTFOLIO_ADMIN_USER: ${PORTFOLIO_ADMIN_USER:-admin}
@@ -27,7 +30,15 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${PORTFOLIO_APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    stop_grace_period: 30s
     restart: unless-stopped
+
 volumes:
   portfolio_data:

@@ -1,4 +1,5 @@
-# Explicit -f compose.yaml -f compose.prod.yaml skips the development override.
+# Explicit production override: use with -f compose.yaml -f compose.prod.yaml.
+# PostgreSQL is not published on the host; Swagger UI/API docs are disabled.
 services:
   app:
     environment:

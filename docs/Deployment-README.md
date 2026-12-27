@@ -1,4 +1,4 @@
-# Deployment — Portfolio 0.3.1
+# Deployment — Portfolio 0.5.0
 
 ## MacBook Air M5 — local development
 Install Apple Silicon Docker Desktop, open Docker, wait for readiness.
@@ -21,13 +21,27 @@ Install Docker Engine and Compose plugin following https://docs.docker.com/engin
 cp -n .env.example .env
 chmod 600 .env
 # edit .env: unique POSTGRES_PASSWORD, PORTFOLIO_ADMIN_PASSWORD (12+ chars)
+bash scripts/run.sh
+bash scripts/stop.sh   # stop later; volumes are preserved
+```
+`scripts/run.sh` validates that required passwords are not placeholders, builds with `--pull --no-cache`, removes old containers of project `portfolio` (`compose down --remove-orphans`, never `-v`), starts the stack with `--wait` and verifies `http://127.0.0.1:8080/api/version`. Manual equivalent:
+```bash
 docker compose build --pull --no-cache app
 docker compose up -d
 docker compose ps
 docker compose logs --tail=100 app db
 curl -fsS http://127.0.0.1:8080/api/version
 ```
-Expected DB healthy, app on 8080, version 0.3.1. Bootstrap user created only if members empty. Never leave placeholder passwords. Admin login and all finance/note writes require authenticated API.
+Expected DB healthy, app healthy on 8080, version 0.5.0. Bootstrap user created only if members empty. Never leave placeholder passwords. Admin login and all finance/note writes require authenticated API. `scripts/run.sh` and `scripts/stop.sh` accept `--prod` for production mode and support `ENV_FILE`, `COMPOSE_PROJECT_NAME`, `PORTFOLIO_APP_PORT` and `PORTFOLIO_DB_PORT` overrides (see `scripts/README.md`).
+
+## Fresh redeploy and stop
+```bash
+bash scripts/run.sh            # dev: rebuild image, delete old project containers, start fresh, keep DB volume
+bash scripts/run.sh --prod     # production compose files, Swagger off, DB unpublished
+bash scripts/stop.sh           # stop containers; containers/images/volume remain
+bash scripts/stop.sh --prod    # stop using production compose files
+```
+`run.sh` builds the replacement image before removing old containers, so a failed build leaves the previous deployment untouched. It preserves the named PostgreSQL volume and verifies the endpoint after startup. For full container cleanup without deleting data use `bash scripts/stop.sh`; never add `-v` to `docker compose down` unless you intend to erase the database.
 
 ## Upgrade v0.2 with existing data
 1. Keep original project name/directory and existing .env passwords. Do not overwrite .env or volume. Record `docker compose ls` and `docker volume ls`. Backup (see Backup-and-Recovery.md); validate restore first. If directory changes, use same `-p portfolio` (replace with actual existing name) consistently and existing volume.
@@ -60,6 +74,10 @@ No host mapping should appear for db (may output :0 or fail). Swagger disabled. 
 
 ## Operations
 ```bash
+bash scripts/run.sh            # fresh dev deployment / redeploy (volume preserved)
+bash scripts/stop.sh           # stop dev stack
+bash scripts/run.sh --prod     # fresh production deployment / redeploy
+bash scripts/stop.sh --prod    # stop production stack
 docker compose logs -f app db
 docker compose restart app
 docker compose stop

@@ -14,7 +14,8 @@
 - Fixed `/api/planner/today` date comparison casts for fresh and migrated PostgreSQL schemas.
 - `/life.html` redirects to `/#today`; PWA manifest, service worker and install helper remain active. UI design: `docs/UI-Design.md`; static mockup: `docs/mockups/life-ui-sample.html`.
 - Retired unused old static assets (`app.js`, `modules.js`, `planner.js`, `style.css`), added the root `.gitignore` for local secrets/build/QA artifacts, and removed inline script from the `/life.html` redirect for strict CSP compatibility.
-- Verified locally: JS syntax checks, Maven unit tests (15/15, including `PlannerStateApiTest`), vault unit tests, Chromium UI suite (30/30), standalone unified browser smoke test, API smoke/security checks, and all primary/secondary routes at desktop/mobile with no horizontal overflow or JS errors. Full QA rerun details in `docs/Testing.md`.
+- Added `scripts/run.sh` (fresh deployment: validate `.env`, rebuild image `--pull --no-cache`, remove old project containers, start with health wait, verify `/api/version`, preserve PostgreSQL volume) and `scripts/stop.sh` (stop without deleting containers/volumes); both support `--prod`, `ENV_FILE`, `COMPOSE_PROJECT_NAME` and port overrides. Added `scripts/README.md`, `backend/.dockerignore`, app health check/env-driven ports in Compose, CI validation of all Compose files and scripts, and executable bits for all shell scripts.
+- Verified locally: JS syntax checks, Maven unit tests (15/15, including `PlannerStateApiTest`), vault unit tests, Chromium UI suite (30/30), standalone unified browser smoke test, API smoke/security checks, and all primary/secondary routes at desktop/mobile with no horizontal overflow or JS errors. Docker operations verified with Compose config checks, placeholder rejection, isolated fresh deploy, stop and repeat fresh deploy preserving the DB volume. Full QA rerun details in `docs/Testing.md`.
 
 ## 0.4.0 • 26 December 2026
 

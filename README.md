@@ -14,10 +14,12 @@ Install and start Docker Desktop (Apple Silicon) or Docker Engine + Compose (Ubu
 cp .env.example .env
 chmod 600 .env
 # Edit .env: unique database and administrator passwords.
-docker compose up -d --build
-docker compose ps
+bash scripts/run.sh        # fresh dev deploy: rebuild image, replace old containers, verify startup
+bash scripts/stop.sh       # stop app and database (volumes are preserved)
 ```
-Open http://127.0.0.1:8080 . DBeaver: `jdbc:postgresql://127.0.0.1:5432/portfolio`, user `portfolio`, password from .env. Development automatically includes `compose.override.yaml`. For production use explicitly `docker compose -f compose.yaml -f compose.prod.yaml up -d --build`; PostgreSQL is not published. Keep a trusted HTTPS reverse proxy and private network.
+`run.sh` refuses placeholder passwords, removes old containers of project `portfolio`, rebuilds the image with `--pull --no-cache`, waits for health checks and verifies `/api/version`; it **never deletes the PostgreSQL volume**. Use `bash scripts/run.sh --prod` and `bash scripts/stop.sh --prod` for production mode (`compose.yaml` + `compose.prod.yaml`, PostgreSQL unpublished, Swagger disabled). See [scripts/README.md](scripts/README.md) for `ENV_FILE`, `COMPOSE_PROJECT_NAME`, `PORTFOLIO_APP_PORT` and `PORTFOLIO_DB_PORT` overrides. Manual `docker compose up -d --build` and `docker compose ps` remain supported.
+
+Open http://127.0.0.1:8080 . DBeaver: `jdbc:postgresql://127.0.0.1:5432/portfolio`, user `portfolio`, password from .env. Development includes `compose.override.yaml` (localhost-only DB publishing). For production use `compose.yaml` + `compose.prod.yaml` explicitly or `scripts/run.sh --prod`; PostgreSQL is not published. Keep a trusted HTTPS reverse proxy and private network.
 
 **Existing v0.2:** read the [migration instructions](docs/Deployment-README.md) first. Keep project name, database volume and .env; back up before upgrading. Do not use `down -v`.
 
@@ -63,11 +65,12 @@ Portfolio/
   backend/       Maven application and responsive PWA
   flutter/       Cross-platform client source
   docs/          Detailed product, build, DB, security and operation docs
-  scripts/       Backup, restore and Windows packaging
+  scripts/       Fresh deploy/stop, backup, restore and Windows packaging
+  backend/.dockerignore  Docker build context excludes local build artifacts
   tests/         Disposable environment API smoke test
-  compose.yaml   Internal database network
-  compose.override.yaml   Localhost-only dev DB publishing
-  compose.prod.yaml       Production override
+  compose.yaml   Internal database network, app health check
+  compose.override.yaml   Localhost-only dev DB/app publishing
+  compose.prod.yaml       Production override (Swagger off, no DB publishing)
 ```
 
 See [file inventory](docs/README.md) for every path. Never store production secrets in this ZIP. See [testing](docs/Testing.md) for exact executed and pending checks.

@@ -1,4 +1,5 @@
-# Automatic local development override. Use -f compose.yaml -f compose.prod.yaml for production.
+# Automatic local development override.
+# Production deployments skip this file: use compose.yaml + compose.prod.yaml.
 services:
   db:
     ports:

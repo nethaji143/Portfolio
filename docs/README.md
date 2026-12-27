@@ -13,6 +13,7 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `.gitignore` | Ignore secrets and build outputs |
 | `CHANGELOG.md` | Release history |
 | `README.md` | Main start and navigation guide |
+| `backend/.dockerignore` | Excludes `target`, IDE and log files from the Docker build context |
 | `backend/Dockerfile` | Maven build and Java 17 runtime |
 | `backend/pom.xml` | Backend build and dependencies |
 | `backend/src/main/java/com/family/portfolio/FinanceApi.java` | Java backend: FinanceApi |
@@ -75,6 +76,9 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `scripts/backup.sh` | Encrypted DB backup |
 | `scripts/build-windows.ps1` | Windows desktop and Store packaging |
 | `scripts/restore.sh` | Explicitly authorized encrypted DB restore |
+| `scripts/run.sh` | Fresh deploy: rebuild image, replace old project containers, start and verify |
+| `scripts/stop.sh` | Stop project containers while preserving volumes |
+| `scripts/README.md` | Operations scripts usage and environment overrides |
 | `tests/browser-smoke.cjs` | Standalone Playwright smoke test for the unified web UI |
 | `test/tests/ui.cjs` | Full Chromium/WebKit UI test suite used by the QA runner |
 | `tests/fixtures/v0.2-dummy-rows.sql` | Synthetic migration test data only |

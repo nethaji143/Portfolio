@@ -68,3 +68,13 @@ Executed in the development environment on macOS with Docker Desktop, PostgreSQL
 - Backend integration: isolated QA Maven build/unit tests passed and `test/tests/smoke.py` passed on a fresh v0.2 fixture migration (profile/currencies, formulas, family access, notes, workbook preview/commit, vault envelope isolation, connections, Swagger). `test/tests/extended-api.py` passed all 10 security/access-control/rate-limit checks against the development app.
 
 Partial full runner: `QA_PORT=18081 QA_HEADLESS=1 bash test/run-qa.sh "$PWD"` reached and passed PostgreSQL start, v0.2 seed, Docker Maven build/unit tests, app start/migration, backend smoke and vault functions, then stalled in Playwright's Chromium headless-shell download (`ECONNRESET`) until the 20-minute command timeout. The runner cleaned up its containers and saved a partial report under `test/results/portfolio-qa-20261227134742-7132/`; WebKit, extended API in the QA container, storage assertions, restart and backup/restore stages did not run in that pass.
+
+## Docker operations verification (27 December 2026)
+
+- `bash -n` passed for `scripts/run.sh`, `scripts/stop.sh`, `scripts/backup.sh` and `scripts/restore.sh`; all shell scripts are executable.
+- `docker compose config -q` passed for `compose.yaml` + `compose.override.yaml`, `compose.yaml` + `compose.prod.yaml`, and `test/compose.qa.yaml`; the production config keeps PostgreSQL unpublished and disables Swagger.
+- Placeholder guard: `bash scripts/run.sh` exited `2` before any Docker change when the `.env` values contained `REPLACE_WITH`.
+- Live isolated test (`ENV_FILE=<temp env> COMPOSE_PROJECT_NAME=portfolio-ops-test PORTFOLIO_APP_PORT=18082 PORTFOLIO_DB_PORT=15432 bash scripts/run.sh`): fresh `--pull --no-cache` image build, app/database healthy, `/api/version` returned `{"version":"0.5.0"}`.
+- `bash scripts/stop.sh` with the same overrides stopped both containers with exit `0` and preserved the project volume.
+- Second `bash scripts/run.sh` removed the old project containers/network, recreated them on the same preserved volume, and returned healthy again on `/api/version`.
+- Test project, temporary env file, containers and disposable volume were removed afterwards; the pre-existing `portfolio-app-1`/`portfolio-db-1` containers were not touched.

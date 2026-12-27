@@ -59,3 +59,14 @@ jobs:
 
       - name: Build application image
         run: docker build -t portfolio:ci ./backend
+
+      - name: Validate Compose files and operations scripts
+        env:
+          POSTGRES_PASSWORD: ci-placeholder-db-password
+          PORTFOLIO_ADMIN_PASSWORD: ci-placeholder-admin-password
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          docker compose --env-file /dev/null -f compose.yaml -f compose.override.yaml config -q
+          docker compose --env-file /dev/null -f compose.yaml -f compose.prod.yaml config -q
+          QA_DB_PASSWORD=ci QA_PROJECT=ci QA_SOURCE="$PWD" PORTFOLIO_TEST_ADMIN_PASSWORD=ci QA_INTEGRATION_KEY=ci QA_PORT=18080 \
+            docker compose --env-file /dev/null --project-directory test -f test/compose.qa.yaml config -q

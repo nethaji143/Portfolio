@@ -9,5 +9,6 @@ __pycache__/
 
 # Local QA artifacts
 test/results/
+backups/
 *.log
 .DS_Store

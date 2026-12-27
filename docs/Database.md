@@ -35,6 +35,16 @@ SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname='public';
 DBeaver on development: jdbc:postgresql://127.0.0.1:5432/portfolio. Do not query or export pass_hash or secret_envelope. No database port publish in production.
 
 
+## Related diagrams
+
+[Core ownership ER diagram](diagrams/database.mmd). Planner schema is not present in this baseline; update this diagram when migrations are available.
+
+
+## Related diagrams
+
+[Core ownership ER diagram](diagrams/database.mmd). Planner schema is not present in this baseline; update this diagram when migrations are available.
+
+
 ## Life Planner (schema releases 0.4.0 and 0.5.0)
 
 The additive `planner_*` tables store member-private tasks, topics, goals, goal milestones, habits, habit check-ins and learning sessions. v0.5.0 adds task recurrence-parent and reminder timestamps plus milestone storage. Foreign keys cascade with member deletion; topic/goal/note relationships are owner-validated by APIs. See [Life Planner](Life-Planner.md) for field semantics and endpoint usage.

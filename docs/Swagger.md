@@ -30,3 +30,8 @@ See [Life Planner](Life-Planner.md) for endpoint descriptions, JSON examples, va
 - `502` / `503`: provider or integration configuration failure.
 
 The live `/v3/api-docs` response is authoritative for the deployed build. Do not infer that an endpoint is deployed until the app has been rebuilt and the generated spec has been checked.
+
+
+## Related diagrams
+
+[API request flow](diagrams/api.mmd). This is a conceptual flow, not an endpoint inventory.

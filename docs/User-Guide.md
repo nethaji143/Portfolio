@@ -7,3 +7,13 @@
 6. API connections: generate protected backend key, add supported provider connection; read docs before authenticating. Fetch and review snapshot; add only new rows or manually update existing. CoinGecko price lookup serves as reference.
 7. Private Notes continue to work; password vault is experimental and disabled. See Password-Vault.md.
 8. Install via browser menu / iPhone Safari Add to Home Screen, or build Flutter using Build-README.md. Flutter has manual finance workspace; open browser for advanced features.
+
+
+## Related diagrams
+
+[Portfolio navigation](diagrams/navigation.mmd). Dashed Life Planner paths describe planned functionality.
+
+
+## Related diagrams
+
+[Portfolio navigation](diagrams/navigation.mmd). Dashed Life Planner paths describe planned functionality.

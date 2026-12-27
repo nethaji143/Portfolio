@@ -73,4 +73,14 @@ All paths relative to the project root. Start at the [main README](../README.md)
 | `tests/smoke.py` | Disposable REST smoke tests |
 
 
+## Related diagrams
+
+[Diagram index](diagrams/README.md).
+
+
+## Related diagrams
+
+[Diagram index](diagrams/README.md).
+
+
 - [Life Planner](Life-Planner.md) — feature scope, workflows, API contract, recurrence and privacy.

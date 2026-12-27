@@ -11,3 +11,13 @@ A modular monolith: one Spring Boot 4.2.1 service (Java 17 target), one PostgreS
 - Deployment: Compose database/app network; localhost binding for app. Dev override adds database localhost mapping. Production explicit override disables Swagger and leaves DB private.
 
 Data boundaries are enforced on backend, not only UI. Admin can view other family finances but cannot edit them or access their Notes/vault/connection data. Family sharing flag belongs to viewing member; blocked members cannot authenticate. The application operator/database owner can access non-vault data; a malicious server can deliver modified client code. No claim of protection from a compromised server.
+
+
+## Related diagrams
+
+[Application architecture](diagrams/architecture.mmd) and [navigation](diagrams/navigation.mmd). Life Planner is a planned Portfolio module, not a separate application.
+
+
+## Related diagrams
+
+[Application architecture](diagrams/architecture.mmd) and [navigation](diagrams/navigation.mmd). Life Planner is a planned Portfolio module, not a separate application.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/theme/portfolio_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/api_client.dart';
 
@@ -45,9 +46,9 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace>{
    content:SizedBox(width:500,child:Form(key:formKey,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
     for(final f in fields)
      if(f['type']=='boolean')SwitchListTile(title:Text(f['label']),value:values[f['key']]==true,onChanged:(v)=>set(()=>values[f['key']]=v))
-     else if(f['type']=='select')DropdownButtonFormField<String>(initialValue:values[f['key']]?.toString(),decoration:InputDecoration(label:Text.rich(TextSpan(children:[TextSpan(text:f['label']),if(f['required']==true)const TextSpan(text:' *',style:TextStyle(color:Colors.red))]))),items:(f['choices'] as List).map((x)=>DropdownMenuItem<String>(value:x.toString(),child:Text(x.toString()))).toList(),onChanged:(v)=>set(()=>values[f['key']]=v))
-     else Padding(padding:const EdgeInsets.symmetric(vertical:5),child:TextFormField(controller:controllers[f['key']],decoration:InputDecoration(label:Text.rich(TextSpan(children:[TextSpan(text:f['label']),if(f['required']==true)const TextSpan(text:' *',style:TextStyle(color:Colors.red))])),border:const OutlineInputBorder(),helperText:f['type']=='date'?'YYYY-MM-DD':null),keyboardType:['money','decimal','integer'].contains(f['type'])?const TextInputType.numberWithOptions(decimal:true):TextInputType.text,validator:(v)=>f['required']==true&&(v??'').trim().isEmpty?'Required':null)),
-    if(failure!=null)Text(failure!,style:const TextStyle(color:Colors.red))
+     else if(f['type']=='select')DropdownButtonFormField<String>(initialValue:values[f['key']]?.toString(),decoration:InputDecoration(label:Text.rich(TextSpan(children:[TextSpan(text:f['label']),if(f['required']==true)const TextSpan(text:' *',style:TextStyle(color:PortfolioTokens.bad))]))),items:(f['choices'] as List).map((x)=>DropdownMenuItem<String>(value:x.toString(),child:Text(x.toString()))).toList(),onChanged:(v)=>set(()=>values[f['key']]=v))
+     else Padding(padding:const EdgeInsets.symmetric(vertical:5),child:TextFormField(controller:controllers[f['key']],decoration:InputDecoration(label:Text.rich(TextSpan(children:[TextSpan(text:f['label']),if(f['required']==true)const TextSpan(text:' *',style:TextStyle(color:PortfolioTokens.bad))])),border:const OutlineInputBorder(),helperText:f['type']=='date'?'YYYY-MM-DD':null),keyboardType:['money','decimal','integer'].contains(f['type'])?const TextInputType.numberWithOptions(decimal:true):TextInputType.text,validator:(v)=>f['required']==true&&(v??'').trim().isEmpty?'Required':null)),
+    if(failure!=null)Text(failure!,style:const TextStyle(color:PortfolioTokens.bad))
    ])))),
    actions:[
     TextButton(onPressed:saving?null:()=>Navigator.pop(ctx),child:const Text('Cancel')),
@@ -65,10 +66,10 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace>{
   for(final c in ctrl.values)c.dispose();await load();
  }
  @override Widget build(BuildContext context)=>Scaffold(
-  appBar:AppBar(title:const Text('Financial workspace'),actions:[IconButton(tooltip:'Profile',onPressed:editProfile,icon:const Icon(Icons.person)),IconButton(tooltip:'Full web tools (API, Excel, vault, admin)',onPressed:web,icon:const Icon(Icons.open_in_browser))]),
+  appBar:AppBar(title:const Text('Money'),actions:[IconButton(tooltip:'Profile',onPressed:editProfile,icon:const Icon(Icons.person)),IconButton(tooltip:'Full web tools (API, Excel, vault, admin)',onPressed:web,icon:const Icon(Icons.open_in_browser))]),
   floatingActionButton:modules.isEmpty?null:FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('Add record')),
   body:busy?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:load,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,16,16,100),children:[
-   if(error!=null)Text(error!,style:const TextStyle(color:Colors.red)),
+   if(error!=null)Text(error!,style:const TextStyle(color:PortfolioTokens.bad)),
    SegmentedButton<String>(segments:const [ButtonSegment(value:'mine',label:Text('Mine')),ButtonSegment(value:'family',label:Text('Family'))],selected:{scope},onSelectionChanged:(s){scope=s.first;load();}),
    for(final e in (dashboard['currencies'] as Map? ?? {}).entries)Card(child:ListTile(title:Text('${e.key} net worth: ${e.value['netWorth']}'),subtitle:Text('Assets ${e.value['assets']} · Liabilities ${e.value['liabilities']}'))),
    Text('${dashboard['unvaluedItems']??0} items without confirmed value',style:Theme.of(context).textTheme.bodySmall),

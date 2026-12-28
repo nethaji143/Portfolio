@@ -64,7 +64,13 @@ class _HomeState extends State<Home> {
      ListTile(leading:const Icon(Icons.group_outlined),title:const Text('Family & members'),onTap:(){Navigator.pop(ctx);members();}),
      ListTile(leading:const Icon(Icons.logout),title:const Text('Sign out'),onTap:()async{Navigator.pop(ctx);try{await api.call('/logout',method:'POST');}catch(_){}api.token=null;if(mounted)setState(() {me=null; records=[]; error=null;});}),
    ])));}
-  },appBar:AppBar(title:const Text('Portfolio')),floatingActionButton:FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('Add record')),body:RefreshIndicator(onRefresh:refresh,child:ListView(padding:const EdgeInsets.all(16),children:[
+  },appBar:AppBar(title:const Text('Portfolio')),floatingActionButton:FloatingActionButton.extended(onPressed:()=>showModalBottomSheet<void>(context:context,showDragHandle:true,builder:(ctx)=>SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
+     const ListTile(title:Text('Quick add',style:TextStyle(fontWeight:FontWeight.w600))),
+     ListTile(leading:const Icon(Icons.check_circle_outline),title:const Text('Task'),onTap:(){Navigator.pop(ctx);Navigator.of(context).push(MaterialPageRoute(builder:(_)=>PlannerPage(api:api)));}),
+     ListTile(leading:const Icon(Icons.account_balance_wallet_outlined),title:const Text('Money record'),onTap:(){Navigator.pop(ctx);edit();}),
+     ListTile(leading:const Icon(Icons.sticky_note_2_outlined),title:const Text('Note'),onTap:(){Navigator.pop(ctx);openNotes();}),
+     ListTile(leading:const Icon(Icons.schedule_outlined),title:const Text('Bill reminder'),onTap:(){Navigator.pop(ctx);edit();}),
+   ]))),icon:const Icon(Icons.add),label:const Text('Quick add')),body:RefreshIndicator(onRefresh:refresh,child:ListView(padding:const EdgeInsets.all(16),children:[
    Text('Good evening, ${me!['name']}',style:Theme.of(context).textTheme.headlineMedium),
    Text(records.isEmpty?'Add your first record to see your overview.':'${records.length} records · tap Money for charts and modules',style:Theme.of(context).textTheme.bodySmall),
    const SizedBox(height:12),

@@ -102,7 +102,7 @@ Status: Implemented direction — the web/PWA uses the Life Planner look with to
 ┌──────────────────────────────────────────────────────────────┐
 │ ◉ Avatar/Name        …  Saved ✓  EN▾  ◐  ⚙  Sign out        │  header (sticky)
 ├──────────────────────────────────────────────────────────────┤
-│ ( Plan )  Wellbeing  Money  Notebook  Workspace               │  primary tabs (pills)
+│ ( Overview )  Plan  Wellbeing  Money  Notebook  Workspace     │  primary tabs (pills)
 │ Today  Calendar  Work  Goals  Vision Board  Assistant          │  secondary tabs (pills)
 ├──────────────────────────────────────────────────────────────┤
 │ Banner (errors / notices / sample-data hint)                 │
@@ -114,7 +114,7 @@ Status: Implemented direction — the web/PWA uses the Life Planner look with to
 - Primary tabs: pill buttons; active = `--ink` background with `--bg` text. Horizontally scrollable.
 - Secondary tabs: same pill style, shown for the active group. Horizontally scrollable on mobile.
 - Login: centered cream card, brand mark, username/password, Sign in button.
-- Hash routing selects the view; stale async responses are ignored after newer navigation. `/life.html` redirects to `/#today` for old bookmarks and uses no inline script (CSP-compatible).
+- Hash routing selects the view; the home route is `#overview`, and the secondary pill bar is hidden for Overview. Stale async responses are ignored after newer navigation. `/life.html` redirects to `/#today` for old bookmarks and uses no inline script (CSP-compatible).
 
 ### Routes and tabs
 
@@ -122,9 +122,10 @@ These route IDs are the actual `#` hash routes implemented in `life-app.js` and 
 
 | Primary | Secondary tabs (hash route IDs) |
 |---|---|
-| **Plan** | Today (`today`, default), Calendar (`calendar`), Work (`work`), Goals (`goals`), Vision Board (`vision`), Assistant (`assistant`) |
+| **Overview** | Overview (`overview`, default home: full Plan, Wellbeing and Money details) |
+| **Plan** | Today (`today`), Calendar (`calendar`), Work (`work`), Goals (`goals`), Vision Board (`vision`), Assistant (`assistant`) |
 | **Wellbeing** | Fitness (`fitness`), Self-care (`selfcare`), Groceries (`groceries`) |
-| **Money** | Overview (`overview`), Money (`money`, monthly budget), Bank accounts (`bank`), Stocks (`stocks`), Crypto (`crypto`), Crypto staking (`staking`), Mutual funds (`fund`), Loans (`loans`), Legacy investments (`legacy-investments`), Money to receive (`legacy-receivable`), Money to repay (`legacy-payable`), Other assets (`legacy-asset`) |
+| **Money** | Money (`money`, monthly budget), Bank accounts (`bank`), Stocks (`stocks`), Crypto (`crypto`), Crypto staking (`staking`), Mutual funds (`fund`), Loans (`loans`), Legacy investments (`legacy-investments`), Money to receive (`legacy-receivable`), Money to repay (`legacy-payable`), Other assets (`legacy-asset`) |
 | **Notebook** | Notebook (`notebook`, merged Notes + links) + Password vault button (experimental) |
 | **Workspace** | Family & admin (`family`), Profile (`profile`), Import / export (`workbooks`), API connections (`connections`), Study & reports (`study`) |
 
@@ -204,7 +205,9 @@ Minimum touch height 36–40px.
 - Same `personal_notes` table as the previous Portfolio Notes dialog — no data migration.
 
 ### Finance & Workspace views (Life style)
-- **Overview**: header `Portfolio overview`, scope toggle (My portfolio / Family portfolio), one card per currency with metric grid (recorded net worth, assets, liabilities, banks, stocks, crypto, staking, mutual funds, loans), reminders card, notice.
+- **Overview**: header `Portfolio overview` with quick jump links; all details from the private planner and finance APIs. **Plan** (today schedule/tasks, all tasks, projects, events, goals/milestones, vision board), **Wellbeing** (trackers, routines, supplements, habits, workouts, groceries, meals), **Money** (currency totals with scope toggle, reminders, Budget summary/expenses/bills/income, all finance module records, all legacy records and the double-count notice). Every subsection is shown in an open collapsible `<details>` block.
+  - **Dashboard widgets**: a semi-circle **Wellbeing gauge** (overall balance plus selectable Mood, Energy, Water and daily Routines wedges), an **Assistant chat** panel reusing the on-device assistant and sharing the browser-session conversation with Plan → Assistant, a **Today** pulse (plan progress, wellbeing meters, next items), a **Budget** donut with month navigation and category legend, and **Recorded assets** donut with currency tabs when multiple currencies exist. Chat history is session-only (never persisted); assistant-created tasks/groceries still save through the planner.
+  - **Safe local interactions**: quick toggles for tasks, schedule blocks, goal progress/milestones, routines, supplements, habits, workouts and groceries; task filter (All / Open / Done); details search; Expand all / Collapse all; Budget month navigation; chart segment and legend click to focus a slice; quick jump links. No inline add/edit forms and no schema changes. SVG charts expose `role="img"` with labels and the legend uses real buttons with `aria-pressed`.
 - **Finance modules**: title + Add button, scope toggle, record cards with edit for owner, add/edit dialog with module fields, Calculate preview, Save/Delete.
 - **Legacy categories**: Legacy investments / Money to receive / Money to repay / Other assets — scope toggle, list cards, add/edit record dialog.
 - **Family & admin**: member rows direct children of `#members`; admin permissions (Can view family finances, Block login, Save permissions, inline status); create member form `#memberForm`.

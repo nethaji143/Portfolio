@@ -22,6 +22,10 @@ async function goto(p,group,tab){
  const pg=primary(p,group);
  if(await pg.count()===0)await p.locator('#primaryNav button').first().waitFor();
  if((await pg.getAttribute('aria-current'))!=='page')await pg.click();
+ if(!tab){
+  await p.waitForFunction(g=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent===g,group);
+  return;
+ }
  const sb=secondary(p,tab);await sb.waitFor();
  if((await sb.getAttribute('aria-current'))!=='page')await sb.click();
  await p.waitForFunction(({group,tab})=>{
@@ -74,7 +78,10 @@ try{
  admin=await context.newPage();admin.setDefaultTimeout(12000);admin.on('pageerror',e=>errors.push(e.message));
  const a=await test('Admin UI login and unified pill tabs',admin,async()=>{
   await login(admin,'admin',process.env.PORTFOLIO_TEST_ADMIN_PASSWORD);
-  for(const g of ['Plan','Wellbeing','Money','Notebook','Workspace'])assert.equal(await primary(admin,g).count(),1);
+  for(const g of ['Overview','Plan','Wellbeing','Money','Notebook','Workspace'])assert.equal(await primary(admin,g).count(),1);
+  assert.equal(await admin.locator('#view h1').innerText(),'Portfolio overview');
+  await primary(admin,'Plan').click();
+  await admin.waitForFunction(()=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent==='Plan');
   assert.deepEqual((await admin.locator('#subNav button').allInnerTexts()).map(s=>s.trim()),['Today','Calendar','Work','Goals','Vision Board','Assistant']);
  });
  if(!a)throw Error('Cannot continue without admin login');
@@ -207,8 +214,110 @@ try{
   const sb=button(member.locator('#subNav'),'Bank accounts');
   assert.ok(await sb.evaluate(e=>e.classList.contains('on')),'Bank accounts not highlighted');
   assert.equal(await sb.getAttribute('aria-current'),'page');
-  await goto(member,'Money','Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
+  await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
   assert.equal(await button(member.locator('.scopeToggle'),'Family portfolio').count(),1);
+  const overview=await member.locator('#view').innerText();
+  for(const section of ['Plan','Wellbeing','Money','Budget','Accounts','Legacy records']){
+   assert.ok(overview.includes(section),'Overview missing '+section+' details');
+  }
+  assert.ok(overview.includes('QA own '+uid),'Overview missing financial record details');
+ });
+ await test('Overview gauge, quick toggles, filters, search, collapse and quick jump links',member,async()=>{
+  await goto(member,'Overview');await member.locator('#ov-wellbeing').waitFor();
+  await member.locator('#settingsBtn').click();
+  const settings=dialog(member);await settings.getByRole('button',{name:'Reset demo data',exact:true}).waitFor();
+  const saved=member.waitForResponse(r=>new URL(r.url()).pathname==='/api/planner/state'&&r.request().method()==='PUT'&&r.ok());
+  member.once('dialog',d=>d.accept());
+  await settings.getByRole('button',{name:'Reset demo data',exact:true}).click();
+  assert.equal((await saved).status(),200);await settings.waitFor({state:'hidden'});
+  await member.locator('#saveState').filter({hasText:'Saved ✓'}).waitFor();
+  const gauge=member.locator('#ov-wellbeing');await gauge.waitFor();
+  assert.equal(await gauge.locator('h2').innerText(),'Wellbeing gauge');
+  for(const label of ['Mood','Energy','Water','Routines'])assert.equal(await gauge.locator('.ovMetric').filter({hasText:label}).count(),1,label+' gauge metric missing');
+  await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter strong')?.textContent.trim()==='52%');
+  assert.ok((await gauge.locator('.ovMetric').filter({hasText:'Mood'}).innerText()).includes('80%'));
+  assert.ok((await gauge.locator('.ovMetric').filter({hasText:'Energy'}).innerText()).includes('60%'));
+  assert.ok((await gauge.locator('.ovMetric').filter({hasText:'Water'}).innerText()).includes('67%'));
+  assert.ok((await gauge.locator('.ovMetric').filter({hasText:'Routines'}).innerText()).includes('0%'));
+  await gauge.locator('.ovMetric').filter({hasText:'Mood'}).click();
+  await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter strong')?.textContent.trim()==='80%'&&document.querySelector('.ovGaugeCenter small')?.textContent.trim()==='Mood');
+  assert.equal(await gauge.locator('.ovMetric').filter({hasText:'Mood'}).getAttribute('aria-pressed'),'true');
+  await gauge.locator('.ovMetric').filter({hasText:'Mood'}).click();
+  await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter strong')?.textContent.trim()==='52%'&&document.querySelector('.ovGaugeCenter small')?.textContent.includes('balance'));
+  await member.getByRole('checkbox',{name:'Mark done: Drink a glass of water',exact:true}).click();
+  await member.getByRole('checkbox',{name:'Mark not done: Drink a glass of water',exact:true}).waitFor();
+  await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter strong')?.textContent.trim()==='56%');
+  assert.ok((await gauge.locator('.ovMetric').filter({hasText:'Routines'}).innerText()).includes('17%'));
+  const filterBar=member.locator('#ov-plan .ovFilterBar');
+  const allTasksFold=member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'All tasks'})});
+  await filterBar.getByRole('button',{name:'Open',exact:true}).click();
+  await member.waitForFunction(()=>document.querySelector('#ov-plan .ovFilterBar button.on')?.textContent==='Open');
+  assert.equal(await allTasksFold.getByText('Reply to client feedback',{exact:true}).count(),0);
+  assert.ok(await allTasksFold.getByText('Outline content plan',{exact:true}).count()>0);
+  await filterBar.getByRole('button',{name:'Done',exact:true}).click();
+  await member.waitForFunction(()=>document.querySelector('#ov-plan .ovFilterBar button.on')?.textContent==='Done');
+  assert.ok(await allTasksFold.getByText('Reply to client feedback',{exact:true}).count()>0);
+  assert.equal(await allTasksFold.getByText('Outline content plan',{exact:true}).count(),0);
+  await filterBar.getByRole('button',{name:'All',exact:true}).click();
+  await member.waitForFunction(()=>document.querySelector('#ov-plan .ovFilterBar button.on')?.textContent==='All');
+  await member.getByRole('button',{name:'Collapse all',exact:true}).click();
+  assert.equal(await member.locator('.overviewFold[open]').count(),0);
+  await member.getByRole('button',{name:'Expand all',exact:true}).click();
+  assert.ok(await member.locator('.overviewFold[open]').count()>0);
+  const search=member.locator('#ovDetails input[type=search]');
+  await search.fill('Vision board');
+  assert.equal(await member.locator('#ov-budget').isVisible(),false);
+  assert.ok(await member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'Vision board'})}).isVisible());
+  assert.ok(await member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'Projects'})}).isVisible()===false);
+  assert.ok((await member.locator('[data-ov-search-status]').innerText()).includes('1 matching section'));
+  await search.fill('');
+  assert.equal(await member.locator('[data-ov-search-status]').innerText(),'');
+  assert.ok(await member.locator('#ov-budget').isVisible());
+  assert.ok(await member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'Projects'})}).isVisible());
+  assert.deepEqual((await member.locator('.ovQuickNav button').allInnerTexts()).map(s=>s.trim()),['Plan','Wellbeing','Money','Budget','Assistant']);
+  await member.evaluate(()=>window.scrollTo(0,0));
+  await member.locator('.ovQuickNav').getByRole('button',{name:'Budget',exact:true}).click();
+  await member.waitForFunction(()=>{const r=document.getElementById('ov-budget').getBoundingClientRect();return r.top>=0&&r.top<innerHeight-100;});
+ });
+ await test('Overview budget month navigation and chart interaction',member,async()=>{
+  await goto(member,'Overview');const widget=member.locator('.ovBudgetWidget');await widget.waitFor();
+  const currentMonth=(await widget.locator('.ovMonthText').innerText()).trim();
+  assert.ok((await widget.locator('.donutSegment').count())>0);
+  await widget.getByRole('button',{name:'Previous month',exact:true}).click();
+  await member.waitForFunction(prev=>{const el=document.querySelector('.ovBudgetWidget .ovMonthText');return !!el&&el.textContent.trim()!==prev;},currentMonth);
+  await widget.getByRole('button',{name:'This month',exact:true}).waitFor();
+  assert.ok((await widget.innerText()).includes('Set a budget or add an expense'));
+  await widget.getByRole('button',{name:'This month',exact:true}).click();
+  await member.waitForFunction(month=>document.querySelector('.ovBudgetWidget .ovMonthText')?.textContent.trim()===month,currentMonth);
+  await member.waitForFunction(()=>document.querySelectorAll('.ovBudgetWidget .donutSegment').length>0);
+  const food=widget.locator('.legendItem').filter({hasText:'Food'});
+  await food.click();
+  assert.equal((await widget.locator('.donutCenter small').innerText()).trim(),'Food');
+  assert.ok((await widget.locator('.donutCenter strong').innerText()).includes('2,450'));
+  assert.equal(await food.getAttribute('aria-pressed'),'true');
+  await widget.locator('.donutSegment').first().dispatchEvent('click');
+  await member.waitForFunction(()=>document.querySelector('.ovBudgetWidget .donutCenter small')?.textContent.trim()==='Bills');
+  assert.equal(await food.getAttribute('aria-pressed'),'false');
+ });
+ await test('Overview assistant chat creates items and shares session with Assistant tab',member,async()=>{
+  await goto(member,'Overview');const widget=member.locator('#ov-assistant');await widget.waitFor();
+  const greeting='Hi! Tell me what to add, or ask me to plan your day.';
+  assert.ok((await widget.locator('.ovChatLog').innerText()).includes(greeting));
+  await widget.locator('input[name=message]').fill('Add QA milk to groceries');
+  await widget.getByRole('button',{name:'Send',exact:true}).click();
+  await widget.locator('.ovChatLog').getByText('Added QA milk to groceries.',{exact:true}).waitFor();
+  assert.ok((await widget.locator('.ovChatLog').innerText()).includes('Add QA milk to groceries'));
+  await member.locator('#ov-wellbeing-details').getByText('QA milk',{exact:true}).waitFor();
+  await widget.getByRole('button',{name:'Open Assistant',exact:true}).click();
+  await member.waitForFunction(()=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent==='Plan'&&document.querySelector('#subNav button[aria-current="page"]')?.textContent==='Assistant');
+  await member.locator('#view').getByRole('heading',{name:'Assistant',exact:true}).waitFor();
+  assert.ok((await member.locator('#view .chat').innerText()).includes('Added QA milk to groceries.'));
+  await goto(member,'Overview');await member.locator('#ov-assistant').waitFor();
+  assert.ok((await member.locator('#ov-assistant .ovChatLog').innerText()).includes('Added QA milk to groceries.'));
+  await member.locator('#ov-assistant').getByRole('button',{name:'Clear',exact:true}).click();
+  await member.waitForFunction(()=>!document.querySelector('#ov-assistant .ovChatLog')?.textContent.includes('QA milk'));
+  assert.ok((await member.locator('#ov-assistant .ovChatLog').innerText()).includes(greeting));
+  assert.equal(await member.locator('#ov-assistant').getByRole('button',{name:'Clear',exact:true}).count(),0);
  });
  await test('Study & reports tabs render',member,async()=>{
   await goto(member,'Workspace','Study & reports');
@@ -221,35 +330,51 @@ try{
   }
  });
  await test('All primary and secondary routes render without overflow',member,async()=>{
-  const groups=['Plan','Wellbeing','Money','Notebook','Workspace'];
+  const groups=['Overview','Plan','Wellbeing','Money','Notebook','Workspace'];
   for(const width of [1280,390]){
    await member.setViewportSize({width,height:900});
    for(const group of groups){
     await primary(member,group).click();
     await member.waitForFunction(g=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent===g,group);
     const tabs=(await member.locator('#subNav button').allInnerTexts()).map(s=>s.trim());
-    for(const tab of tabs){
-     const pill=secondary(member,tab);
-     if((await pill.getAttribute('aria-current'))!=='page')await pill.click();
-     await member.waitForFunction(t=>document.querySelector('#subNav button[aria-current="page"]')?.textContent===t,tab);
+    const targets=tabs.length?tabs:[null];
+    for(const tab of targets){
+     if(tab){
+      const pill=secondary(member,tab);
+      if((await pill.getAttribute('aria-current'))!=='page')await pill.click();
+      await member.waitForFunction(t=>document.querySelector('#subNav button[aria-current="page"]')?.textContent===t,tab);
+     }
      await member.waitForTimeout(300);
      await member.locator('#view h1, #view .card').first().waitFor();
      const info=await member.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,text:document.getElementById('view').innerText}));
-     assert.ok(!info.text.includes('Could not open this view'),group+' > '+tab+' failed to render');
-     assert.ok(info.scroll<=info.width+2,group+' > '+tab+' overflows at '+width+'px');
+     assert.ok(!info.text.includes('Could not open this view'),group+' > '+(tab||group)+' failed to render');
+     assert.ok(info.scroll<=info.width+2,group+' > '+(tab||group)+' overflows at '+width+'px');
     }
    }
   }
   await member.setViewportSize({width:1440,height:900});
  });
  await test('Responsive phone viewport and navigation',member,async()=>{
-  await member.setViewportSize({width:390,height:844});await goto(member,'Money','Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
+  await member.setViewportSize({width:390,height:844});await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
   const dimensions=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(dimensions.scroll<=dimensions.width+2,'horizontal overflow');
   await goto(member,'Notebook','Notebook');await member.locator('.notes').waitFor();const n=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(n.scroll<=n.width+2,'notebook horizontal overflow');
   await member.screenshot({path:path.join(output,engine+'-mobile.png'),fullPage:true});
  });
  await test('No unhandled JS errors',member,async()=>assert.deepEqual(errors,[]));
- await test('Logout UI',member,async()=>{await button(member,'Sign out').click();await button(member,'Sign in').waitFor()});
+ await test('Logout UI clears Overview and assistant session state',member,async()=>{
+  await goto(member,'Overview');
+  const gauge=member.locator('#ov-wellbeing');await gauge.waitFor();
+  await gauge.locator('.ovMetric').filter({hasText:'Mood'}).click();
+  await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter small')?.textContent.trim()==='Mood');
+  await member.locator('#ov-assistant .ovChatSuggestions').getByRole('button',{name:'Help',exact:true}).click();
+  await member.waitForFunction(()=>document.querySelectorAll('#ov-assistant .ovChatLog .me').length===1);
+  await button(member,'Sign out').click();await button(member,'Sign in').waitFor();
+  await login(member,uid,pw);
+  await goto(member,'Overview');await member.locator('#ov-wellbeing').waitFor();
+  await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter small')?.textContent.includes('balance'));
+  assert.equal(await member.locator('#ov-assistant .ovChatLog .me').count(),0);
+  assert.ok((await member.locator('#ov-assistant .ovChatLog').innerText()).includes('Hi! Tell me what to add, or ask me to plan your day.'));
+ });
 } catch(e){results.push({status:'BLOCKED',name:'Browser suite could not continue',error:String(e.message).slice(0,600)});console.log('BLOCKED:',e.message)}
 finally{if(browser)await browser.close().catch(()=>{});await fs.writeFile(path.join(output,engine+'-ui-results.json'),JSON.stringify(results,null,2));if(results.some(r=>r.status!=='PASS'))process.exitCode=1}
 })()

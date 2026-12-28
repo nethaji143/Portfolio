@@ -2,6 +2,9 @@
 /* Unified shell: primary/secondary pill navigation, hash routing, auth, settings, saving and reminders. */
 (() => {
 const GROUPS = [
+  {id: 'overview', label: 'Overview', tabs: [
+    ['overview', 'Overview']
+  ]},
   {id: 'plan', label: 'Plan', tabs: [
     ['today', 'Today'], ['calendar', 'Calendar'], ['work', 'Work'], ['goals', 'Goals'], ['vision', 'Vision Board'], ['assistant', 'Assistant']
   ]},
@@ -9,7 +12,7 @@ const GROUPS = [
     ['fitness', 'Fitness'], ['selfcare', 'Self-care'], ['groceries', 'Groceries']
   ]},
   {id: 'money', label: 'Money', tabs: [
-    ['overview', 'Overview'], ['money', 'Money'], ['bank', 'Bank accounts'], ['stocks', 'Stocks'], ['crypto', 'Crypto'],
+    ['money', 'Money'], ['bank', 'Bank accounts'], ['stocks', 'Stocks'], ['crypto', 'Crypto'],
     ['staking', 'Crypto staking'], ['fund', 'Mutual funds'], ['loans', 'Loans'], ['legacy-investments', 'Legacy investments'],
     ['legacy-receivable', 'Money to receive'], ['legacy-payable', 'Money to repay'], ['legacy-asset', 'Other assets']
   ]},
@@ -34,7 +37,7 @@ Life.views = Life.views || {};
 Life.route = () => {
   let r = location.hash.slice(1);
   try { r = decodeURIComponent(r); } catch (e) { /* keep raw */ }
-  return ROUTES.has(r) ? r : 'today';
+  return ROUTES.has(r) ? r : 'overview';
 };
 Life.go = view => {
   if (!ROUTES.has(view)) return;
@@ -51,8 +54,8 @@ Life.changed = () => { store.queue(); Life.render(); };
 
 function normaliseHash() {
   if (ROUTES.has(location.hash.slice(1))) return;
-  try { history.replaceState(null, '', '#today'); }
-  catch (e) { location.hash = 'today'; }
+  try { history.replaceState(null, '', '#overview'); }
+  catch (e) { location.hash = 'overview'; }
 }
 
 function drawBanner() {
@@ -71,10 +74,12 @@ function drawChrome(view) {
     type: 'button', className: g === group ? 'on' : '', 'aria-current': g === group ? 'page' : null,
     onclick: () => { if (g === group) Life.render(); else Life.go(g.tabs[0][0]); }
   }, g.label)));
-  $('subNav').replaceChildren(...group.tabs.map(([id, label]) => h('button', {
+  const hideSubNav = group.id === 'overview';
+  $('subNav').hidden = hideSubNav;
+  $('subNav').replaceChildren(...(hideSubNav ? [] : group.tabs.map(([id, label]) => h('button', {
     type: 'button', className: id === view ? 'on' : '', 'aria-current': id === view ? 'page' : null,
     onclick: () => Life.go(id)
-  }, label)));
+  }, label))));
 }
 
 /* Render waits for async views and ignores stale responses after a newer navigation. */
@@ -133,6 +138,8 @@ function resetSession() {
   store.reset();
   if (Life.book?.reset) Life.book.reset();
   if (Life.resetFinance) Life.resetFinance();
+  if (Life.resetOverview) Life.resetOverview();
+  if (Life.assistant?.reset) Life.assistant.reset();
   if (typeof window.lockVault === 'function') window.lockVault();
   document.querySelectorAll('dialog[open]').forEach(d => { d.oncancel = null; d.close(); });
   document.documentElement.classList.remove('dark');

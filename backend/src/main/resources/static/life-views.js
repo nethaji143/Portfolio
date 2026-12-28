@@ -437,6 +437,7 @@ function answer(text) {
   if (/plan/i.test(q)) { const items = [...open(), ...D().events.filter(e => e.date === now), ...(readDay(now).blocks || []).filter(b => !b.done)].sort(byTime); return items.length ? 'Here is your day:\n' + items.map(line).join('\n') : 'Your day is open. Add a task or a schedule block.'; }
   return 'I can do these:\n• Plan my day\n• What’s left today?\n• Remind me to drink water at 4pm\n• Add milk to groceries\n• Add task call the bank';
 }
+Life.assistant = {chat, answer, reset: () => { chat.splice(1); }};
 V.assistant = () => {
   const say = text => { if (!text.trim()) return; chat.push(['me', text], ['bot', answer(text)]); Life.render(); };
   const log = h('div', {className: 'chat', 'aria-live': 'polite'}, chat.map(([who, text]) => h('div', {className: who}, text)));

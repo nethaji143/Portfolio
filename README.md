@@ -11,11 +11,12 @@ Self-hosted personal/family finance manager and Life Planner with a unified, ins
 ## Features and implementation status
 
 ### Unified Life workspace (web/PWA) — implemented
-- One single-page app at `/` with primary top pill tabs: **Plan · Wellbeing · Money · Notebook · Workspace**.
+- One single-page app at `/` with primary top pill tabs: **Overview · Plan · Wellbeing · Money · Notebook · Workspace**.
 - Horizontally scrollable secondary pills, responsive mobile layout, light/dark theme and partial English/Hindi/Spanish labels.
+- **Overview (home):** all details from Plan, Wellbeing and Money, including planner records, budget, finance modules and legacy records.
 - **Plan:** Today, Calendar, Work, Goals, Vision Board, Assistant.
 - **Wellbeing:** Fitness, Self-care, Groceries.
-- **Money:** Overview, monthly Money, Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds, Loans, legacy investments, money to receive/repay, other assets.
+- **Money:** monthly Money, Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds, Loans, legacy investments, money to receive/repay, other assets.
 - **Notebook:** merged Notes with pin, search, auto-save, delete, planner task/topic/goal links and Password vault access.
 - **Workspace:** Family & admin, Profile, Import / export, API connections, Study & reports (legacy planner tools).
 - Plan and Wellbeing data is saved per member through `GET/PUT /api/planner/state` with optimistic version checks and a 4 MB document limit.

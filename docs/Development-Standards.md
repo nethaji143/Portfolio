@@ -31,7 +31,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 
 ## Frontend and PWA conventions
 
-- The web/PWA lives in `backend/src/main/resources/static/`. Keep one unified Life-styled shell at `/` with hash routes and primary tabs **Plan · Wellbeing · Money · Notebook · Workspace**. Keep secondary pills horizontally scrollable on small screens.
+- The web/PWA lives in `backend/src/main/resources/static/`. Keep one unified Life-styled shell at `/` with hash routes and primary tabs **Overview · Plan · Wellbeing · Money · Notebook · Workspace**. Keep secondary pills horizontally scrollable on small screens; hide the secondary bar for single-view Overview.
 - Use the existing DOM helper `h()` and text nodes for dynamic content; never interpolate untrusted data as HTML. Keep the CSP-compatible structure (no inline scripts in `life.html`; external scripts only).
 - Use the shared helpers in `life-core.js` (`api`, `store`, `t`, page builders) and existing CSS tokens in `life.css`; follow [UI-Design.md](UI-Design.md).
 - Plan/Wellbeing screens persist the per-member planner document through `/api/planner/state`; Study & reports uses the legacy `/api/planner/*` APIs; Notebook uses `/api/notes`; vault uses the Web Crypto implementation in `vault.js` only when enabled.

@@ -26,7 +26,7 @@ Status: release-candidate source package. Current application version `0.5.0`; s
 
 | Area | Acceptance criterion | Current status |
 |---|---|---|
-| Unified web shell | One Life-styled page at `/` with primary Plan/Wellbeing/Money/Notebook/Workspace pills, responsive/dark mode, partial translations, PWA and `/life.html` redirect to `/#today`. | Implemented (schema release `0.6.0`) |
+| Unified web shell | One Life-styled page at `/` with Overview home plus Plan/Wellbeing/Money/Notebook/Workspace pills, responsive/dark mode, partial translations, PWA and `/life.html` redirect to `/#today`. | Implemented (schema release `0.6.0`) |
 | Unified planner state | Per-member JSONB planner document via `/api/planner/state`, optimistic version check (`409` conflict), 4 MB limit, owner-isolated. | Implemented |
 | Today & tasks | Owner-private tasks with due date, optional schedule, priority, recurrence and lifecycle status; Today returns completion progress. | Implemented |
 | Calendar | Responsive week/month calendar using due date or scheduled start time; API range maximum 63 days. | Implemented |
@@ -56,8 +56,10 @@ See [Life-Planner.md](Life-Planner.md) for endpoint contracts, notification limi
 - Added additive PostgreSQL schema release `0.5.0`; existing financial and Notes data is retained.
 
 ### Unified Life workspace — schema release 0.6.0 (unreleased increment on 0.5.0 source)
-- Merged Portfolio and Life Planner into one single-page app at `/` with primary tabs **Plan · Wellbeing · Money · Notebook · Workspace**, scrollable secondary pills, responsive mobile layout and light/dark themes.
-- Replaced old sidebar/separate planner page with Life-styled views for Today, Calendar, Work, Goals, Vision Board, Assistant, Fitness, Self-care, Groceries, monthly Money, Overview, finance modules, legacy categories, Family & admin, Profile, Import/export, API connections and Study & reports.
+- Merged Portfolio and Life Planner into one single-page app at `/` with primary tabs **Overview · Plan · Wellbeing · Money · Notebook · Workspace**, scrollable secondary pills, responsive mobile layout and light/dark themes.
+- Replaced old sidebar/separate planner page with Life-styled views for Overview, Today, Calendar, Work, Goals, Vision Board, Assistant, Fitness, Self-care, Groceries, monthly Money, finance modules, legacy categories, Family & admin, Profile, Import/export, API connections and Study & reports.
+- Added the Overview home page with all Plan, Wellbeing and Money details, including planner records, Budget, finance module records and legacy records; no schema or API contract changes were required.
+- Added the Overview dashboard: a semi-circle Wellbeing gauge (Mood, Energy, Water, daily Routines and overall balance), a browser-session Assistant chat sharing the on-device assistant behavior, a Today pulse, a Budget donut with month navigation and a Recorded assets donut. Added safe local interactions (quick toggles, task filter, details search, expand/collapse, chart click/legend focus and quick jump links); chat history is never persisted.
 - Merged Notes and Notebook into one auto-saving Notebook with pin, search, delete, optional planner links and the Password vault button.
 - Added `/api/planner/state` and additive `planner_state` table (schema release `0.6.0`) so the unified planner document saves per member with optimistic version checks; existing tables remain unchanged.
 - Fixed `/api/planner/today` date comparison casts; `/life.html` redirects to `/#today`; PWA manifest/service worker/install helper remain active.

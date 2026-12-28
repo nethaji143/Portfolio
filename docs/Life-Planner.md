@@ -4,7 +4,7 @@
 
 Life Planner is an **implemented** part of the Portfolio application: a responsive web/PWA workspace and a basic Flutter module backed by the same Java 17 / Spring Boot 4.2.1 API and PostgreSQL database as the finance application. It is private to the authenticated member; family-finance viewing permissions do not grant access to another member's planner records, notes or planner state.
 
-The web/PWA opens on one Life-styled page with primary pill tabs **Plan · Wellbeing · Money · Notebook · Workspace**. Plan and Wellbeing screens persist a per-member planner document through `/api/planner/state`. The earlier planner screens remain available as **Workspace → Study & reports**, and Notes are merged into the auto-saving **Notebook**. See [UI-Design.md](UI-Design.md) for the unified layout and routes.
+The web/PWA opens on one Life-styled page with primary pill tabs **Overview · Plan · Wellbeing · Money · Notebook · Workspace**. **Overview** is the home page and shows all Plan, Wellbeing and Money details, including the private planner documents and finance records. Plan and Wellbeing screens persist a per-member planner document through `/api/planner/state`. The earlier planner screens remain available as **Workspace → Study & reports**, and Notes are merged into the auto-saving **Notebook**. See [UI-Design.md](UI-Design.md) for the unified layout and routes.
 
 ## Feature coverage
 

@@ -1,11 +1,12 @@
 flowchart TD
-  App["Portfolio unified web/PWA (/)"] --> Plan["Plan"]
+  App["Portfolio unified web/PWA (/)"] --> Overview["Overview (default /#overview: Plan, Wellbeing and Money details)"]
+  App --> Plan["Plan"]
   App --> Wellbeing["Wellbeing"]
   App --> Money["Money"]
   App --> Notebook["Notebook"]
   App --> Workspace["Workspace"]
 
-  Plan --> Today["Today (default /#today)"]
+  Plan --> Today["Today"]
   Plan --> Calendar["Calendar"]
   Plan --> Work["Work"]
   Plan --> Goals["Goals"]
@@ -16,7 +17,6 @@ flowchart TD
   Wellbeing --> SelfCare["Self-care"]
   Wellbeing --> Groceries["Groceries"]
 
-  Money --> Overview["Overview"]
   Money --> Monthly["Monthly Money"]
   Money --> Bank["Bank accounts"]
   Money --> Stocks["Stocks"]

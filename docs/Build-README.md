@@ -1,6 +1,6 @@
 # Portfolio 0.5.0 build guide
 
-Build the Spring Boot service and its bundled browser UI from this repository, or generate and build the source-only Flutter client for web, Android, iOS, macOS, Windows and Linux. Use [Deployment-README.md](Deployment-README.md) to deploy the API and PostgreSQL before testing client sign-in. Follow [Development-Standards.md](Development-Standards.md) and [Feature-Development-Guide.md](Feature-Development-Guide.md) for changes.
+Build the Spring Boot service and its bundled browser UI from this repository, or build the checked-in Flutter client for web, Android, iOS, macOS and Windows (with an optional Linux desktop runner). Use [Deployment-README.md](Deployment-README.md) to deploy the API and PostgreSQL before testing client sign-in. Follow [Development-Standards.md](Development-Standards.md) and [Feature-Development-Guide.md](Feature-Development-Guide.md) for changes.
 
 ## Choose your starting machine
 
@@ -24,7 +24,7 @@ Both workflows cover the same deliverables. Choose a starting machine for your d
    ```
    Follow the [iOS tooling checklist](https://docs.flutter.dev/platform-integration/ios/setup) and [Android tooling checklist](https://docs.flutter.dev/platform-integration/android/setup) for missing components.
 2. **Web.** From the repository root, run the [API and web build](#1-build-the-api-and-browser-ui). Use [Web deployment](#web-app-build-deployment-and-installation) to check HTTPS and browser installation.
-3. **Prepare native targets.** Run the [Flutter setup](#2-prepare-flutter-on-each-build-host) with `--platforms=android,ios,macos` from `flutter/`.
+3. **Prepare native targets.** The Android, iOS, macOS, Windows and web runners are committed under `flutter/`. From `flutter/`, run `flutter pub get` and `flutter analyze` as described in the [Flutter setup](#2-prepare-flutter-on-each-build-host); keep existing runners unless intentionally updating platform scaffolding.
 4. **macOS and iPhone.** Follow [macOS APP](#6-macos-app) and [iPhone IPA](#4-iphone-ipa-on-macos). Check the test device's installed iOS version against the Runner deployment target, connect for a signed device test, then choose the distribution export.
 5. **Android.** Follow [Android APK and AAB](#3-android-apk-and-aab) on the Mac.
 6. **Windows.** Transfer the same source to a Windows host and follow [Windows EXE](#5-windows-exe). Use an x64 Windows PC or hosted x64 Windows runner for x64 distribution; verify any VM output architecture.
@@ -33,7 +33,7 @@ Both workflows cover the same deliverables. Choose a starting machine for your d
 
 1. **Set up Linux.** Install Flutter for your CPU architecture, Android Studio and Android SDK, and either Java 17 plus Maven or Docker Engine with the Compose plugin. Run `flutter doctor -v` and complete the Android tooling checks.
 2. **Web.** From the repository root, run the [API and web build](#1-build-the-api-and-browser-ui) and [web deployment checks](#web-app-build-deployment-and-installation).
-3. **Android.** From `flutter/`, generate the Android runner (`flutter create --platforms=android --org com.yourorganisation .`), run `flutter pub get`, then follow [Android APK and AAB](#3-android-apk-and-aab). Keep the same application ID and signing key as Mac builds when updating an existing installation.
+3. **Android.** From `flutter/`, the Android runner is committed; run `flutter pub get`, then follow [Android APK and AAB](#3-android-apk-and-aab). Keep the same application ID and signing key as Mac builds when updating an existing installation.
 4. **macOS and iPhone.** Use a Mac as the Apple build host; copy the same source via private transfer, run the tooling/preparation steps from Workflow A, build and sign there, and keep signing credentials on the authorized build host.
 5. **Windows.** Transfer the same source to a Windows PC/VM or authorized Windows CI runner and follow [Windows EXE](#5-windows-exe).
 
@@ -86,27 +86,31 @@ Use browser DevTools to check the manifest and service-worker registration. Veri
 
 ## 2. Prepare Flutter on each build host
 
-Install Flutter 3.50.4 (the CI reference SDK), or a compatible stable Flutter version `>=3.47.0`, and the platform tools below. From `flutter/` in the repository root, generate only the targets you need. For example, on the Mac:
+The repository includes generated runners under `flutter/android`, `flutter/ios`, `flutter/macos`, `flutter/windows` and `flutter/web`, together with `.metadata` and `pubspec.lock`. The Flutter package name is `family_portfolio`, organisation `com.family.portfolio`, version `0.5.0+6`, and visible app labels/titles are `Portfolio`. Signing keys, keystores, provisioning profiles and store metadata are intentionally not committed.
+
+Install Flutter 3.50.4 (the CI reference SDK), or a compatible stable Flutter version `>=3.47.0`, and the platform tools below. From `flutter/` in the repository root, install dependencies, analyse, test and build the targets supported by the current host:
 
 ```bash
 flutter --version
 flutter doctor -v
-flutter create --platforms=android,ios,macos --org com.yourorganisation .
 flutter pub get
 flutter analyze
+flutter test
+flutter build web --release --dart-define=PORTFOLIO_URL=https://portfolio.example.net
 ```
 
-Use a reverse-DNS organisation identifier you control. On Windows use `--platforms=windows` or `--platforms=android,windows`. On Linux use `--platforms=linux` or `--platforms=android,linux`. Run generation on an untouched source copy without `--overwrite`, and verify `lib/main.dart` and `pubspec.yaml` remain the supplied app files. Retain generated platform directories and `pubspec.lock` after signing configuration. The Flutter project is source-only (`flutter/lib/main.dart`, `flutter/pubspec.yaml`, version `0.5.0+6`); native builds, signing and device testing are not verified in this repository.
+Do not regenerate committed runners unless intentionally updating platform scaffolding or adding an uncommitted target. The optional Linux desktop runner is not committed; on Linux you may add it with `flutter create --platforms=linux --org com.yourorganisation .` in `flutter/`, then verify existing app files and other runners remain intact and review the generated files before committing. The committed Flutter project covers `flutter/lib/main.dart`, feature-first modules under `flutter/lib/`, `pubspec.yaml`, `pubspec.lock`, `test/app_test.dart` and the five platform runners above. See [Testing.md](Testing.md) for which platform builds were actually executed in the current workspace.
 
 Replace `https://portfolio.example.net` in the commands below with the VM's trusted HTTPS hostname. The build value seeds the sign-in screen; the endpoint can also be edited there. Keep credentials and signing secrets out of build arguments. For release updates, increment the build number in `pubspec.yaml` and keep application IDs and signing identities consistent.
 
 ## 3. Android APK and AAB
 
 1. Install Android Studio, the Android SDK Platform and command-line tools, platform-tools, and the JDK required by the generated Gradle wrapper. Run `flutter doctor --android-licenses` and `flutter doctor -v`.
-2. In `android/app/src/main/AndroidManifest.xml`, add the internet permission directly under `<manifest>`, outside `<application>`:
+2. The committed `android/app/src/main/AndroidManifest.xml` already declares the internet permission directly under `<manifest>`, outside `<application>`:
    ```xml
    <uses-permission android:name="android.permission.INTERNET" />
    ```
+   Keep it when updating the manifest.
 3. Set the production application ID in the generated app Gradle configuration. Generate or reuse the keystore, define local `android/key.properties`, configure release signing, and keep the keystore/properties private. For Play, use Play App Signing and sign the AAB with the upload key. [Flutter Android signing and release](https://docs.flutter.dev/deployment/android)
 4. Build and test:
    ```bash
@@ -138,7 +142,7 @@ Use an x64 Windows PC, VM or runner with Visual Studio's **Desktop development w
 .\scripts\build-windows.ps1 -PortfolioUrl 'https://portfolio.example.net'
 ```
 
-Replace the example URL with the Portfolio server's HTTPS URL. The script generates the Windows runner if missing, builds one release, checks the executable/runtime files, and writes a ZIP under `dist/windows-x64-*/`. Extract the whole ZIP before running `family_portfolio.exe`; keep DLLs and the `data` directory beside the EXE. Install the supported x64 Microsoft Visual C++ Redistributable on the target if needed. This ZIP is a portable distribution; an installer EXE or MSI would be separately packaged.
+Replace the example URL with the Portfolio server's HTTPS URL. The script requires the committed Windows runner, builds one release, checks the executable/runtime files, and writes a ZIP under `dist/windows-x64-*/`. Extract the whole ZIP before running `family_portfolio.exe`; keep DLLs and the `data` directory beside the EXE. Install the supported x64 Microsoft Visual C++ Redistributable on the target if needed. This ZIP is a portable distribution; an installer EXE or MSI would be separately packaged.
 
 ### Package the same build for Microsoft Store
 
@@ -160,7 +164,7 @@ Replace the example URL with the Portfolio server's HTTPS URL. The script genera
 
 ## 6. macOS APP
 
-1. On macOS install Xcode, generate the macOS runner, and check `flutter doctor -v`. Add this entitlement inside `<dict>` in both `macos/Runner/DebugProfile.entitlements` and `macos/Runner/Release.entitlements`:
+1. On macOS install Xcode, use the committed macOS runner, and check `flutter doctor -v`. Both `macos/Runner/DebugProfile.entitlements` and `macos/Runner/Release.entitlements` already include the network client entitlement required for API access; retain it when changing signing:
    ```xml
    <key>com.apple.security.network.client</key>
    <true/>
@@ -196,4 +200,4 @@ Run the executable from the resulting release bundle and keep sibling libraries/
 - Launch a clean installation, connect over trusted HTTPS, sign in to the test deployment, create a portfolio record and a note, then confirm the note reappears after relaunch and is private to its owner.
 - Verify upgrade of a prior installation where applicable with consistent identifiers/signing.
 - Archive source revision, Flutter version, platform SDK versions, exact build command and output checksum. Keep private signing keys separate.
-- Native platform packages and signed binaries have not been built or tested in this workspace; record actual results in [Testing.md](Testing.md).
+- Native platform packages and signed binaries are not all built or tested in this workspace; record actual results in [Testing.md](Testing.md).

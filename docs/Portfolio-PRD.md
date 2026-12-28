@@ -37,14 +37,14 @@ Status: release-candidate source package. Current application version `0.5.0`; s
 | Reminders & reports | Optional reminder timestamps/browser notifications while web app is open; summarize task and learning activity. | Implemented with browser-only limitation |
 | Notes | Reuse existing private Notes and optionally link notes to owned tasks, topics and goals. | Implemented |
 | Privacy & migration | Planner data is private to authenticated member; family-finance permissions do not grant planner access. Additive/idempotent migration preserves finance and Notes rows. | Implemented |
-| Flutter planner | Native Today/Topics/Goals/Habits screens sharing endpoints. | Partial; native builds/devices not verified |
+| Flutter planner | Native Today/Topics/Goals/Habits screens sharing endpoints. | Partial; Android/Windows builds, signing and device tests not verified (unsigned web/macOS/iOS builds verified locally 28 Dec 2026) |
 
 See [Life-Planner.md](Life-Planner.md) for endpoint contracts, notification limitations and rollout details.
 
 ## Implementation status and known limitations
 
 - **Implemented:** unified web/PWA workspace, finance modules and calculations, legacy records, family administration, Excel template/export/import workflow, Notes, Life Planner APIs and Study & reports, deployment/backup scripts, Docker Compose dev/prod split, OpenAPI/Swagger, QA/CI workflows.
-- **Partial:** Flutter client (native finance/notes/basic planner only; advanced tools open in web; native packaging/signing/device tests unverified); security verification (independent review and final scan gates pending); provider integrations (read-only adapters implemented; live provider checks manual); float exchange/tax rules not implemented.
+- **Partial:** Flutter client (native finance/notes/basic planner only; advanced tools open in web; unsigned web/macOS/iOS builds verified locally, Android/Windows packaging, signing and device tests unverified); security verification (independent review and final scan gates pending); provider integrations (read-only adapters implemented; live provider checks manual); float exchange/tax rules not implemented.
 - **Experimental:** Password Vault (`PORTFOLIO_VAULT_ENABLED=false` by default; independent security review required). Direct AMFI NAV adapter, auto reconciliation, trading/payments/withdrawals, background push notifications and automated admin role promotion/recovery are **planned/not implemented**.
 
 ## Release history

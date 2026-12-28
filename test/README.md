@@ -1,5 +1,7 @@
 # Portfolio v0.5.0 — Mac QA runner
 
+Active QA scripts live at the top level of `test/` (`run-qa.sh`, `smoke.py`, `extended-api.py`, `restart-check.py`, `ui.cjs`, `vault-unit.cjs`, `osv.py`, `report.py`, `fill-template.py`, `browser-smoke.cjs`), with SQL fixtures in `test/fixtures/`.
+
 ## How to run on your MacBook Air M5
 Download and unzip this folder in Downloads. Keep Docker Desktop open. You need Docker Compose, Python 3, Node.js (with npm), curl, openssl; no Maven installation is required (Java 17/Maven run in Docker). Browser downloads and dependency scans require internet connectivity. GPG, Trivy and Flutter are optional: missing tools are reported as BLOCKED, not passed.
 
@@ -18,7 +20,7 @@ If the source folder has another name, supply its exact path. If port 18080 is u
 2. Seeds an old synthetic v0.2 fixture and tests additive migration, builds with the Java 17 Maven builder, exercises the real REST APIs and validates workbook, financial calculations, authorization and OpenAPI.
 3. Downloads dedicated Playwright Chromium and WebKit (Safari engine) into temporary directories; opens clean browser contexts to test actual UI interactions: login, bank create/edit/delete & calculation, family permissions, notes, vault, workbook download/preview/confirm, API connection CRUD, each detailed financial module navigation/mandatory fields, regional settings, navigation highlight, mobile-sized viewport, logout. UI failures get screenshots and logs. Tests are independent where practical; a failed prerequisite can block dependent cases.
 4. Extended security, DB envelope assertions, vault function tests, app restart, backup and restore into a separate QA database. GPG encrypted backup round trip if installed. No real passwords or provider keys.
-5. Resolves the Maven dependency tree and scans OSV advisories. Optionally scans the built image with installed Trivy and runs Flutter pub get/analyze in a temporary copy if installed. These tests cannot prove the absence of all vulnerabilities or certify all platforms.
+5. Resolves the Maven dependency tree and scans OSV advisories. Optionally scans the built image with installed Trivy and, when Flutter is installed, runs `flutter pub get && flutter analyze` on an isolated temporary copy of the committed Flutter project. These tests cannot prove the absence of all vulnerabilities or certify all platforms.
 6. Stops and removes **only the uniquely named disposable QA project and its volume**, removes its test images/temporary files and browser downloads, leaves the normal application running. Generates an HTML report, JSON results, logs and dummy-data screenshots in the runner's results folder, and opens the HTML automatically on Mac. A ZIP of the results is generated in the same results folder.
 
 The first run may take considerable time to download dependencies and browsers and rebuild the application. Ensure sufficient free local disk. The runner returns nonzero if any stage failed or was blocked (including intentionally unexecuted live-provider and native-device checks). The generated report covers the tested source directory. Do not consider the release approved if any important test is pending or failed.

@@ -1,14 +1,17 @@
 # Architecture
 
-Portfolio is a modular monolith: one Spring Boot 4.2.1 service (Java 17 target), one PostgreSQL 17 database, a common REST API, a static web/PWA client and Flutter client source. There are no country microservices. One household uses one deployment; unrelated families should use isolated deployments.
+Portfolio is a modular monolith: one Spring Boot 4.2.1 service (Java 17 target), one PostgreSQL 17 database, a common REST API, a static web/PWA client and a feature-first Flutter client with committed runners for Android, iOS, macOS, Windows and web. There are no country microservices. One household uses one deployment; unrelated families should use isolated deployments.
 
 See [Business Rules](Business-Rules.md) and [Development Standards](Development-Standards.md) for mandatory constraints. Data ownership, authorization and validation are enforced on the backend, not only in the UI.
 
 ## Backend modules
 
+The backend package root is `com.family.portfolio` with `PortfolioApplication` as the only root class. Feature packages are `config`, `shared`, `account`, `profile`, `finance`, `notes`, `planner`, `vault`, `integrations` and `workbooks`.
+
 | Module | Key classes | Responsibility |
 |---|---|---|
-| Core/accounts | `PortfolioApi` | Login/logout, in-memory bearer sessions, bootstrap admin, member administration, legacy entries, audit helper, owner/family authorization helpers |
+| Core/accounts | `Accounts`, `AccountApi` | `Accounts` owns authentication, in-memory bearer sessions, login rate limiting, PBKDF2 password hashing, audit/currency/family-visibility helpers and admin bootstrap; `AccountApi` exposes `/api/login`, `/api/logout`, `/api/me` and `/api/members` |
+| Legacy entries | `LegacyEntriesApi` | Preserves `/api/entries` CRUD and validation; delegates sessions, currency and owner/family scope checks to `Accounts` |
 | Profile/admin | `ProfileApi` | Profile country/currency settings, family visibility/block permissions with `session_epoch`, audit listing, `/api/version` (`0.5.0`) |
 | Finance | `FinanceApi`, `FinanceService`, `FinanceMath` | Module field metadata and validation, BigDecimal calculations, currency-separated dashboard, reminders, CRUD for `financial_items` |
 | Workbook | `WorkbookApi` | Apache POI XLSX template/custom own-data export, validated multipart preview with 10-minute one-time confirmation, import limits |
@@ -17,7 +20,8 @@ See [Business Rules](Business-Rules.md) and [Development Standards](Development-
 | Life Planner API | `PlannerApi` | Owner-private tasks, topics, goals, milestones, habits, check-ins, learning sessions, calendar, reminders, reports and recurrence completion |
 | Unified planner state | `PlannerStateApi` | One owner-private JSONB planner document via `/api/planner/state` with optimistic version checks and 4 MB limit |
 | Vault | `VaultApi` | Experimental encrypted envelope storage with revision conflict checks; plaintext never reaches the backend |
-| API docs/security | `SecurityConfig` | OpenAPI metadata plus CSP, frame, content-type, referrer, permissions and no-store headers |
+| Configuration/API docs | `SecurityConfig`, `OpenApiConfig`, `AdminBootstrapConfig` | Security/CSP headers filter, OpenAPI metadata (disabled in production Compose) and startup admin bootstrap |
+| Shared errors | `ApiErrors` | Shared bad-request/failure response creation used across feature packages |
 
 ## Regional settings and calculations
 
@@ -31,7 +35,7 @@ See [Business Rules](Business-Rules.md) and [Development Standards](Development-
 - Web: one Life-styled single-page shell at `/` (`index.html`, `life.css`, `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `life-app.js`, `vault.js`, `install.js`). Primary tabs are Plan, Wellbeing, Money, Notebook and Workspace with hash-routed views; `/life.html` redirects to `/#today`.
 - Plan/Wellbeing views maintain the private planner document through `GET/PUT /api/planner/state`; Workspace → Study & reports uses the legacy `/api/planner/*` APIs; Notebook uses `/api/notes`.
 - The vault uses browser Web Crypto in secure contexts when enabled. The PWA manifest, icons, service worker and install helper are served from the same backend; the service worker does not cache API responses, pages or credentials.
-- Flutter source (`flutter/lib/main.dart`, `flutter/pubspec.yaml`) provides manual finance workspace, profile/dashboard, legacy entries, Notes and a basic Life Planner screen. Advanced tools open in the web client; native builds are not verified here.
+- Flutter (`flutter/lib/main.dart` entry point; feature-first code in `flutter/lib/app`, `flutter/lib/core` and `flutter/lib/features/{auth,home,finance,planner,notes}`) provides manual finance workspace, profile/dashboard, legacy entries, Notes and a basic Life Planner screen. Committed generated runners live in `flutter/android`, `flutter/ios`, `flutter/macos`, `flutter/windows` and `flutter/web`. Advanced tools open in the web client; platform build validation is recorded in [Testing.md](Testing.md), and signing/store identities are not committed.
 
 ## Security and deployment boundaries
 

@@ -21,7 +21,7 @@ The web/PWA opens on one Life-styled page with primary pill tabs **Plan · Wellb
 | Reports | Implemented | 1–365 day window for task created/completed counts and session count/minutes |
 | Notes | Implemented | Existing `personal_notes`; revisions auto-save; optional links to owned tasks/topics/goals via `PUT /api/notes/{id}/links` |
 | Browser reminders | Implemented with limitation | Opt-in notifications while the supported browser page is open; no server push, background scheduling or guaranteed delivery |
-| Flutter planner | Partial | Native Today/Topics/Goals/Habits screen sharing APIs; not pixel-identical to web; native builds/signing not verified |
+| Flutter planner | Partial | Native Today/Topics/Goals/Habits screen sharing APIs; not pixel-identical to web; unsigned web/macOS/iOS builds verified locally 28 Dec 2026; Android/Windows builds, signing and device tests not verified |
 
 ## Web navigation
 

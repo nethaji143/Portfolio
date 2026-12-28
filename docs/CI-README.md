@@ -27,12 +27,12 @@ Both run on pushes to `main`, pull requests targeting `main`, and manual dispatc
 | GPG AES-256 encrypted backup round trip | Advanced integration (GPG installed by workflow) |
 | OSV resolved Maven dependency advisory scan | Advanced integration |
 | Trivy container scan (HIGH/CRITICAL) | Advanced integration (setup-trivy pinned) |
-| Flutter dependency resolution/static analysis | Flutter job |
-| Flutter web compile check | Flutter job |
+| Flutter dependency resolution, static analysis and widget tests | Flutter job (`flutter pub get`, `flutter analyze`, `flutter test` on the committed project) |
+| Flutter web compile check | Flutter job (`flutter build web --release` using the committed `flutter/web` runner) |
 
 The integration job invokes `bash test/run-qa.sh "$GITHUB_WORKSPACE"` on an isolated Docker Compose project with synthetic data and temporary credentials. It then parses the new stage report and requires every chosen automated stage to pass and the GPG round-trip evidence to be present. FAIL, unexpected BLOCKED, missing stage evidence, an incomplete report or an unexpected runner exit fails the job. Live providers, native device checks and Flutter are separated: the runner may report those as BLOCKED while the Flutter job covers analysis/compile. The workflow reads only a newly generated report and uploads evidence for 14 days.
 
-The Flutter job runs `flutter pub get && flutter analyze` on the actual `flutter/` source, then generates web scaffolding in a temporary project and compiles the shipped code with a non-live example backend URL (`https://portfolio.example.invalid`). The output is a compile artifact for verification; it is not the server-rendered PWA, a deployable production configuration, or an installer. CI reference SDK: Flutter `3.50.4`. The `material_ui 1.0.0` package is declared in `pubspec.yaml`. Analyzer failures are fatal.
+The Flutter job runs `flutter pub get && flutter analyze && flutter test` on the committed `flutter/` project, then runs `flutter build web --release --dart-define=PORTFOLIO_URL=https://portfolio.example.invalid` against the committed web runner. It no longer creates a temporary scaffold or copies source files. The output is a compile artifact for verification; it is not the server-rendered PWA, a deployable production configuration, or an installer. CI reference SDK: Flutter `3.50.4`. The `material_ui 1.0.0` package is declared in `pubspec.yaml`, and the tests use only SDK-provided `flutter_test`. Analyzer and test failures are fatal. The advanced integration job continues to require the same QA stage names and evidence when invoking `test/run-qa.sh`.
 
 ## Manual or separate test scope
 

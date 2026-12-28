@@ -1,6 +1,6 @@
 # Repository, Git and safe update workflow
 
-The canonical repository is [nethaji143/Portfolio](https://github.com/nethaji143/Portfolio) on branch `main`. Review changes and run verification before pushing; never commit `.env`, local databases/volumes, provider keys, workbook exports containing personal data, `backups/` or `test/results/`.
+The canonical repository is [nethaji143/Portfolio](https://github.com/nethaji143/Portfolio) on branch `main`. Review changes and run verification before pushing; never commit `.env`, local `.idea/` workspace/credential files, local databases/volumes, provider keys, workbook exports containing personal data, `backups/` or `test/results/`. `.idea/` is ignored in `.gitignore` and not tracked.
 
 ## Clone and verify
 
@@ -30,7 +30,7 @@ git diff --stat
 git diff --check
 ```
 
-For the consolidated documentation patch, apply `Portfolio-Complete-Documentation.patch` from the repository root against base commit `a7b01ce6f73155361c10175cdfb3f805629c78f1`. It modifies/creates/deletes documentation files and diagrams only; it does not change application source, scripts, Compose files or tests. Review the diff before committing.
+For the approved folder-structure migration, apply `Portfolio-Folder-Structure.patch` from the repository root against base commit `0344ffeb3667a73531b1e9872e0f32cd743ae198`. It restructures Flutter, adds generated platform runners, modularises backend Java packages, flattens QA scripts, untracks `.idea/`, and updates CI/scripts/docs without changing business rules, REST contracts or security posture. Review the full diff before committing.
 
 ## Normal update workflow
 

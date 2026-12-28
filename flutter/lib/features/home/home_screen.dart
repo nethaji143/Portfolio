@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/form_fields.dart';
 import '../auth/login_screen.dart';
 import '../finance/finance_workspace_screen.dart';
@@ -55,14 +56,22 @@ class _HomeState extends State<Home> {
  Widget metric(String label,double value,{bool primary=false})=>Expanded(child:Card(color:primary?const Color(0xff173a30):null,child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,style:TextStyle(color:primary?Colors.white70:null)),const SizedBox(height:10),Text(money(value),style:TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:primary?Colors.white:null))]))));
  @override Widget build(BuildContext context){
   if(me==null)return LoginScreen(server:server,user:user,password:pass,busy:busy,error:error,onLogin:login);
-  return Scaffold(appBar:AppBar(title:const Text('Portfolio 0.5.0'),actions:[IconButton(tooltip:'Financial modules',onPressed:()async{await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FinanceWorkspace(api:api,owner:me!['id'])));if(mounted)await refresh();},icon:const Icon(Icons.account_balance_wallet_outlined)),IconButton(tooltip:'Life Planner',onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>PlannerPage(api:api))),icon:const Icon(Icons.calendar_month_outlined)),IconButton(tooltip:'Notes',onPressed:openNotes,icon:const Icon(Icons.notes)),IconButton(tooltip:'Members',onPressed:members,icon:const Icon(Icons.group_outlined)),IconButton(tooltip:'Sign out',onPressed:()async{try{await api.call('/logout',method:'POST');}catch(_){}api.token=null;if(mounted)setState(() {me=null; records=[]; error=null;});},icon:const Icon(Icons.logout))]),floatingActionButton:FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('Add record')),body:RefreshIndicator(onRefresh:refresh,child:ListView(padding:const EdgeInsets.all(16),children:[
+  return PortfolioShell(selectedIndex:0,onDestinationSelected:(i)async{
+   if(i==1){await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>PlannerPage(api:api)));}
+   else if(i==2){await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FinanceWorkspace(api:api,owner:me!['id'])));if(mounted)await refresh();}
+   else if(i==3){await openNotes();}
+   else if(i==4){await showModalBottomSheet<void>(context:context,builder:(ctx)=>SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
+     ListTile(leading:const Icon(Icons.group_outlined),title:const Text('Family & members'),onTap:(){Navigator.pop(ctx);members();}),
+     ListTile(leading:const Icon(Icons.logout),title:const Text('Sign out'),onTap:()async{Navigator.pop(ctx);try{await api.call('/logout',method:'POST');}catch(_){}api.token=null;if(mounted)setState(() {me=null; records=[]; error=null;});}),
+   ])));}
+  },appBar:AppBar(title:const Text('Portfolio')),floatingActionButton:FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('Add record')),body:RefreshIndicator(onRefresh:refresh,child:ListView(padding:const EdgeInsets.all(16),children:[
    Text('Welcome, ${me!['name']}',style:Theme.of(context).textTheme.headlineMedium),
    const SizedBox(height:12),SegmentedButton<bool>(segments:const [ButtonSegment(value:false,label:Text('My portfolio')),ButtonSegment(value:true,label:Text('Family portfolio'))],selected:{family},onSelectionChanged:(v){setState(()=>family=v.first);refresh();}),
    const SizedBox(height:12),Row(children:[metric('Legacy INR subtotal',sum('INVESTMENT')+sum('ASSET')+sum('RECEIVABLE')-sum('PAYABLE'),primary:true)]),
    Row(children:[metric('Investments',sum('INVESTMENT')),metric('To receive',sum('RECEIVABLE'))]),Row(children:[metric('To repay',sum('PAYABLE')),metric('Other assets',sum('ASSET'))]),
    const SizedBox(height:20),Text('Records',style:Theme.of(context).textTheme.titleLarge),
-   if(records.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Text('No records yet. Add one to get started.')),
-   if(error!=null)Text(error!,style:const TextStyle(color:Colors.red)),
+   if(records.isEmpty)PortfolioEmptyState(message:'No records yet. Add one to get started.',actionLabel:'Add record',onAction:()=>edit()),
+   if(error!=null)PortfolioErrorBanner(message:error!,onRetry:refresh),
    for(final item in records)Card(child:ListTile(title:Text(item['title']),subtitle:Text('${categories[item['kind']]} · ${item['owner_name']} · ${item['platform']}'),trailing:Text('${item['currency']??'INR'} ${double.parse(item['amount'].toString()).toStringAsFixed(2)}'),onTap:item['owner_id']==me!['id']?()=>edit(item):null)),
    const SizedBox(height:80)
   ])));

@@ -1,37 +1,44 @@
-# API documentation and testing
+# API documentation and Swagger
 
-Development Swagger UI: `http://127.0.0.1:8080/swagger-ui/index.html`; OpenAPI JSON: `http://127.0.0.1:8080/v3/api-docs`. Production Compose disables both by default. The generated schema reflects Spring controllers, request records, response types, operation descriptions and tags. Sign in through `POST /api/login`, then use the returned bearer token in Swagger's **Authorize** control. Never share tokens or use real financial data in disposable deployments.
+Development Swagger UI: `http://127.0.0.1:8080/swagger-ui/index.html`. OpenAPI JSON: `http://127.0.0.1:8080/v3/api-docs`. Production Compose forces `PORTFOLIO_SWAGGER_ENABLED=false`, disabling both. The generated schema reflects Spring controllers, request records, response types, `@Operation`/`@Tag` metadata and security metadata (`Portfolio API`, version `0.5.0`).
+
+Sign in with `POST /api/login` using a bootstrap/member account, then use the returned bearer token in Swagger's **Authorize** control (the UI does not persist authorization across reloads). Never share tokens or use real financial data in disposable deployments.
+
+## Endpoint inventory
+
+All `/api/*` routes except `POST /api/login` and `GET /api/version` require `Authorization: Bearer <token>`.
 
 | Area | Endpoints |
 |---|---|
-| Core | POST `/api/login`, `/api/logout`; GET `/api/me`, `/api/version`, `/api/members`; POST `/api/members`; PUT `/api/members/{id}/permissions`; GET/PUT `/api/profile`; GET `/api/audit` (admin) |
-| Legacy | GET/POST `/api/entries`; PUT/DELETE `/api/entries/{id}` |
-| Finance | GET `/api/finance/modules`, `/items`, `/dashboard`; POST `/items`, `/calculate`; PUT/DELETE `/items/{id}` |
-| Notes | GET/POST `/api/notes`; PUT/DELETE `/api/notes/{id}`; PUT `/api/notes/{id}/links` |
-| Life Planner | GET `/api/planner/today`, `/tasks`, `/calendar`, `/reminders`; POST `/tasks`; PUT/DELETE `/tasks/{id}`; POST `/tasks/{id}/complete`; CRUD `/topics`, `/goals`, `/habits`; goal milestone CRUD; habit check-ins; learning sessions; productivity summary |
-| Excel | GET `/api/workbooks/export`; multipart POST `/preview`; POST `/confirm` |
-| Connections | GET/POST `/api/connections`; PUT/DELETE `/{id}`; GET `/{id}/login-url`; POST `/{id}/authorize`, `/sync`, `/price` |
-| Vault | GET `/api/vault/status`; GET/PUT `/api/vault` (experimental) |
+| Core/auth | `POST /api/login`, `POST /api/logout`; `GET /api/me`, `GET /api/version`, `GET /api/members`; `POST /api/members`; `PUT /api/members/{id}/permissions`; `GET /api/profile`, `PUT /api/profile`; `GET /api/audit` (admin) |
+| Legacy entries | `GET /api/entries?scope=mine\|family`; `POST /api/entries`; `PUT /api/entries/{id}`; `DELETE /api/entries/{id}` |
+| Finance | `GET /api/finance/modules`; `GET /api/finance/items?scope=&module=`; `POST /api/finance/items`; `PUT /api/finance/items/{id}`; `DELETE /api/finance/items/{id}`; `POST /api/finance/calculate`; `GET /api/finance/dashboard?scope=` |
+| Notes | `GET /api/notes`; `POST /api/notes`; `PUT /api/notes/{id}`; `PUT /api/notes/{id}/links`; `DELETE /api/notes/{id}` |
+| Unified planner state | `GET /api/planner/state`; `PUT /api/planner/state` (`{data, version}`, optimistic `409`, 4 MB limit) |
+| Life Planner | `GET /api/planner/today?date=`; `GET /api/planner/reminders?days=7`; `GET/POST /api/planner/tasks`; `PUT/DELETE /api/planner/tasks/{taskId}`; `POST /api/planner/tasks/{taskId}/complete`; `GET /api/planner/calendar?from=&to=`; `GET/POST /api/planner/topics`; `PUT/DELETE /api/planner/topics/{id}`; `GET/POST /api/planner/goals`; `PUT/DELETE /api/planner/goals/{id}`; `GET/POST /api/planner/goals/{goalId}/milestones`; `PUT/DELETE /api/planner/goals/{goalId}/milestones/{id}`; `GET/POST /api/planner/habits`; `PUT/DELETE /api/planner/habits/{id}`; `POST /api/planner/habits/{id}/check-ins?date=&completed=`; `GET/POST /api/planner/sessions`; `GET /api/planner/reports/summary?days=30` |
+| Excel workbooks | `GET /api/workbooks/export?mode=template\|data&modules=&fields=`; multipart `POST /api/workbooks/preview`; `POST /api/workbooks/confirm` |
+| API connections | `GET/POST /api/connections`; `PUT/DELETE /api/connections/{id}`; `GET /api/connections/{id}/login-url`; `POST /api/connections/{id}/authorize`; `POST /api/connections/{id}/sync`; `POST /api/connections/{id}/price` |
+| Password Vault (experimental) | `GET /api/vault/status`; `GET /api/vault`; `PUT /api/vault` (disabled unless `PORTFOLIO_VAULT_ENABLED=true`) |
 
-## Life Planner OpenAPI details
+## Life Planner and Notes OpenAPI details
 
-`PlannerApi` is tagged **Life Planner** and `NotesApi` is tagged **Notes**. The generated specification includes task scheduling/reminders, supported recurrence values (`DAILY`, `WEEKDAYS`, `WEEKLY`, `MONTHLY`), calendar date bounds (maximum 63 days), goal milestones, habit check-ins, learning sessions, report periods (1–365 days), and owner-private note relationships. All require the normal Portfolio bearer token.
+`PlannerApi` and `PlannerStateApi` are tagged **Life Planner**; `NotesApi` is tagged **Notes**. The generated specification documents task scheduling/reminders, supported recurrence values (`DAILY`, `WEEKDAYS`, `WEEKLY`, `MONTHLY`), calendar bounds (maximum 63 days), goal milestones, habit check-ins, learning sessions, report periods (1–365 days), owner-private note relationships and planner state conflict behavior. All require the normal Portfolio bearer token.
 
-See [Life Planner](Life-Planner.md) for endpoint descriptions, JSON examples, validation rules, ownership boundaries and notification limitations.
+See [Life-Planner.md](Life-Planner.md) for endpoint semantics, examples, validation rules, ownership boundaries and notification limitations. See [API-Integration.md](API-Integration.md) for provider setup and [Security.md](Security.md) for access-control details.
 
 ## Common status codes
 
-- `400`: invalid fields, dates, recurrence values or cross-owner relationship.
-- `401`: missing, expired or blocked session.
-- `403`: insufficient permission or disabled operation.
+- `400`: invalid fields, dates, recurrence/status values, malformed workbook, expired preview or cross-owner relationship.
+- `401`: missing, expired, blocked or invalid session.
+- `403`: insufficient permission, admin-only action or disabled vault.
 - `404`: object is not owned by the authenticated member or does not exist.
-- `409`: duplicate/conflicting change.
-- `429`: rate limited.
-- `502` / `503`: provider or integration configuration failure.
+- `409`: optimistic version/revision conflict, duplicate username, duplicate/conflicting state or disabled connection.
+- `413`: planner document exceeds 4 MB.
+- `429`: login/provider rate limit or preview limit.
+- `502` / `503`: provider failure or missing integration encryption key.
 
-The live `/v3/api-docs` response is authoritative for the deployed build. Do not infer that an endpoint is deployed until the app has been rebuilt and the generated spec has been checked.
+The live `/v3/api-docs` response is authoritative for the deployed build. Do not infer that an endpoint is deployed elsewhere until the app has been rebuilt and the generated spec has been checked. Do not create hand-written API contracts that compete with the generated OpenAPI output.
 
+## Diagram
 
-## Related diagrams
-
-[API request flow](diagrams/api.mmd). This is a conceptual flow, not an endpoint inventory.
+[API request flow](diagrams/api.mmd) is a conceptual model, not an endpoint inventory.

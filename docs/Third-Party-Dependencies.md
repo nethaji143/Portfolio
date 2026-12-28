@@ -1,5 +1,6 @@
 # Third-party components and dependencies
-Declared versions from the source. Transitive resolved versions and vulnerabilities must be checked in the actual target build; no claim of current CVE-free versions.
+
+Declared versions verified from the current `backend/pom.xml`, `flutter/pubspec.yaml`, Compose files, Dockerfile and scripts. Transitive resolved versions and vulnerabilities must be checked in the actual target build; no claim of current CVE-free versions or complete license review is made. See [Development-Standards.md](Development-Standards.md), [Security.md](Security.md) and [CI-README.md](CI-README.md).
 
 | Component | Declared version | Use | License / official source |
 |---|---|---|---|
@@ -25,4 +26,4 @@ Generate actual resolved list on a connected host:
 cd backend && mvn dependency:tree -DoutputFile=../dependency-tree.txt
 cd ../flutter && flutter pub get && flutter pub deps
 ```
-Keep lockfiles/version pins after validation; review licenses and advisories for complete dependency graph, base images and platform SDKs. External provider terms separate from library licenses. For source test, runtime jars were downloaded separately; no JAR files bundled as dependencies.
+Keep lockfiles/version pins after validation; review licenses and advisories for the complete dependency graph, base images and platform SDKs. External provider terms are separate from library licenses. Do not commit resolved dependency outputs containing environment-specific paths or secrets; keep generated dependency lists out of source control if they are not required.

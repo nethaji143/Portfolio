@@ -1,17 +1,21 @@
 # User guide
-Use the top pill tabs to switch groups: **Plan** (Today, Calendar, Work, Goals, Vision Board, Assistant), **Wellbeing** (Fitness, Self-care, Groceries), **Money** (Overview, monthly Money, finance modules, legacy records), **Notebook** (auto-saving notes plus the Password vault button) and **Workspace** (Family & admin, Profile, Import / export, API connections, Study & reports). Secondary pills scroll horizontally on a phone.
 
-1. Sign in and complete (or dismiss) the welcome dialog. Open Profile under Workspace and set ISO country/currency; saved records retain their currency.
-2. Admin opens Family & admin, creates members, grants/revokes family visibility and optionally blocks a member login. Members choose My portfolio / Family portfolio; only own rows editable.
-3. Under Money, select Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds or Loans. Enter starred minimum data; use Calculate preview then Save. Optional market prices/loan outstanding left blank remain unknown.
-4. Overview groups recorded value by currency, lists reminders and warns for missing values. Keep legacy records separate; never double count.
-5. Export Excel template; fill one or many rows using sheet headers. Save XLSX, preview, correct errors or confirm valid rows. Custom export selects modules and fields.
-6. API connections: generate protected backend key, add supported provider connection; read docs before authenticating. Fetch and review snapshot; add only new rows or manually update existing. CoinGecko price lookup serves as reference.
-7. Notebook replaces the old Notes dialog with auto-save, pin, search, task/topic/goal links and delete. The encrypted password vault opens from its **Password vault** button and is experimental/disabled by default. See Password-Vault.md.
-8. Plan and Wellbeing views keep the private planner document on the server; **Study & reports** retains the original Today/Calendar/Tasks/Topics/Goals/Habits/Learning/Reports screens. `/life.html` redirects to `/#today` for old bookmarks.
-9. Install via browser menu / iPhone Safari Add to Home Screen, or build Flutter using Build-README.md. Flutter has manual finance workspace; open browser for advanced features.
+Portfolio is a private family workspace. Read [Business Rules](Business-Rules.md) for product constraints and [Security](Security.md) before exposing a deployment beyond localhost. Use the top pill tabs to switch groups: **Plan** (Today, Calendar, Work, Goals, Vision Board, Assistant), **Wellbeing** (Fitness, Self-care, Groceries), **Money** (Overview, monthly Money, finance modules, legacy records), **Notebook** (auto-saving notes plus the Password vault button) and **Workspace** (Family & admin, Profile, Import / export, API connections, Study & reports). Secondary pills scroll horizontally on a phone.
 
+1. **Sign in.** Use the bootstrap administrator account created from `PORTFOLIO_ADMIN_USER`/`PORTFOLIO_ADMIN_PASSWORD`, or a member account created by an admin. Complete or dismiss the welcome dialog. Open **Workspace → Profile** and set ISO country/currency; new records inherit the profile currency, while existing records retain their currency.
+2. **Family administration.** Admin opens **Workspace → Family & admin**, creates members (username 3–64 chars; password 12–128 chars), grants/revokes **Can view family finances** and optionally blocks login. Blocking invalidates existing tokens; unblocking requires a fresh login. Members choose **My portfolio / Family portfolio**; only their own rows are editable, and admin cannot access another member's Notes, planner state, vault or connections.
+3. **Enter finance records.** Under **Money**, select Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds or Loans. Required fields show a red asterisk. Enter minimum data, use **Calculate preview** to check backend results, then Save. Optional market prices or confirmed loan outstanding left blank remain unknown, not zero.
+4. **Review overview.** **Money → Overview** groups recorded net worth by currency, shows reminders for upcoming/overdue loan payments and staking maturities (within 30 days), and warns about missing values. Keep legacy investments/receivables/payables/other assets separate from detailed records to avoid double counting.
+5. **Excel import/export.** Download an empty template or select modules/fields for a custom own-data export. Fill one or more rows using the exported sheet headers, save as `.xlsx`, preview the file, correct errors or confirm valid rows within 10 minutes. Confirmation is one-time; imports/sheets are capped and credentials/vault data are never exported.
+6. **API connections.** Generate a protected `PORTFOLIO_INTEGRATION_KEY` (`openssl rand -base64 32`), add a supported provider connection (Zerodha, Binance or CoinGecko), and read [API-Integration.md](API-Integration.md) before authenticating. Fetch and review snapshot rows; add only new rows manually or update existing ones. CoinGecko price lookup is a reference; no automatic trading/withdrawals occur.
+7. **Notebook.** **Notebook** replaces the old Notes dialog with auto-save, pin, search, optional task/topic/goal links and delete. The **Password vault** button opens the experimental client-encrypted vault; it is disabled by default (`PORTFOLIO_VAULT_ENABLED=false`) and requires independent review before real credentials. See [Password-Vault.md](Password-Vault.md).
+8. **Plan, Wellbeing and Study & reports.** Plan and Wellbeing screens save the member-private planner document to the server with version checks; a 409 conflict asks you to reload after another device changed it. **Workspace → Study & reports** keeps the legacy planner tabs backed by `/api/planner/*` (tasks, topics, goals, milestones, habits, sessions and reports). Browser reminders are opt-in and only fire while the page is open. `/life.html` redirects to `/#today` for old bookmarks.
+9. **Install or use Flutter.** Install the PWA via your browser menu or iPhone Safari **Add to Home Screen**, or build the Flutter client using [Build-README.md](Build-README.md). Flutter provides the manual finance workspace, legacy records, Notes and a basic Life Planner; advanced features open in the web client, and native builds are not yet verified.
 
-## Related diagrams
+## Related diagrams and docs
 
-[Portfolio navigation](diagrams/navigation.mmd). The web/PWA uses top pill tabs; legacy planner tools remain under Study & reports.
+- [Portfolio navigation](diagrams/navigation.mmd)
+- [Life Planner](Life-Planner.md)
+- [UI Design](UI-Design.md)
+- [Financial Formulas](Financial-Formulas.md)
+- [Backup and Recovery](Backup-and-Recovery.md)

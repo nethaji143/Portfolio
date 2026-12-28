@@ -1,31 +1,34 @@
 flowchart TB
     subgraph Clients["Client applications"]
-        WEB["Web / PWA"]
-        MOBILE["iOS / Android"]
-        DESKTOP["macOS / Windows / Linux"]
+        WEB["Unified web / PWA (Plan - Wellbeing - Money - Notebook - Workspace)"]
+        FLUTTER["Flutter source client (basic finance, Notes, basic planner)"]
     end
 
-    subgraph Backend["Portfolio backend"]
-        API["Spring Boot REST API"]
-        AUTH["Authentication and authorisation"]
-        FIN["Finance and investments"]
-        NOTES["Notes"]
-        PLANNER["Life Planner"]
+    subgraph Backend["Portfolio backend - single Spring Boot 4.2.1 / Java 17 process"]
+        API["Spring MVC REST API /api"]
+        AUTH["Authentication, sessions, admin and ownership checks"]
+        FIN["Finance, legacy entries and workbook import/export"]
+        NOTES["Notes with planner links"]
+        PLANNER["Life Planner APIs and unified planner state"]
+        CONNECTIONS["Fixed provider integrations (read-only)"]
+        VAULT["Experimental vault envelope API"]
         API --> AUTH
         API --> FIN
         API --> NOTES
         API --> PLANNER
+        API --> CONNECTIONS
+        API --> VAULT
     end
 
-    DB[("PostgreSQL")]
-    DOCS["API documentation / OpenAPI"]
+    DB[("PostgreSQL 17")]
+    DOCS["Generated OpenAPI / Swagger (dev only; disabled in production)"]
 
     WEB --> API
-    MOBILE --> API
-    DESKTOP --> API
+    FLUTTER --> API
     AUTH --> DB
     FIN --> DB
     NOTES --> DB
     PLANNER --> DB
+    CONNECTIONS --> DB
+    VAULT --> DB
     API -. "OpenAPI specification" .-> DOCS
-

@@ -1,10 +1,96 @@
-# Portfolio 0.3.1 verification • 25 December 2026
+# Testing and verification
 
-Run `bash test/run-qa.sh` from the extracted Portfolio folder with Docker Desktop running. See [prerequisites and report locations](../test/README.md). Use synthetic data only. The separate tests/ folder preserves the earlier standalone checks. The bundled runner uses test/tests/.
+This document consolidates executed verification evidence, reproducible test instructions, historical results and pending release gates. Commands below are instructions unless a dated execution section explicitly reports a result. Use synthetic data only and keep testing isolated from real family data. See [test/README.md](../test/README.md) for the isolated QA runner.
 
-## Observed results
+## Current verification summary
 
-Linux, Maven 3.9.11, OpenJDK 21 targeting Java 17, PostgreSQL 17.12 and a disposable database seeded with the supplied v0.2 fixture. The Java JAR and QA scripts ran directly outside Docker. Browser checks used Playwright 1.62.1 with headless Chromium and WebKit. The unchanged counting basis for comparison is the four suites below.
+**Status:** release candidate. Automated checks listed below have passed in earlier local/QA runs, but final hosted CI, live provider, native platform/device and independent security/vault review gates remain. Never treat an unexecuted or blocked check as passed.
+
+### Unified Life workspace verification — 27 December 2026
+
+Executed in the development environment on macOS with Docker Desktop, PostgreSQL 17 and a local Playwright Chromium browser:
+
+- Syntax: `node --check` passed for `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `life-app.js`, `vault.js`, `tests/browser-smoke.cjs` and `test/tests/ui.cjs`.
+- Backend unit tests: `mvn -B package` in the Java 17/Maven container passed **15/15** tests, including 9 `PlannerStateApiTest` cases for empty reads, saved reads, invalid data, negative version, 4 MB limit, first save, update versioning and conflict handling.
+- Vault functions: `QA_SOURCE="$PWD" node test/tests/vault-unit.cjs` passed all crypto/CSV/lock checks.
+- Full browser UI suite: `node test/tests/ui.cjs chromium` passed **30/30** on the unified shell (login/pill tabs, bank CRUD and calculation, family permissions, scope switching, Notebook auto-save/search/delete, full vault lifecycle, workbook preview/import, connections, module mandatory fields, profile, dashboard, Study & reports tabs, all primary/secondary routes at desktop and phone widths, mobile overflow, logout, no JS errors).
+- Standalone smoke: `tests/browser-smoke.cjs` passed unified login/tabs, bank preview/save, Study & reports task/calendar, Notebook auto-save and task link, and vault encryption/lock/unlock.
+- Route sweep: all primary/secondary routes rendered without JS errors or horizontal overflow at 1280px and 390px (including Study & reports tabs). Dark mode and EN/HI/ES language selection worked (translations remain partial as designed). PWA manifest and service worker registered, and `/life.html` redirected to `/#today` with no CSP console errors after removing its inline redirect script.
+- Backend integration: isolated QA Maven build/unit tests passed and `test/tests/smoke.py` passed on a fresh v0.2 fixture migration (profile/currencies, formulas, family access, notes, workbook preview/commit, vault envelope isolation, connections, Swagger). `test/tests/extended-api.py` passed all 10 security/access-control/rate-limit checks against the development app.
+- Partial full runner: `QA_PORT=18081 QA_HEADLESS=1 bash test/run-qa.sh "$PWD"` reached and passed PostgreSQL start, v0.2 seed, Docker Maven build/unit tests, app start/migration, backend smoke and vault functions, then stalled in Playwright's Chromium headless-shell download (`ECONNRESET`) until the 20-minute command timeout. The runner cleaned up its containers and saved a partial report under `test/results/portfolio-qa-20261227134742-7132/`; WebKit, extended API in the QA container, storage assertions, restart and backup/restore stages did not run in that pass.
+
+### Docker operations verification — 27 December 2026
+
+- `bash -n` passed for `scripts/run.sh`, `scripts/stop.sh`, `scripts/backup.sh` and `scripts/restore.sh`; all shell scripts are executable.
+- `docker compose config -q` passed for `compose.yaml` + `compose.override.yaml`, `compose.yaml` + `compose.prod.yaml`, and `test/compose.qa.yaml`; the production config keeps PostgreSQL unpublished and disables Swagger.
+- Placeholder guard: `bash scripts/run.sh` exited `2` before any Docker change when the `.env` values contained `REPLACE_WITH`.
+- Live isolated test (`ENV_FILE=<temp env> COMPOSE_PROJECT_NAME=portfolio-ops-test PORTFOLIO_APP_PORT=18082 PORTFOLIO_DB_PORT=15432 bash scripts/run.sh`): fresh `--pull --no-cache` image build, app/database healthy, `/api/version` returned `{"version":"0.5.0"}`.
+- `bash scripts/stop.sh` with the same overrides stopped both containers with exit `0` and preserved the project volume.
+- Second `bash scripts/run.sh` removed the old project containers/network, recreated them on the same preserved volume, and returned healthy again on `/api/version`.
+- Test project, temporary env file, containers and disposable volume were removed afterwards; the pre-existing `portfolio-app-1`/`portfolio-db-1` containers were not touched.
+
+## Automated verification suites
+
+| Suite | Location | Scope |
+|---|---|---|
+| Backend JUnit | `backend/src/test/java/com/family/portfolio/` | FinanceMath, Planner API validation, planner state API |
+| Isolated QA runner | `test/run-qa.sh` | Disposable Compose project, v0.2 migration, Maven build/tests, app/API smoke, vault functions, Chromium/WebKit UI, extended API security, DB storage assertions, restart, backup/restore, OSV, optional GPG/Trivy/Flutter |
+| API smoke/security | `test/tests/smoke.py`, `test/tests/extended-api.py`, `test/tests/restart-check.py` | Migration, formulas, workbooks, Swagger, ownership/permissions, blocked tokens, rate limits, restart persistence |
+| Browser UI | `test/tests/ui.cjs` | Unified shell interactions and routes |
+| Vault | `test/tests/vault-unit.cjs` | PBKDF2/AES-GCM envelope, CSV parsing, lock behavior |
+| Standalone smoke | `tests/smoke.py`, `tests/browser-smoke.cjs` | Earlier standalone smoke checks preserved for compatibility |
+
+### Commands
+
+```bash
+# Backend unit tests (Java 17 + Maven) or via Docker if Maven is absent
+cd backend && mvn -B test
+
+# Vault crypto/CSV checks
+QA_SOURCE="$PWD" node test/tests/vault-unit.cjs
+
+# Isolated end-to-end QA runner (from repo root or test/)
+bash test/run-qa.sh "$PWD"
+
+# Static and config checks
+node --check backend/src/main/resources/static/life-app.js
+for script in scripts/*.sh; do bash -n "$script"; done
+docker compose --env-file /dev/null -f compose.yaml -f compose.override.yaml config -q
+docker compose --env-file /dev/null -f compose.yaml -f compose.prod.yaml config -q
+```
+
+The QA runner creates a uniquely named disposable project/database, generates temporary test credentials, downloads dedicated Playwright browsers, removes only its own containers/volume, and writes HTML/JSON/log evidence under `test/results/`. It never uses the normal `.env` or database. Browser tests require network access on first use.
+
+## Historical verification evidence
+
+### v0.3.0 release candidate — 25 December 2026
+
+Tested with synthetic data only on a disposable PostgreSQL 17.5 database, Spring Boot 3.5.0/Tomcat 10.1.41, downloaded runtime dependencies and hosted Java 21 compiler targeting Java 17 bytecode. No real user data, provider keys or passwords were used.
+
+| Check | Result |
+|---|---|
+| Compile Java application sources against runtime libraries | Passed (Java 21 compiler, source/target 17, not a full Java 17 Maven build) |
+| Start v0.3 on schema created from uploaded v0.2 | Passed |
+| Preserve old admin password hash, entry and personal note | Passed |
+| Auth, member creation, per-owner CRUD authorization, admin cross-member read enable/revoke, blocked user | Passed in API smoke |
+| Stock, crypto, staking, fund and simple loan formulas, profile currency separation, reject negative quantities/oversized tenure | Passed in API smoke |
+| Excel export template, preview without mutation, wrong-user confirmation denial, one-time confirmation | Passed in API smoke |
+| Private notes and vault envelope API isolation/revision conflict, masked connection metadata | Passed in API smoke (dummy envelope, not client crypto) |
+| OpenAPI generated with finance and vault paths | Passed |
+| JavaScript syntax, Python smoke syntax, shell script syntax, Compose YAML parse | Passed |
+| Full Maven clean verify / Java 17 reproducible build | Not completed in that environment (dependency resolution limited) |
+| Browser UI and AES-GCM client round trip | Blocked in that environment: Chromium executable missing; no pass claimed at that time |
+| Docker Compose app/DB on Mac M5 and Ubuntu | Not run in that workspace at that time |
+| Flutter analyze, signed native installers and platform testing | Not run in that workspace |
+| Live external-provider requests, CVE scan, independent security/vault review, encrypted backup-restore drill | Pending |
+
+API smoke reported: `PASS: v0.2 login, entry, and note survived additive schema upgrade.`, `PASS: profile/currencies, financial formulas, family access and blocking, private notes, workbook preview/commit, vault envelope isolation, masked connection metadata (no external provider calls).`, and `PASS: generated OpenAPI includes finance and vault routes.`.
+
+Upgrade reproduction uses `tests/fixtures/v0.2-schema.sql` and `tests/fixtures/v0.2-dummy-rows.sql` in a disposable database with `PORTFOLIO_TEST_LEGACY_SEED=true` and fixture dummy credentials only. Never apply fixtures to production.
+
+### v0.3.1 verification — 25 December 2026
+
+Linux, Maven 3.9.11, OpenJDK 21 targeting Java 17, PostgreSQL 17.12 and a disposable database seeded with the supplied v0.2 fixture. The Java JAR and QA scripts ran directly outside Docker. Browser checks used Playwright 1.62.1 with headless Chromium and WebKit.
 
 | Suite | v0.3.0 passed | v0.3.1 passed |
 |---|---:|---:|
@@ -14,67 +100,23 @@ Linux, Maven 3.9.11, OpenJDK 21 targeting Java 17, PostgreSQL 17.12 and a dispos
 | Java unit tests | 2/2 | 2/2 |
 | Total | 63/68 | 68/68 |
 
-The API suite now also checks a second pre-block token that was unused during the block. Both old sessions returned 401 after unblock. A new login succeeded. Permission updates persisted and displayed confirmation. The Bank accounts highlight passed in both browsers.
+The API suite also checked a second pre-block token unused during the block; both old sessions returned 401 after unblock and a new login succeeded. Permission updates persisted and displayed confirmation. Additional passes included legacy login/entry/note migration, workbook import, formulas, Swagger, vault functions, database storage checks and restart. A PostgreSQL dump restored to a second database with identical counts for members (5), financial items (15), notes (2), connections (1) and vaults (4). OSV returned zero advisory matches for 105 resolved Maven coordinates at that scan time (not a guarantee for future/current builds).
 
-Additional passes include legacy login, entry and note migration, workbook import, formulas, Swagger, vault functions, database storage checks and restart. A PostgreSQL dump restored to a second database with identical counts for members (5), financial items (15), notes (2), connections (1) and vaults (4). OSV returned zero advisory matches for 105 resolved Maven coordinates, including test dependencies. This check covers only the versions and advisory data at scan time.
+### Advanced QA hosted run #1 — 25 December 2026 (historical)
 
-## GitHub advanced QA #1 (25 December 2026)
-The uploaded evidence from commit c0aee36 confirms 16 PASS stages, 1 FAIL and
-3 BLOCKED stages. PostgreSQL migration, Java 17 build, both browser UI runs,
-extended API security, storage, restart and encrypted database backup/restore
-passed. The resolved Maven OSV scan passed; the final image scan reported 11
-HIGH and no CRITICAL findings in Ubuntu 26.04 and its bundled Pebble binary.
-The separate Flutter job failed static analysis before web compilation.
-See [CI-README.md](CI-README.md) for the exact findings and follow-up patch.
-The original results are not evidence that the patched image passes.
+The evidence from commit `c0aee36` recorded 16 PASS stages, 1 FAIL and 3 BLOCKED stages. PostgreSQL migration, Java 17 build, both browser UI runs, extended API security, storage, restart and encrypted database backup/restore passed. The resolved Maven OSV scan passed; the final image scan reported 11 HIGH and no CRITICAL findings in Ubuntu 26.04 and its bundled Pebble binary. The separate Flutter job failed static analysis before web compilation. Follow-up source changes addressed Flutter diagnostics and moved the runtime image to `eclipse-temurin:17-jre-noble` with package checks; see [CI-README.md](CI-README.md). That historical run is not evidence that the patched image/code passed; a hosted rerun is required.
 
-## Pending before production
+### v0.4.0 / v0.5.0 verification notes
 
-- Rerun hosted checks and the complete Mac Docker workflow against the patched runtime; require a passing Trivy HIGH/CRITICAL gate. The first hosted run passed GPG encrypt/decrypt; confirm again after rebuilding.
-- Test live services with dedicated read-only credentials, Flutter analysis, native installers and physical devices. WebKit does not certify Safari or iOS.
-- Recheck Safari with rapid scope changes and permission changes. The screenshot alone did not identify the original failed HTTP request. Record its path and status if it recurs, omitting sensitive headers.
+- `PlannerApiTest` covers blank titles, invalid priorities/statuses and invalid date rejection before database writes.
+- QA smoke asserts `/api/version` equals `0.5.0` and planner owner isolation.
+- v0.5.0 verification covers Today, calendar (week/month), CRUD for tasks/topics/goals/habits, recurring completion idempotency, milestone CRUD, sessions, reports, reminders, note links, owner isolation and cross-owner rejection, browser navigation and Flutter analysis/tests.
+- At the time of the v0.4.0 patch preparation Maven and Flutter were unavailable in that build environment and execution was pending; the 27 December 2026 unified workspace verification above later executed Maven 15/15, vault checks and Chromium UI 30/30 locally. Flutter analysis/tests and WebKit full runs still require environment execution.
 
-See [previous verification](Testing-v0.3.0.md) for historical context.
+## Pending release gates and manual checks
 
-
-## v0.4.0 Life Planner patch validation status
-
-Added `PlannerApiTest` covering blank titles, invalid priorities/statuses and invalid date rejection before database writes. Extended the existing QA smoke test to assert the version and planner owner isolation. **Execution is pending** in the current build environment because Maven and Flutter SDK are not installed there. Run `mvn test` from `backend/`, then `flutter test` and `flutter analyze` from `flutter/`, followed by `bash test/run-qa.sh` against the disposable QA database. Do not interpret added tests as passed tests.
-
-
-## v0.5.0 Life Planner verification
-
-- Backend: `cd backend && mvn test` (includes task validation and planner API tests).
-- Frontend syntax: `node --check backend/src/main/resources/static/planner.js` and `node --check backend/src/main/resources/static/app.js`.
-- Database: start disposable PostgreSQL and apply `schema.sql`; verify `schema_releases` includes `0.5.0`, planner tables and recurrence/milestone indexes.
-- API: authenticate, then test Today, calendar (week and month), CRUD for tasks/topics/goals/habits, recurring completion idempotency, milestone CRUD, sessions, reports, reminders and note links.
-- Isolation: create a second member and verify all planner endpoints return only the authenticated member's rows; cross-owner note links and topic/goal references must be rejected.
-- Browser: sign in, open Life Planner, switch all tabs, resize to mobile width, create/edit/delete a task and verify the existing Notes/finance modules remain available.
-- Flutter: `cd flutter && flutter analyze && flutter test`; run on macOS and an Android emulator/device.
-- Release: run the full QA script against a disposable deployment; do not use production family data for destructive tests.
-
-Execution results must be recorded in the release checklist; commands listed here are test instructions, not a claim that each environment-specific test was executed in patch preparation.
-
-## Unified Life workspace verification (27 December 2026)
-
-Executed in the development environment on macOS with Docker Desktop, PostgreSQL 17 and a local Playwright Chromium browser:
-
-- Syntax: `node --check` passed for `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `life-app.js`, `vault.js`, `tests/browser-smoke.cjs` and `test/tests/ui.cjs`.
-- Backend unit tests: `mvn -B package` in the Java 17/Maven container passed **15/15** tests, including 9 new `PlannerStateApiTest` cases for empty reads, saved reads, invalid data, negative version, 4 MB limit, first save, update versioning and conflict handling.
-- Vault functions: `QA_SOURCE="$PWD" node test/tests/vault-unit.cjs` passed all crypto/CSV/lock checks.
-- Full browser UI suite: `node test/tests/ui.cjs chromium` passed **30/30** on the unified shell (login/pill tabs, bank CRUD and calculation, family permissions, scope switching, Notebook auto-save/search/delete, full vault lifecycle, workbook preview/import, connections, module mandatory fields, profile, dashboard, Study & reports tabs, all primary/secondary routes at desktop and phone widths, mobile overflow, logout, no JS errors).
-- Standalone smoke: `tests/browser-smoke.cjs` passed unified login/tabs, bank preview/save, Study & reports task/calendar, Notebook auto-save and task link, and vault encryption/lock/unlock.
-- Route sweep: all primary/secondary routes rendered without JS errors or horizontal overflow at 1280px and 390px (including `Study & reports` tabs). Dark mode and EN/HI/ES language selection worked (translations remain partial as designed). PWA manifest and service worker registered, and `/life.html` redirected to `/#today` with no CSP console errors after removing its inline redirect script.
-- Backend integration: isolated QA Maven build/unit tests passed and `test/tests/smoke.py` passed on a fresh v0.2 fixture migration (profile/currencies, formulas, family access, notes, workbook preview/commit, vault envelope isolation, connections, Swagger). `test/tests/extended-api.py` passed all 10 security/access-control/rate-limit checks against the development app.
-
-Partial full runner: `QA_PORT=18081 QA_HEADLESS=1 bash test/run-qa.sh "$PWD"` reached and passed PostgreSQL start, v0.2 seed, Docker Maven build/unit tests, app start/migration, backend smoke and vault functions, then stalled in Playwright's Chromium headless-shell download (`ECONNRESET`) until the 20-minute command timeout. The runner cleaned up its containers and saved a partial report under `test/results/portfolio-qa-20261227134742-7132/`; WebKit, extended API in the QA container, storage assertions, restart and backup/restore stages did not run in that pass.
-
-## Docker operations verification (27 December 2026)
-
-- `bash -n` passed for `scripts/run.sh`, `scripts/stop.sh`, `scripts/backup.sh` and `scripts/restore.sh`; all shell scripts are executable.
-- `docker compose config -q` passed for `compose.yaml` + `compose.override.yaml`, `compose.yaml` + `compose.prod.yaml`, and `test/compose.qa.yaml`; the production config keeps PostgreSQL unpublished and disables Swagger.
-- Placeholder guard: `bash scripts/run.sh` exited `2` before any Docker change when the `.env` values contained `REPLACE_WITH`.
-- Live isolated test (`ENV_FILE=<temp env> COMPOSE_PROJECT_NAME=portfolio-ops-test PORTFOLIO_APP_PORT=18082 PORTFOLIO_DB_PORT=15432 bash scripts/run.sh`): fresh `--pull --no-cache` image build, app/database healthy, `/api/version` returned `{"version":"0.5.0"}`.
-- `bash scripts/stop.sh` with the same overrides stopped both containers with exit `0` and preserved the project volume.
-- Second `bash scripts/run.sh` removed the old project containers/network, recreated them on the same preserved volume, and returned healthy again on `/api/version`.
-- Test project, temporary env file, containers and disposable volume were removed afterwards; the pre-existing `portfolio-app-1`/`portfolio-db-1` containers were not touched.
+- Run/complete the full hosted advanced QA workflow on the final release commit, including passing Trivy HIGH/CRITICAL gate, WebKit full suite, GPG backup round trip, restart and storage stages.
+- Execute Flutter `flutter pub get && flutter analyze && flutter test` and build native Android/iOS/macOS/Windows/Linux artifacts with signing and physical/device testing; WebKit does not certify Safari or iOS.
+- Test live services (CoinGecko, Zerodha, Binance) with dedicated read-only credentials and expiry/revocation behavior in a separate QA deployment.
+- Production HTTPS reverse-proxy deployment, production backup/restore drill, CVE/SBOM scan of the final image and dependencies, independent security/vault cryptography review, and Safari rapid scope/permission-change regression checks.
+- Record new results here and in [Portfolio-PRD.md](Portfolio-PRD.md); never claim unexecuted checks as passed.

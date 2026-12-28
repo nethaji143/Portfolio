@@ -1,29 +1,27 @@
 flowchart TB
-    PORTFOLIO["Portfolio application"]
-    subgraph PLANNER["Life Planner module (part of Portfolio)"]
-        TODAY["Today dashboard"]
-        CAL["Calendar"]
-        TASKS["Tasks and reminders"]
-        TOPICS["Topics"]
-        GOALS["Goals"]
-        HABITS["Habit tracking"]
-        LEARN["Learning tracker"]
-        REPORTS["Reports and progress"]
+    PORTFOLIO["Portfolio unified web/PWA"]
+    subgraph PLANNER["Integrated Life Planner (same backend and database)"]
+        PLAN["Plan: Today, Calendar, Work, Goals, Vision Board, Assistant"]
+        WELL["Wellbeing: Fitness, Self-care, Groceries"]
+        STUDY["Workspace - Study and reports: Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports"]
+        STATE["Per-member planner document (/api/planner/state)"]
+        LEGACY["Owner-private planner APIs (/api/planner/*)"]
+        PLAN --> STATE
+        WELL --> STATE
+        STUDY --> LEGACY
     end
     subgraph SHARED["Shared Portfolio capabilities"]
-        ID["Shared user identity and access"]
+        ID["Authentication and member ownership"]
         API["Portfolio REST API"]
-        DB[("Shared PostgreSQL database")]
-        NOTES["Notes module"]
+        DB[("PostgreSQL 17")]
+        NOTES["Notebook / Notes with optional planner links"]
+        DB --> STATE
+        DB --> LEGACY
+        DB --> NOTES
     end
 
     PORTFOLIO --> PLANNER
-    TODAY --> TASKS
-    TODAY --> CAL
-    TASKS --> GOALS
-    HABITS --> GOALS
-    LEARN --> TOPICS
-    REPORTS --> TASKS
-    REPORTS --> GOALS
-    REPORTS --> HABITS
     PLANNER --> ID
+    PLANNER --> API
+    API --> DB
+    NOTES --> LEGACY

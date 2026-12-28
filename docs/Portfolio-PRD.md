@@ -1,39 +1,97 @@
-# Portfolio 0.5.0 — confirmed requirements and acceptance
-Status: Life Planner v0.5.0 source increment; see Testing.md and Release-Notes.md for test status before deployment.
+# Portfolio 0.5.0 — product requirements, status and release history
 
-| # | Topic | Acceptance criterion |
+Status: release-candidate source package. Current application version `0.5.0`; schema releases through `0.6.0` (latest unified workspace `planner_state`). See [Testing.md](Testing.md) for executed checks and pending gates, [Security.md](Security.md) for security status and [Business-Rules.md](Business-Rules.md) for the single source of business rules.
+
+## Confirmed requirements and acceptance criteria
+
+| # | Topic | Acceptance criterion | Current status |
+|---|---|---|---|
+| 1 | Profile & region | User edits name, email, phone, ISO country/currency; new records inherit profile currency; existing currency unchanged. | Implemented |
+| 2 | Family, admin & permissions | One household per deployment; initial administrator bootstrapped (role promotion/recovery workflow pending); admin sees financial records and creates users; admin grants/revokes cross-member financial visibility and blocks non-admin login; members edit own records only; Notes/planner/vault private. | Implemented; admin promotion/recovery pending |
+| 3 | Bank | Manual current balance and optional last four digits; no transaction history. | Implemented |
+| 4 | Stocks | Quantity, average cost, optional current price; calculated invested/current/P&L; read-only provider snapshot review. | Implemented |
+| 5 | Crypto | Exchange, coin, quantity, optional basis and price; calculated P&L if known; manual fallback. | Implemented |
+| 6 | Crypto staking | Principal, dates, reward rate/confirmed rewards/withdrawal, status; optional explicit inclusion of separately held staking; projections never included. | Implemented |
+| 7 | Funds | Scheme, invested, optional units and NAV; current value when known. | Implemented; direct AMFI NAV adapter not implemented |
+| 8 | Loans | Lender/type, principal, rate/period/method, start/maturity; optional tenure, paid, actual EMI, outstanding, due; estimated calculations, date reminders. | Implemented |
+| 9 | Dashboard | Assets, liabilities, partial recorded net worth by currency and missing-value warning; date reminders. | Implemented |
+| 10 | Excel | Template with required headers; custom module/field own-data export; validate/preview/confirm rows; no vault or API credentials. Original workbook needs explicit mapping to template; no secret-bearing legacy rows imported automatically. | Implemented with template sheets/limits |
+| 11 | Integrations | User-managed supported provider configurations, masked encrypted credentials, status, last sync, expiry, manual fetch/reconnect. Free plans only, provider terms apply. | Implemented; live provider verification is manual |
+| 12 | Security | Authentication, rate limit, ownership, TLS, backup, upload validation, output escaping, CVE review and test gate. | Partial: security controls implemented; independent review/scan gates pending |
+| 13 | Notes & vault | Existing private Notes; separate client-encrypted experimental vault, master password, auto-lock, local CSV preview and encrypted export; off by default. | Notes implemented; Vault experimental and disabled by default |
+| 14 | Versioning/docs | Version API/UI/build, database and dependency documentation, full OpenAPI, consolidated documentation. | Implemented; release history maintained here |
+| 15 | Architecture/build/testing | Modular monolith; preserve v0.2 records; dev/prod configs; platform workflows; no release before target validation. | Implemented; target platform/native validation pending |
+
+## Life Planner and unified workspace requirements
+
+| Area | Acceptance criterion | Current status |
 |---|---|---|
-| 1 | Profile & region | User edits name, email, phone, ISO country/currency; new records inherit profile currency; existing currency unchanged. |
-| 2 | Family, admin & permissions | One household per deployment; initial administrator is bootstrapped (role promotion/recovery workflow pending); admin sees financial records and creates users; admin grants/revokes cross-member financial visibility and blocks non-admin login; members edit own records only; Notes/vault private. |
-| 3 | Bank | Manual current balance and optional last four digits; no transaction history. |
-| 4 | Stocks | Quantity, average cost, optional current price; calculated invested/current/P&L; read-only provider snapshot review. |
-| 5 | Crypto | Exchange, coin, quantity, optional basis and price; calculated P&L if known; manual fallback. |
-| 6 | Crypto staking | Principal, dates, reward rate/confirmed rewards/withdrawal, status; optional explicit inclusion of separately held staking; projections never included. |
-| 7 | Funds | Scheme, invested, optional units and NAV; current value when known. |
-| 8 | Loans | Lender/type, principal, rate/period/method, start/maturity; optional tenure, paid, actual EMI, outstanding, due; estimated calculations, date reminders. |
-| 9 | Dashboard | Assets, liabilities, partial recorded net worth by currency and missing-value warning; date reminders. |
-| 10 | Excel | Template with required headers; custom module/field own-data export; validate/preview/confirm rows; no vault or API credentials. Original workbook needs explicit mapping to template; no secret-bearing legacy rows imported automatically. |
-| 11 | Integrations | User-managed supported provider configurations, masked encrypted credentials, status, last sync, expiry, manual fetch/reconnect. Free plans only, provider terms apply. |
-| 12 | Security | Authentication, rate limit, ownership, TLS, backup, upload validation, output escaping, CVE review and test gate. |
-| 13 | Notes & vault | Existing private Notes; separate client-encrypted experimental vault, master password, auto-lock, local CSV preview and encrypted export; off by default. |
-| 14 | Versioning/docs | Release history, version API/UI/build, database and dependency documentation, full OpenAPI. |
-| 15 | Architecture/build/testing | Modular monolith; preserve v0.2 records; dev/prod configs; platform workflows; no release before target validation. |
+| Unified web shell | One Life-styled page at `/` with primary Plan/Wellbeing/Money/Notebook/Workspace pills, responsive/dark mode, partial translations, PWA and `/life.html` redirect to `/#today`. | Implemented (schema release `0.6.0`) |
+| Unified planner state | Per-member JSONB planner document via `/api/planner/state`, optimistic version check (`409` conflict), 4 MB limit, owner-isolated. | Implemented |
+| Today & tasks | Owner-private tasks with due date, optional schedule, priority, recurrence and lifecycle status; Today returns completion progress. | Implemented |
+| Calendar | Responsive week/month calendar using due date or scheduled start time; API range maximum 63 days. | Implemented |
+| Topics | Create subject/subtopic hierarchies, categorize them and track status/target dates. | Implemented |
+| Goals | Define categorized goals, target dates, manual progress and milestones. | Implemented |
+| Habits | Define frequency, record daily check-ins, show completion counts/streaks and archive without deleting history. | Implemented |
+| Learning sessions | Record topic-linked start/end timestamps and notes; report total session minutes. | Implemented |
+| Reminders & reports | Optional reminder timestamps/browser notifications while web app is open; summarize task and learning activity. | Implemented with browser-only limitation |
+| Notes | Reuse existing private Notes and optionally link notes to owned tasks, topics and goals. | Implemented |
+| Privacy & migration | Planner data is private to authenticated member; family-finance permissions do not grant planner access. Additive/idempotent migration preserves finance and Notes rows. | Implemented |
+| Flutter planner | Native Today/Topics/Goals/Habits screens sharing endpoints. | Partial; native builds/devices not verified |
 
-See [Business Rules](Business-Rules.md) for cross-cutting requirements.
+See [Life-Planner.md](Life-Planner.md) for endpoint contracts, notification limitations and rollout details.
 
+## Implementation status and known limitations
 
-## 16. Life Planner & learning (v0.5.0)
+- **Implemented:** unified web/PWA workspace, finance modules and calculations, legacy records, family administration, Excel template/export/import workflow, Notes, Life Planner APIs and Study & reports, deployment/backup scripts, Docker Compose dev/prod split, OpenAPI/Swagger, QA/CI workflows.
+- **Partial:** Flutter client (native finance/notes/basic planner only; advanced tools open in web; native packaging/signing/device tests unverified); security verification (independent review and final scan gates pending); provider integrations (read-only adapters implemented; live provider checks manual); float exchange/tax rules not implemented.
+- **Experimental:** Password Vault (`PORTFOLIO_VAULT_ENABLED=false` by default; independent security review required). Direct AMFI NAV adapter, auto reconciliation, trading/payments/withdrawals, background push notifications and automated admin role promotion/recovery are **planned/not implemented**.
 
-| Area | Acceptance criterion |
-|---|---|
-| Today & tasks | Owner-private tasks with due date, optional schedule, priority, recurrence and lifecycle status; Today returns completion progress. |
-| Calendar | Responsive week/month calendar using due date or scheduled start time. |
-| Topics | Create subject/subtopic hierarchies, categorize them and track status/target dates. |
-| Goals | Define categorized goals, target dates, manual progress and milestones. |
-| Habits | Define frequency, record daily check-ins, show completion counts/streaks and archive without deleting history. |
-| Learning sessions | Record topic-linked start/end timestamps and notes; report total session minutes. |
-| Reminders & reports | Optional reminder timestamps/browser notifications while web app is open; summarize task and learning activity. |
-| Notes | Reuse existing private Notes and optionally link notes to owned tasks, topics and goals. |
-| Privacy & migration | Planner data is private to authenticated member; family-finance permissions do not grant planner access. Additive/idempotent migration preserves finance and Notes rows. |
+## Release history
 
-See [Life Planner](Life-Planner.md) for endpoint contracts, notification limitations and rollout.
+### 0.5.0 — 26 December 2026
+- Expanded Life Planner with responsive web UI, Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports and Notes navigation.
+- Added scheduled task fields, calendar range API, supported recurrence generation on completion, goal milestones, habit updates/streaks and reminder queries.
+- Added owner-validated Notes-to-planner relationship API and updated Swagger/OpenAPI documentation.
+- Added additive PostgreSQL schema release `0.5.0`; existing financial and Notes data is retained.
+
+### Unified Life workspace — schema release 0.6.0 (unreleased increment on 0.5.0 source)
+- Merged Portfolio and Life Planner into one single-page app at `/` with primary tabs **Plan · Wellbeing · Money · Notebook · Workspace**, scrollable secondary pills, responsive mobile layout and light/dark themes.
+- Replaced old sidebar/separate planner page with Life-styled views for Today, Calendar, Work, Goals, Vision Board, Assistant, Fitness, Self-care, Groceries, monthly Money, Overview, finance modules, legacy categories, Family & admin, Profile, Import/export, API connections and Study & reports.
+- Merged Notes and Notebook into one auto-saving Notebook with pin, search, delete, optional planner links and the Password vault button.
+- Added `/api/planner/state` and additive `planner_state` table (schema release `0.6.0`) so the unified planner document saves per member with optimistic version checks; existing tables remain unchanged.
+- Fixed `/api/planner/today` date comparison casts; `/life.html` redirects to `/#today`; PWA manifest/service worker/install helper remain active.
+- Retired unused old static assets (`app.js`, `modules.js`, `planner.js`, `style.css`); added root `.gitignore`; removed tracked `.env`; added `scripts/run.sh`, `scripts/stop.sh`, `scripts/README.md`, `backend/.dockerignore` and CI Compose/script checks.
+- Verified locally (27 December 2026): Maven unit tests 15/15 including `PlannerStateApiTest`, vault unit checks, Chromium UI suite 30/30, standalone browser smoke, API smoke/security checks, route sweep at desktop/mobile widths, and Docker Compose config/placeholder/fresh-deploy/stop/redeploy checks. Full QA runner stalled at Playwright Chromium download in that pass; see [Testing.md](Testing.md).
+
+### 0.4.0 — 26 December 2026
+- Added owner-private Life Planner APIs and additive PostgreSQL tables for tasks, topics, goals, habits, habit logs and learning sessions (`schema release 0.4.0`).
+- Added Flutter Life Planner entry point with Today, Topics, Goals and Habits tabs; task creation/completion and habit check-ins.
+- Added Planner API validation tests and documented UI/API coverage and limitations.
+- Preserved finance, Notes and family financial-sharing boundaries.
+
+### 0.3.1 — 25 December 2026
+- Blocking a non-admin increments a PostgreSQL session counter atomically; every authenticated request checks the counter; unblocking requires a new login (`schema release 0.3.1`).
+- Permission saves report success/failure inside the member row; navigation tracks selected module and resets on sign-out; scope changes clear prior results and ignore late responses; empty record list explains where bank balances live.
+- Spring Boot 4.2.1, Tomcat 11, Jackson 3, springdoc 3.3.1, POI 5.5.1.
+- Bundled QA runner locates parent source by default; verified 68/68 checks in the v0.3.1 report (see [Testing.md](Testing.md)).
+
+### 0.3.0 — 25 December 2026 (release candidate)
+- Additive upgrade of existing PostgreSQL tables (`schema release 0.3.0`); new financial, integration, audit, profile/family and vault tables.
+- Profile, family visibility and block controls; currency-separated summaries; manual financial modules and date reminders.
+- Template export, customizable data export, preview/confirm import.
+- Dynamic encrypted provider connections and read-only snapshot/quote adapters; no order or withdrawal requests.
+- Experimental password vault under Notes, off by default.
+- Development database port `127.0.0.1:5432`; explicit production mode without publishing.
+- OpenAPI/Swagger, security controls, versioning, documentation, smoke tests and Flutter financial workspace.
+- Not production-ready at that stage: full CI Docker/scan gates, Flutter/native builds, live external account tests, direct AMFI NAV adapter/other exchanges, provider history/automatic reconciliation, native parity, admin role promotion/recovery, scheduled push notifications, advanced legacy workbook mapping, independent vault review and signed native installers remained pending.
+
+### 0.2.0
+- Java backend, PostgreSQL, family accounts, four generic record types, private Notes, PWA, native Flutter source, backup/restore and cross-platform build guides. Legacy v0.2 records and password hashes migrate additively.
+
+## Related documents
+
+- [Business Rules](Business-Rules.md) — single source of cross-cutting requirements
+- [Testing](Testing.md) — observed results, historical evidence and pending gates
+- [Life Planner](Life-Planner.md) — planner contracts and limitations
+- [Release deployment](Deployment-README.md) — upgrade and production guidance

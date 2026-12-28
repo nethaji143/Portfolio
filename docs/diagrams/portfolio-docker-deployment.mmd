@@ -1,21 +1,26 @@
 flowchart TB
-    USER["User / browser / mobile client"]
+    USER["User / browser / PWA / Flutter client"]
     subgraph HOST["Host machine or server"]
         subgraph COMPOSE["Docker Compose network"]
-            APP["Portfolio API / application"]
-            DB[("PostgreSQL 17")]
+            APP["Portfolio app container (Spring Boot)"]
+            DB[("PostgreSQL 17 container")]
             APP -->|"JDBC on internal network"| DB
         end
-        PORT["Published application port"]
+        PORT["App port: 127.0.0.1:${PORTFOLIO_APP_PORT:-8080}"]
         USER --> PORT
         PORT --> APP
-        DEVPORT["Optional development-only DB port"]
-        DEVPORT -. "127.0.0.1:5432 only" .-> DB
+        DEVPORT["Development-only DB port: 127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432"]
+        DEVPORT -. "compose.override.yaml only" .-> DB
+        VOL[("Named volume portfolio_data")]
+        DB --- VOL
     end
+
+    PROD["Production: compose.yaml + compose.prod.yaml<br/>DB unpublished, Swagger disabled"]
+    PROD -.-> APP
 
     classDef optional stroke-dasharray: 5 5
     class DEVPORT optional
+    class PROD optional
 
-    %% Production should not publish the database port to the host.
-    %% Enable the localhost-only database port only in the development Compose override.
-
+    %% Production must never publish the database port to the host.
+    %% Put a trusted HTTPS reverse proxy in front of the loopback app port for remote/LAN access.

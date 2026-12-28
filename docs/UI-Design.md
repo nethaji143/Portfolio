@@ -1,7 +1,7 @@
 # Portfolio — Unified Life-Style App UI Design
 
-Version: 0.5.x (UI refresh)
-Status: Approved direction — full app uses the Life Planner look with top pill tabs.
+Version: 0.5.0 (unified UI refresh; schema release `0.6.0` supports server-saved planner state)
+Status: Implemented direction — the web/PWA uses the Life Planner look with top pill tabs on one page.
 
 ## 1. Design principles
 
@@ -10,7 +10,7 @@ Status: Approved direction — full app uses the Life Planner look with top pill
 - Rounded cards (`22px`) and pill buttons/navigation.
 - Fully responsive; works in light and dark mode.
 - Finance and workspace views adopt the same visual language as the Life Planner.
-- One page (`/`) with top pill tabs; no separate Life Planner page.
+- One page (`/`) with top pill tabs; no separate Life Planner page. Legacy planner screens are preserved as **Workspace → Study & reports**.
 
 ## 2. Color tokens
 
@@ -114,18 +114,21 @@ Status: Approved direction — full app uses the Life Planner look with top pill
 - Primary tabs: pill buttons; active = `--ink` background with `--bg` text. Horizontally scrollable.
 - Secondary tabs: same pill style, shown for the active group. Horizontally scrollable on mobile.
 - Login: centered cream card, brand mark, username/password, Sign in button.
+- Hash routing selects the view; stale async responses are ignored after newer navigation. `/life.html` redirects to `/#today` for old bookmarks and uses no inline script (CSP-compatible).
 
 ### Routes and tabs
 
-| Primary | Secondary tabs |
-|---|---|
-| **Plan** | Today (default), Calendar, Work, Goals, Vision Board, Assistant |
-| **Wellbeing** | Fitness, Self-care, Groceries |
-| **Money** | Overview, Money (monthly budget), Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds, Loans, Legacy investments, Money to receive, Money to repay, Other assets |
-| **Notebook** | Notebook (merged Notes + Notebook) + Password vault button |
-| **Workspace** | Family & admin, Profile, Import / export, API connections, Study & reports |
+These route IDs are the actual `#` hash routes implemented in `life-app.js` and rendered by `life-views.js`, `portfolio-views.js` and `study-views.js`.
 
-`/life.html` redirects to `/#today` so existing bookmarks/PWA links keep working.
+| Primary | Secondary tabs (hash route IDs) |
+|---|---|
+| **Plan** | Today (`today`, default), Calendar (`calendar`), Work (`work`), Goals (`goals`), Vision Board (`vision`), Assistant (`assistant`) |
+| **Wellbeing** | Fitness (`fitness`), Self-care (`selfcare`), Groceries (`groceries`) |
+| **Money** | Overview (`overview`), Money (`money`, monthly budget), Bank accounts (`bank`), Stocks (`stocks`), Crypto (`crypto`), Crypto staking (`staking`), Mutual funds (`fund`), Loans (`loans`), Legacy investments (`legacy-investments`), Money to receive (`legacy-receivable`), Money to repay (`legacy-payable`), Other assets (`legacy-asset`) |
+| **Notebook** | Notebook (`notebook`, merged Notes + links) + Password vault button (experimental) |
+| **Workspace** | Family & admin (`family`), Profile (`profile`), Import / export (`workbooks`), API connections (`connections`), Study & reports (`study`) |
+
+Plan/Wellbeing views persist their unified planner document via `/api/planner/state` with optimistic version checks. Workspace → Study & reports uses the legacy `/api/planner/*` endpoints. Money and Workspace views use the corresponding `/api/finance/*`, `/api/entries`, `/api/notes`, `/api/members`, `/api/profile`, `/api/workbooks/*` and `/api/connections/*` APIs.
 
 ## 6. Components
 
@@ -196,7 +199,7 @@ Minimum touch height 36–40px.
 
 - Two-panel grid: `280px minmax(0, 1fr)`, gap 16; stacks to one column ≤700px.
 - Left: primary **New note**, search input, note buttons full width left aligned ellipsis; active note ink bg; pinned first, then `updated_at` DESC.
-- Right: title input, body textarea, auto-save debounce 700ms (`POST /api/notes` then `PUT /api/notes/{id}`), Pin toggle, optional links to old-planner Task/Topic/Goal via `PUT /api/notes/{id}/links`, Delete confirm, last edited + global save indicator.
+- Right: title input, body textarea, auto-save debounce (700 ms; `POST /api/notes` then `PUT /api/notes/{id}`), Pin toggle, optional links to old-planner Task/Topic/Goal via `PUT /api/notes/{id}/links`, Delete confirm, last edited + global save indicator.
 - Shows **Password vault** button (experimental, off by default; client-side Web Crypto).
 - Same `personal_notes` table as the previous Portfolio Notes dialog — no data migration.
 
@@ -242,7 +245,13 @@ Minimum touch height 36–40px.
 - `life.css` — unified theme (absorbs needed old finance/dialog styles)
 - `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `vault.js`, `life-app.js`
 - `life.html` — redirect to `/#today`
+- `portfolio.webmanifest`, `portfolio-worker.js`, `install.js`, `icons/` — PWA assets
 - Old `style.css`, `app.js`, `modules.js`, `planner.js` retired
 
 ## 11. Sample mockup
-`docs/mockups/life-ui-sample.html` is a standalone visual preview (no backend) of the top tabs, Today view and Notebook view.
+[`docs/mockups/life-ui-sample.html`](mockups/life-ui-sample.html) is a standalone visual preview (no backend) of the top tabs, Today view and Notebook view.
+
+## 12. Related diagrams
+- [Unified navigation](diagrams/navigation.mmd)
+- [Integrated Life Planner](diagrams/portfolio-life-planner.mmd)
+- [Application architecture](diagrams/portfolio-architecture.mmd)

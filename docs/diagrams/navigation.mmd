@@ -1,10 +1,37 @@
 flowchart TD
-  App[Portfolio] --> Finance[Finance and investments]
-  App --> Notes[Notes]
-  App --> Vault[Vault]
-  App -.-> Planner[Life Planner - planned]
-  Planner -.-> Today[Today and calendar]
-  Planner -.-> Tasks[Tasks and topics]
-  Planner -.-> Goals[Goals and habits]
-  Planner -.-> Reports[Learning and reports]
-  Planner -.-> Notes
+  App["Portfolio unified web/PWA (/)"] --> Plan["Plan"]
+  App --> Wellbeing["Wellbeing"]
+  App --> Money["Money"]
+  App --> Notebook["Notebook"]
+  App --> Workspace["Workspace"]
+
+  Plan --> Today["Today (default /#today)"]
+  Plan --> Calendar["Calendar"]
+  Plan --> Work["Work"]
+  Plan --> Goals["Goals"]
+  Plan --> Vision["Vision Board"]
+  Plan --> Assistant["Assistant"]
+
+  Wellbeing --> Fitness["Fitness"]
+  Wellbeing --> SelfCare["Self-care"]
+  Wellbeing --> Groceries["Groceries"]
+
+  Money --> Overview["Overview"]
+  Money --> Monthly["Monthly Money"]
+  Money --> Bank["Bank accounts"]
+  Money --> Stocks["Stocks"]
+  Money --> Crypto["Crypto / Staking"]
+  Money --> Funds["Mutual funds"]
+  Money --> Loans["Loans"]
+  Money --> Legacy["Legacy investments / receive / repay / assets"]
+
+  Notebook --> Notes["Auto-saving Notes + planner links"]
+  Notebook --> Vault["Password Vault (experimental, disabled by default)"]
+
+  Workspace --> Family["Family and admin"]
+  Workspace --> Profile["Profile"]
+  Workspace --> Workbook["Import / export"]
+  Workspace --> Connections["API connections"]
+  Workspace --> Study["Study and reports (legacy Life Planner tools)"]
+
+  LegacyBookmark["/life.html"] -. "redirects to /#today" .-> Today

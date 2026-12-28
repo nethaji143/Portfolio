@@ -1,42 +1,134 @@
 erDiagram
-    USER ||--o{ ACCOUNT : owns
-    USER ||--o{ NOTE : creates
-    USER ||--o{ TASK : manages
-    USER ||--o{ GOAL : sets
-    USER ||--o{ HABIT : tracks
-    USER ||--o{ CONTACT : records
-    ACCOUNT ||--o{ TRANSACTION : contains
-    CONTACT ||--o{ MONEY_ENTRY : relates_to
-    USER ||--o{ MONEY_ENTRY : records
-    USER ||--o{ INVESTMENT : owns
-    INVESTMENT ||--o{ INVESTMENT_TRANSACTION : has
-    GOAL ||--o{ TASK : supports
-    GOAL ||--o{ HABIT : supports
-    TASK }o--o| PLANNER_TOPIC : categorised_as
-    USER ||--o{ PLANNER_TOPIC : maintains
+    MEMBERS ||--o{ ENTRIES : owns
+    MEMBERS ||--o{ PERSONAL_NOTES : writes
+    MEMBERS ||--o{ FINANCIAL_ITEMS : owns
+    MEMBERS ||--o{ API_CONNECTIONS : configures
+    MEMBERS ||--o| VAULT_ENVELOPES : stores
+    MEMBERS ||--o{ AUDIT_EVENTS : performs
+    MEMBERS ||--o{ PLANNER_TOPICS : maintains
+    MEMBERS ||--o{ PLANNER_GOALS : sets
+    MEMBERS ||--o{ PLANNER_TASKS : manages
+    MEMBERS ||--o{ PLANNER_HABITS : tracks
+    MEMBERS ||--o{ PLANNER_SESSIONS : records
+    MEMBERS ||--o| PLANNER_STATE : saves
 
-    USER {
-        uuid id PK
-        string display_name
-        string email
+    PLANNER_TOPICS ||--o{ PLANNER_TOPICS : parent_of
+    PLANNER_TOPICS ||--o{ PLANNER_TASKS : categorises
+    PLANNER_GOALS ||--o{ PLANNER_TASKS : supports
+    PLANNER_GOALS ||--o{ PLANNER_GOAL_MILESTONES : contains
+    PLANNER_TASKS ||--o{ PLANNER_TASKS : recurrence_parent
+    PLANNER_HABITS ||--o{ PLANNER_HABIT_LOGS : logs
+    PLANNER_TOPICS ||--o{ PLANNER_SESSIONS : studied_in
+
+    PERSONAL_NOTES }o--o| PLANNER_TASKS : links
+    PERSONAL_NOTES }o--o| PLANNER_TOPICS : links
+    PERSONAL_NOTES }o--o| PLANNER_GOALS : links
+
+    MEMBERS {
+        bigserial id PK
+        text username UK
+        text pass_hash
+        boolean admin
+        char country
+        char currency
+        boolean family_view
+        boolean blocked
+        bigint session_epoch
     }
-    ACCOUNT {
-        uuid id PK
-        uuid user_id FK
-        string name
-        string account_type
+    ENTRIES {
+        bigserial id PK
+        bigint owner_id FK
+        text kind
+        numeric amount
+        char currency
     }
-    TRANSACTION {
-        uuid id PK
-        uuid account_id FK
-        decimal amount
-        date transaction_date
+    PERSONAL_NOTES {
+        bigserial id PK
+        bigint owner_id FK
+        varchar title
+        varchar body
+        boolean pinned
+        bigint task_id FK
+        bigint topic_id FK
+        bigint goal_id FK
     }
-    MONEY_ENTRY {
-        uuid id PK
-        uuid user_id FK
-        uuid contact_id FK
-        decimal amount
-        string direction
-        string status
+    FINANCIAL_ITEMS {
+        bigserial id PK
+        bigint owner_id FK
+        varchar module
+        char currency
+        varchar label
+        jsonb data
+        varchar source
+        varchar external_id
+    }
+    API_CONNECTIONS {
+        bigserial id PK
+        bigint owner_id FK
+        varchar provider
+        text secret_envelope
+        varchar status
+    }
+    VAULT_ENVELOPES {
+        bigint owner_id PK
+        bigint revision
+        text envelope
+    }
+    AUDIT_EVENTS {
+        bigserial id PK
+        bigint actor_id FK
+        varchar action
+    }
+    PLANNER_TOPICS {
+        bigserial id PK
+        bigint owner_id FK
+        bigint parent_id FK
+        varchar name
+    }
+    PLANNER_GOALS {
+        bigserial id PK
+        bigint owner_id FK
+        varchar title
+        smallint progress
+    }
+    PLANNER_TASKS {
+        bigserial id PK
+        bigint owner_id FK
+        bigint topic_id FK
+        bigint goal_id FK
+        bigint recurrence_parent_id FK
+        varchar status
+        varchar recurrence
+    }
+    PLANNER_GOAL_MILESTONES {
+        bigserial id PK
+        bigint owner_id FK
+        bigint goal_id FK
+        varchar title
+        boolean completed
+    }
+    PLANNER_HABITS {
+        bigserial id PK
+        bigint owner_id FK
+        varchar name
+        varchar frequency
+        boolean active
+    }
+    PLANNER_HABIT_LOGS {
+        bigserial id PK
+        bigint owner_id FK
+        bigint habit_id FK
+        date log_date
+        boolean completed
+    }
+    PLANNER_SESSIONS {
+        bigserial id PK
+        bigint owner_id FK
+        bigint topic_id FK
+        varchar title
+    }
+    PLANNER_STATE {
+        bigint owner_id PK
+        jsonb data
+        bigint version
     }

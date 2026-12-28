@@ -1,0 +1,72 @@
+# Development Standards
+
+Portfolio is a self-hosted, modular monolith. This document defines engineering standards for changes in this repository. [Business Rules](Business-Rules.md) is the authoritative list of product/business constraints; if a standard here conflicts with a business rule, the business rule wins and this document must be corrected.
+
+Read [Business-Rules.md](Business-Rules.md) and this file before implementation. Follow the required [Feature-Development-Guide.md](Feature-Development-Guide.md) workflow for every feature or behavior change.
+
+## Architecture and ownership
+
+- Keep the backend a single Spring Boot 4.2.1 process on Java 17 with PostgreSQL 17 and Spring JDBC. Do not introduce microservices or a separate country-specific service.
+- Keep module boundaries clear: `PortfolioApi` (authentication, legacy entries, membership), `ProfileApi` (profile, permissions, audit, version), `FinanceApi`/`FinanceService`/`FinanceMath` (financial modules and calculations), `WorkbookApi` (XLSX template/export/import), `IntegrationApi` (fixed provider adapters), `NotesApi` (private notes and planner links), `PlannerApi` (legacy planner APIs), `PlannerStateApi` (owner-private unified planner document), `VaultApi` (encrypted vault envelopes) and `SecurityConfig` (API docs plus response headers).
+- Authorize every read and write on the server from the authenticated bearer session. Owner-scoped queries must never accept an owner ID from the request body. Admin family visibility is read-only for other members' finance data; notes, vault, planner records and connections remain private.
+- Use `BigDecimal`/decimal arithmetic on the Java backend for money and percentage calculations. Keep validation in both Java and the browser/Flutter client, with server validation authoritative. Follow [Business-Rules.md](Business-Rules.md) and [Financial-Formulas.md](Financial-Formulas.md).
+
+## Database and migrations
+
+- The authoritative schema is `backend/src/main/resources/schema.sql`; document it in [Database.md](Database.md). Never invent tables or columns that are not in the schema.
+- Make schema changes additive and backward compatible: `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, and `INSERT INTO schema_releases(version) VALUES (...) ON CONFLICT DO NOTHING`. Preserve existing rows and legacy data.
+- Add a new schema release marker for each schema increment. The current file records `0.3.0`, `0.3.1`, `0.4.0`, `0.5.0` and `0.6.0`.
+- There is no Flyway/Liquibase history or automatic rollback system. Document backup and restore steps and require a backup before upgrade.
+- Store module-specific finance fields in `financial_items.data` JSONB with Java validation; do not create duplicate ownership tables without an approved design change.
+- Never store plaintext provider credentials, vault plaintext or plaintext passwords. Password hashes use the existing salted PBKDF2-HMAC-SHA256 implementation.
+
+## API and backend conventions
+
+- Prefix REST routes with `/api`. Use Spring controller annotations and `@Operation`/`@Tag` metadata so generated OpenAPI (`/v3/api-docs`) reflects the implementation. Swagger UI is at `/swagger-ui/index.html` and is disabled in production Compose.
+- Keep request/response field names consistent with existing Java records and JSON (camelCase for Java API fields; snake_case appears only where the existing legacy SQL/API contract uses it). Do not break existing client contracts without a versioned, documented migration.
+- Return conventional HTTP statuses: `400` invalid input/cross-owner link, `401` missing/invalid/expired session, `403` forbidden/disabled operation, `404` missing or unowned object, `409` optimistic conflict or duplicate/conflicting state, `413` oversized planner document, `429` rate limit, `502`/`503` provider or integration configuration failure.
+- Keep error responses free of stack traces, SQL and secrets. Continue using parameterized JDBC and never log credentials or tokens.
+- For owner-private state with optimistic concurrency, follow `PlannerStateApi`/`VaultApi`: return/accept a revision or version, reject stale writes with `409`, and enforce documented size limits.
+- Provider integrations use fixed official endpoints and server-side AES-256-GCM encryption with `PORTFOLIO_INTEGRATION_KEY`; no arbitrary provider URLs, trading, payments or withdrawals.
+
+## Frontend and PWA conventions
+
+- The web/PWA lives in `backend/src/main/resources/static/`. Keep one unified Life-styled shell at `/` with hash routes and primary tabs **Plan · Wellbeing · Money · Notebook · Workspace**. Keep secondary pills horizontally scrollable on small screens.
+- Use the existing DOM helper `h()` and text nodes for dynamic content; never interpolate untrusted data as HTML. Keep the CSP-compatible structure (no inline scripts in `life.html`; external scripts only).
+- Use the shared helpers in `life-core.js` (`api`, `store`, `t`, page builders) and existing CSS tokens in `life.css`; follow [UI-Design.md](UI-Design.md).
+- Plan/Wellbeing screens persist the per-member planner document through `/api/planner/state`; Study & reports uses the legacy `/api/planner/*` APIs; Notebook uses `/api/notes`; vault uses the Web Crypto implementation in `vault.js` only when enabled.
+- The service worker must not cache API responses, pages or credentials. Preserve `/life.html` redirect behavior to `/#today`.
+- Flutter source lives in `flutter/lib/main.dart` with `flutter/pubspec.yaml`; it is source-only. Keep it consistent with API contracts and open the web client for advanced tools. Do not claim native builds or signing unless actually performed.
+
+## Configuration and secrets
+
+- Keep configuration in `backend/src/main/resources/application.properties`, Compose files and documented environment variables. Never commit `.env`, real passwords, tokens, provider keys, database dumps, backups or `test/results/`.
+- `.env.example` must contain placeholders only. Deployment scripts validate required passwords and reject `REPLACE_WITH` placeholders; they never generate, rotate or print credentials.
+- Development Compose publishes PostgreSQL only on `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`; production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL unpublished and forces `PORTFOLIO_SWAGGER_ENABLED=false`.
+- Document any new environment variable in `README.md`, the relevant deployment/operations document and `.env.example` when appropriate, without including secret values.
+
+## Testing and quality gates
+
+- Add or update automated tests with behavior changes:
+  - JUnit tests in `backend/src/test/java/com/family/portfolio/` (for example `FinanceMathTest`, `PlannerApiTest`, `PlannerStateApiTest`).
+  - API smoke/security coverage in `test/tests/smoke.py`, `test/tests/extended-api.py`, `test/tests/restart-check.py` and browser tests in `test/tests/ui.cjs` or `tests/browser-smoke.cjs` where relevant.
+  - Vault crypto/CSV checks in `test/tests/vault-unit.cjs` when touching vault code.
+- Run focused checks while developing (`mvn -B test` in `backend/`, `node --check` on changed static JS, `node test/tests/vault-unit.cjs`), then the isolated full QA runner `bash test/run-qa.sh` for release-quality validation. Use synthetic data only; the QA runner must never touch the normal application database.
+- Validate Compose files with `docker compose config -q` using the same flags as CI and keep `scripts/*.sh` syntax valid with `bash -n`.
+- Record actual observed results and unresolved/blocked checks in [Testing.md](Testing.md). Never report unexecuted or blocked checks as passed. Treat dependency/container scans, live provider checks, native packaging and independent security review as explicit release gates.
+
+## Documentation conventions
+
+- Update every affected document in the same change, including [Business-Rules.md](Business-Rules.md) when rules change, [Swagger.md](Swagger.md) for API changes, [Database.md](Database.md) for schema changes, [UI-Design.md](UI-Design.md) for UI/navigation changes, deployment/security/testing docs as applicable, and diagrams under `docs/diagrams/`.
+- Use consistent terminology: **implemented**, **partial**, **experimental**, **planned**. State clearly what is shipped, flag-gated or not yet validated.
+- Verify relative links target real files and keep Mermaid diagrams in `docs/diagrams/*.mmd` valid. Preserve existing diagrams and update them only when implementation/verified behavior requires it.
+- Do not create version-specific patch-instruction files, duplicate changelogs or competing business-rule documents. Maintain release history in [Portfolio-PRD.md](Portfolio-PRD.md) and the current overview in `README.md`.
+
+## AI-agent constraints
+
+- Read [Business-Rules.md](Business-Rules.md), [Development-Standards.md](Development-Standards.md) and the applicable docs before editing.
+- Make the smallest coherent change; do not delete unrelated files or rewrite application source when a documentation-only patch is requested.
+- Inspect the actual source, schema, Compose files and tests before documenting behavior. Never invent endpoints, fields, versions, environment variables, test results or hashes.
+- Never commit, print, copy or expose secrets, `.env` contents, tokens, API keys, personal data or backups. Do not modify git history, force-push or bypass validation hooks.
+- Preserve existing business rules and existing diagrams unless verified implementation changes require an update.
+- Run the required checks, report exact commands/results and explicitly list anything not validated in the current environment.

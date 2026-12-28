@@ -1,78 +1,116 @@
 # Deployment — Portfolio 0.5.0
 
+Portfolio runs as two containers: the Spring Boot app (`backend/Dockerfile`) and PostgreSQL 17 (`postgres:17`), sharing a named volume `portfolio_data`. See [Architecture](Architecture.md), [Development Standards](Development-Standards.md) and the [deployment diagram](diagrams/portfolio-docker-deployment.mmd).
+
+## Compose modes
+
+| Mode | Compose files | App port | PostgreSQL host port | Swagger |
+|---|---|---|---|---|
+| Development (default) | `compose.yaml` + `compose.override.yaml` | `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}` | `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432` | enabled by default (`PORTFOLIO_SWAGGER_ENABLED=true`) |
+| Production | `compose.yaml` + `compose.prod.yaml` | `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}` | not published | forced `false` |
+| Isolated QA | `test/compose.qa.yaml` | `127.0.0.1:${QA_PORT}:8080` | none | enabled only for QA |
+
+`compose.yaml` defines the `db` health check (`pg_isready`), app health check, `depends_on` condition `service_healthy`, 30s stop grace period, restart policy and `127.0.0.1` app publish. `PORTFOLIO_IMAGE` overrides the app image tag (default `portfolio-app:0.5.0`). Production must not publish PostgreSQL on the host; the app remains bound to loopback and should sit behind a trusted HTTPS reverse proxy for remote/LAN access.
+
 ## MacBook Air M5 — local development
-Install Apple Silicon Docker Desktop, open Docker, wait for readiness.
+
+Install Apple Silicon Docker Desktop, open Docker, wait for readiness. From the repository root:
+
 ```bash
 open -a Docker
 docker version
 docker compose version
 uname -m
 ```
-Expected arm64. Extract ZIP. Terminal in Portfolio; follow fresh or upgrade workflow below. Default dev override publishes DB only on Mac loopback, so DBeaver works. No separate Java, Maven or PostgreSQL host install required for Docker.
-```bash
-open http://127.0.0.1:8080
-```
+
+Expected `arm64`. No separate Java, Maven or PostgreSQL host install is required for Docker deployment. Follow the fresh or upgrade workflow below; the development override publishes DB only on `127.0.0.1`, so DBeaver works. Open `http://127.0.0.1:8080`.
 
 ## Ubuntu — local testing or private VM production
-Install Docker Engine and Compose plugin following https://docs.docker.com/engine/install/ubuntu/ ; verify `docker version`, `docker compose version`. For production use a reverse proxy with trusted HTTPS and LAN/VPN access; app defaults to 127.0.0.1:8080. SSH tunnel for local verification: `ssh -N -L 8081:127.0.0.1:8080 user@vm` then http://127.0.0.1:8081 . Never expose PostgreSQL or application plain HTTP directly to the network.
 
-## New deployment (Mac/Ubuntu)
+Install Docker Engine and the Compose plugin following <https://docs.docker.com/engine/install/ubuntu/>; verify `docker version` and `docker compose version`. For production use a reverse proxy with trusted HTTPS and LAN/VPN access; the app defaults to `127.0.0.1:8080`. SSH tunnel for local verification: `ssh -N -L 8081:127.0.0.1:8080 user@vm`, then open `http://127.0.0.1:8081`. Never expose PostgreSQL or plain HTTP directly to the network.
+
+## New deployment
+
 ```bash
-cp -n .env.example .env
+cp .env.example .env
 chmod 600 .env
-# edit .env: unique POSTGRES_PASSWORD, PORTFOLIO_ADMIN_PASSWORD (12+ chars)
+# Edit .env: set unique POSTGRES_PASSWORD and PORTFOLIO_ADMIN_PASSWORD (12-128 chars).
+# Optionally set PORTFOLIO_INTEGRATION_KEY (base64 32-byte key) for API connections.
 bash scripts/run.sh
-bash scripts/stop.sh   # stop later; volumes are preserved
+bash scripts/stop.sh   # stop later; containers, images and volumes are preserved
 ```
-`scripts/run.sh` validates that required passwords are not placeholders, builds with `--pull --no-cache`, removes old containers of project `portfolio` (`compose down --remove-orphans`, never `-v`), starts the stack with `--wait` and verifies `http://127.0.0.1:8080/api/version`. Manual equivalent:
+
+`.env` is gitignored and must never be committed. The scripts never generate, rotate or print credentials; they refuse missing/placeholder `REPLACE_WITH` values for the two required passwords. The bootstrap admin is created only when `members` is empty; changing `.env` later does not reset an existing database password or admin hash.
+
+`scripts/run.sh` validates Docker/Compose/env, checks Compose config, builds with `--pull --no-cache`, removes old containers of the selected project (`down --remove-orphans`, never `-v`), starts with `--wait` (one retry for released loopback ports), and verifies `http://127.0.0.1:${PORTFOLIO_APP_PORT:-8080}/api/version`. Manual equivalent for development:
+
 ```bash
 docker compose build --pull --no-cache app
-docker compose up -d
+docker compose up -d --wait
 docker compose ps
 docker compose logs --tail=100 app db
 curl -fsS http://127.0.0.1:8080/api/version
 ```
-Expected DB healthy, app healthy on 8080, version 0.5.0. Bootstrap user created only if members empty. Never leave placeholder passwords. Admin login and all finance/note writes require authenticated API. `scripts/run.sh` and `scripts/stop.sh` accept `--prod` for production mode and support `ENV_FILE`, `COMPOSE_PROJECT_NAME`, `PORTFOLIO_APP_PORT` and `PORTFOLIO_DB_PORT` overrides (see `scripts/README.md`).
+
+Expected version `0.5.0`. `scripts/run.sh` and `scripts/stop.sh` accept `--prod` and support `ENV_FILE`, `COMPOSE_PROJECT_NAME`, `PORTFOLIO_APP_PORT` and (development) `PORTFOLIO_DB_PORT` overrides; see [scripts/README.md](../scripts/README.md).
 
 ## Fresh redeploy and stop
-```bash
-bash scripts/run.sh            # dev: rebuild image, delete old project containers, start fresh, keep DB volume
-bash scripts/run.sh --prod     # production compose files, Swagger off, DB unpublished
-bash scripts/stop.sh           # stop containers; containers/images/volume remain
-bash scripts/stop.sh --prod    # stop using production compose files
-```
-`run.sh` builds the replacement image before removing old containers, so a failed build leaves the previous deployment untouched. It preserves the named PostgreSQL volume and verifies the endpoint after startup. For full container cleanup without deleting data use `bash scripts/stop.sh`; never add `-v` to `docker compose down` unless you intend to erase the database.
 
-## Upgrade v0.2 with existing data
-1. Keep original project name/directory and existing .env passwords. Do not overwrite .env or volume. Record `docker compose ls` and `docker volume ls`. Backup (see Backup-and-Recovery.md); validate restore first. If directory changes, use same `-p portfolio` (replace with actual existing name) consistently and existing volume.
-2. Extract new ZIP separately, then copy updated files into the original project directory, including new override files. Keep prior source ZIP and .env. Append optional new config only; do not reset existing credentials. The app runs additive DDL and records 0.3.1 in schema_releases. Legacy entries get INR since v0.2 was INR-only.
-3. Rebuild with `docker compose build --pull --no-cache app` and run `docker compose up -d` in same project. No `down -v`. DB recreation for port mapping preserves the existing volume. In case of failure, stop app, restore earlier application files and rebuild against same DB; additive schema retained. Do not overwrite database unless recovery explicitly authorized.
-4. Verify login, old entries/Notes and new modules. Reconcile legacy amounts vs detailed records before interpreting totals.
+```bash
+bash scripts/run.sh            # dev: rebuild image, replace project containers, preserve DB volume
+bash scripts/run.sh --prod     # production Compose files, Swagger off, DB unpublished
+bash scripts/stop.sh           # stop dev containers; images/volumes remain
+bash scripts/stop.sh --prod    # stop using production Compose files
+```
+
+`run.sh` builds the replacement image before removing old containers, so a failed build leaves the previous deployment untouched. Never add `-v` to `docker compose down` unless you intend to erase the database.
+
+## Upgrade from v0.2 / existing data
+
+1. Keep the original project name/directory and existing `.env` passwords. Do not overwrite `.env` or the volume. Record `docker compose ls` and `docker volume ls`. Back up first (see [Backup-and-Recovery.md](Backup-and-Recovery.md)) and validate restore.
+2. Update the source in the original project directory (including new Compose overrides and scripts), keeping prior source and `.env`. Use the same Compose project name; if it is not `portfolio`, set `COMPOSE_PROJECT_NAME=<name>` (or use manual Compose commands with the same `-p` value) consistently.
+3. Rebuild and start against the existing volume:
+   ```bash
+   docker compose build --pull --no-cache app
+   docker compose up -d --wait
+   ```
+   The app runs additive/idempotent DDL from `backend/src/main/resources/schema.sql` and records schema releases through `0.6.0` (`0.3.0`, `0.3.1`, `0.4.0`, `0.5.0`, `0.6.0`). Legacy entries get default `INR` where the v0.2 schema had no currency. Never run `down -v`.
+4. Verify login, old entries/Notes, new finance modules and Life Planner/Notebook. Reconcile legacy amounts against detailed records before interpreting totals. In case of failure, stop the app, restore earlier application files and rebuild against the same additive database; do not overwrite the database unless recovery is explicitly authorized.
 
 ## Development database access — DBeaver
-Implicit compose.override.yaml contains `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`. Verify:
+
+Development Compose publishes `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`. Verify:
+
 ```bash
 docker compose ps
 docker compose port db 5432
 nc -vz 127.0.0.1 5432
 ```
-Expected 127.0.0.1:5432. If port busy set PORTFOLIO_DB_PORT=5433 in .env, then compose up -d. DBeaver JDBC URL jdbc:postgresql://127.0.0.1:5432/portfolio (adapt port), user portfolio, DB password POSTGRES_PASSWORD (not app login). Existing DB password is not reset by changing .env. Verify schema via:
+
+Expected `127.0.0.1:5432`. If busy, set `PORTFOLIO_DB_PORT=5433` in `.env` and recreate the stack with `docker compose up -d`. DBeaver JDBC URL: `jdbc:postgresql://127.0.0.1:5432/portfolio` (adapt port), user `portfolio`, DB password `POSTGRES_PASSWORD` (not the app login). Existing DB password is not reset by changing `.env`. Inspect schema:
+
 ```bash
 docker compose exec db psql -U portfolio -d portfolio -c '\dt'
-docker compose exec db psql -U portfolio -d portfolio -c 'SELECT * FROM schema_releases;'
+docker compose exec db psql -U portfolio -d portfolio -c 'SELECT * FROM schema_releases ORDER BY applied_at;'
 ```
 
-## Final production mode
-Explicitly name both files to skip automatic dev override:
+Do not query or export `pass_hash` or `secret_envelope`.
+
+## Production mode
+
+Explicitly name both files to skip the automatic development override:
+
 ```bash
 docker compose -f compose.yaml -f compose.prod.yaml build --pull --no-cache app
-docker compose -f compose.yaml -f compose.prod.yaml up -d
+docker compose -f compose.yaml -f compose.prod.yaml up -d --wait
 docker compose -f compose.yaml -f compose.prod.yaml ps
-docker compose -f compose.yaml -f compose.prod.yaml port db 5432
+docker compose -f compose.yaml -f compose.prod.yaml port db 5432   # should show no published port
 ```
-No host mapping should appear for db (may output :0 or fail). Swagger disabled. Use same flags for all commands or set COMPOSE_FILE=compose.yaml:compose.prod.yaml. App port stays loopback. Configure Nginx/Caddy HTTPS at private hostname, proxy to http://127.0.0.1:8080 (trusted certificate, firewall, request limits). Native devices enter HTTPS server URL. Never enable vault with real passwords until independent review. API integration server key optional; see API-Integration.md. Test with dummy data first.
+
+`compose.prod.yaml` forces `PORTFOLIO_SWAGGER_ENABLED: "false"` and does not publish PostgreSQL. Use the same `-f` flags for all commands or set `COMPOSE_FILE=compose.yaml:compose.prod.yaml`. App port stays loopback (`127.0.0.1`). Configure Nginx/Caddy HTTPS at a private hostname, proxy to `http://127.0.0.1:8080`, use a trusted certificate, firewall and request limits, and configure the reverse proxy header behavior if needed (`server.forward-headers-strategy=none` is set). Native devices enter the HTTPS server URL. Keep the vault disabled (`PORTFOLIO_VAULT_ENABLED=false`) with real credentials until independent review. API integration server key is optional; see [API-Integration.md](API-Integration.md). Test with dummy data first.
 
 ## Operations
+
 ```bash
 bash scripts/run.sh            # fresh dev deployment / redeploy (volume preserved)
 bash scripts/stop.sh           # stop dev stack
@@ -80,21 +118,13 @@ bash scripts/run.sh --prod     # fresh production deployment / redeploy
 bash scripts/stop.sh --prod    # stop production stack
 docker compose logs -f app db
 docker compose restart app
-docker compose stop
-docker compose up -d
 ```
-App restart invalidates in-memory login sessions. Always preserve volumes. Backup and restore instructions in Backup-and-Recovery.md. Test matrix in Testing.md. See Testing.md for historical evidence; after the Docker/Flutter QA remediation, verify the rebuilt image on the hosted runner and Mac M5 before deployment. Rebuild and re-scan on a regular schedule to pick up security fixes.
 
+- App restarts invalidate in-memory login sessions; data remains in PostgreSQL.
+- Always preserve volumes. Backup and restore instructions: [Backup-and-Recovery.md](Backup-and-Recovery.md).
+- Test matrix and current evidence: [Testing.md](Testing.md). Rebuild and rescan on a regular schedule to pick up base-image/package security fixes; the Dockerfile checks minimum known Ubuntu package versions and fails closed if missing.
+- Schema releases have been applied through `0.6.0` (`planner_state` for the unified workspace); preserve the volume and `.env`, `/life.html` redirects to `/#today`.
 
-## Related diagrams
+## Diagram
 
-[Deployment diagram](diagrams/deployment.mmd). Database host access is development-only.
-
-
-## v0.5.0 Life Planner upgrade
-
-Back up the existing PostgreSQL volume first. Deploy the v0.5.0 app with the existing project name, `.env` and volume; the application applies additive/idempotent `planner_*` DDL and records schema release `0.5.0`. Do not use `docker compose down -v`. Use the development Compose override for localhost-only DBeaver access; production Compose keeps PostgreSQL unpublished. See [Life Planner](Life-Planner.md) for APIs and known limitations.
-
-## Unified workspace schema (0.6.0)
-
-The same upgrade path applies: the application adds `planner_state` with `CREATE TABLE IF NOT EXISTS` and records schema release `0.6.0` without altering existing rows. Preserve the volume and `.env`; `/life.html` redirects to `/#today` after upgrade.
+[Deployment diagram](diagrams/portfolio-docker-deployment.mmd). Database host access is development-only.

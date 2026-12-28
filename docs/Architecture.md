@@ -1,18 +1,52 @@
 # Architecture
-A modular monolith: one Spring Boot 4.2.1 service (Java 17 target), one PostgreSQL 17 database, common REST API, static web/PWA and Flutter clients. No country microservices. One household per deployment; isolated deployments for unrelated families.
 
-- Core: PortfolioApi (login, legacy records, membership), ProfileApi (profile, permission and audit).
-- Finance: FinanceService defines module schemas/validation, FinanceMath uses BigDecimal; FinanceApi handles CRUD, calculations, reporting and reminders.
-- Regional: ISO country and ISO currency on member profile; each row copies current currency at creation. India and UAE use the same code; FX conversion and local regulatory tax rules are not implemented.
-- Reporting: WorkbookApi uses POI and server-side short-lived previews; all exports owner-scoped.
-- Integration: IntegrationApi uses fixed official endpoints and encrypted user credentials. No arbitrary URLs, trades, payments or withdrawal.
-- Notes: NotesApi remains owner-scoped. VaultApi stores only versioned encrypted envelopes from browser.
-- Web: one Life-styled single-page shell (`index.html`, `life.css`, `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `life-app.js`) uses the same finance field metadata as Flutter. Vault uses Web Crypto in secure contexts; no private API response caching by the service worker. `/life.html` redirects to `/#today`.
-- Deployment: Compose database/app network; localhost binding for app. Dev override adds database localhost mapping. Production explicit override disables Swagger and leaves DB private.
+Portfolio is a modular monolith: one Spring Boot 4.2.1 service (Java 17 target), one PostgreSQL 17 database, a common REST API, a static web/PWA client and Flutter client source. There are no country microservices. One household uses one deployment; unrelated families should use isolated deployments.
 
-Data boundaries are enforced on backend, not only UI. Admin can view other family finances but cannot edit them or access their Notes/vault/connection data. Family sharing flag belongs to viewing member; blocked members cannot authenticate. The application operator/database owner can access non-vault data; a malicious server can deliver modified client code. No claim of protection from a compromised server.
+See [Business Rules](Business-Rules.md) and [Development Standards](Development-Standards.md) for mandatory constraints. Data ownership, authorization and validation are enforced on the backend, not only in the UI.
 
+## Backend modules
 
-## Related diagrams
+| Module | Key classes | Responsibility |
+|---|---|---|
+| Core/accounts | `PortfolioApi` | Login/logout, in-memory bearer sessions, bootstrap admin, member administration, legacy entries, audit helper, owner/family authorization helpers |
+| Profile/admin | `ProfileApi` | Profile country/currency settings, family visibility/block permissions with `session_epoch`, audit listing, `/api/version` (`0.5.0`) |
+| Finance | `FinanceApi`, `FinanceService`, `FinanceMath` | Module field metadata and validation, BigDecimal calculations, currency-separated dashboard, reminders, CRUD for `financial_items` |
+| Workbook | `WorkbookApi` | Apache POI XLSX template/custom own-data export, validated multipart preview with 10-minute one-time confirmation, import limits |
+| Integrations | `IntegrationApi` | Fixed Zerodha/Binance/CoinGecko adapters, AES-256-GCM credential envelopes, throttling, provider snapshots/prices, no trades/withdrawals |
+| Notes | `NotesApi` | Owner-private notes CRUD plus owner-validated links to planner tasks, topics and goals |
+| Life Planner API | `PlannerApi` | Owner-private tasks, topics, goals, milestones, habits, check-ins, learning sessions, calendar, reminders, reports and recurrence completion |
+| Unified planner state | `PlannerStateApi` | One owner-private JSONB planner document via `/api/planner/state` with optimistic version checks and 4 MB limit |
+| Vault | `VaultApi` | Experimental encrypted envelope storage with revision conflict checks; plaintext never reaches the backend |
+| API docs/security | `SecurityConfig` | OpenAPI metadata plus CSP, frame, content-type, referrer, permissions and no-store headers |
 
-[Application architecture](diagrams/architecture.mmd) and [navigation](diagrams/navigation.mmd). Life Planner is part of the same Portfolio application, not a separate service.
+## Regional settings and calculations
+
+- ISO country and ISO currency are stored on the member profile. Each new record copies the current profile currency at creation; existing rows retain their recorded currency.
+- India and UAE use the same code path. FX conversion and local regulatory tax rules are not implemented. Never silently combine currencies.
+- All financial calculations use Java `BigDecimal`/`DECIMAL128`; see [Financial-Formulas.md](Financial-Formulas.md).
+- Dashboard totals combine known finance values and legacy records, group by recorded currency, count missing values and include upcoming/overdue reminders. Staking rows included separately only when `separate=true`; projections are never added to assets.
+
+## Web/PWA and Flutter clients
+
+- Web: one Life-styled single-page shell at `/` (`index.html`, `life.css`, `life-core.js`, `life-views.js`, `portfolio-views.js`, `study-views.js`, `life-app.js`, `vault.js`, `install.js`). Primary tabs are Plan, Wellbeing, Money, Notebook and Workspace with hash-routed views; `/life.html` redirects to `/#today`.
+- Plan/Wellbeing views maintain the private planner document through `GET/PUT /api/planner/state`; Workspace → Study & reports uses the legacy `/api/planner/*` APIs; Notebook uses `/api/notes`.
+- The vault uses browser Web Crypto in secure contexts when enabled. The PWA manifest, icons, service worker and install helper are served from the same backend; the service worker does not cache API responses, pages or credentials.
+- Flutter source (`flutter/lib/main.dart`, `flutter/pubspec.yaml`) provides manual finance workspace, profile/dashboard, legacy entries, Notes and a basic Life Planner screen. Advanced tools open in the web client; native builds are not verified here.
+
+## Security and deployment boundaries
+
+- Sessions are random bearer tokens held in server memory for 8 hours and invalidated by restart; blocking a member increments `session_epoch` so all old tokens fail. Login is rate-limited by IP and username (10 attempts per 5-minute window).
+- Admin can view other members' finance records when family visibility permits, but cannot edit them or access their Notes, planner state, connections or vault. Legacy `shared` flag is retained for backward compatibility; admin family access is controlled by the viewing member's `family_view`/admin role.
+- The operator/database owner can access non-vault data and can serve modified client code; there is no claim of protection from a compromised server.
+- Docker Compose runs app + PostgreSQL on an internal network. The app publishes only `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}:8080`. Development adds a loopback database port (`127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`); production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL unpublished and disables Swagger. Put a trusted HTTPS reverse proxy in front of the app for remote/LAN access.
+
+## Diagrams
+
+- [Application architecture and module relationships](diagrams/portfolio-architecture.mmd)
+- [API request flow](diagrams/api.mmd)
+- [Core data model](diagrams/portfolio-core-data-model.mmd)
+- [Unified navigation](diagrams/navigation.mmd)
+- [Docker deployment](diagrams/portfolio-docker-deployment.mmd)
+- [Integrated Life Planner](diagrams/portfolio-life-planner.mmd)
+
+Life Planner is part of the same Portfolio application and PostgreSQL database, not a separate service. See [Life-Planner.md](Life-Planner.md) and [Database.md](Database.md).

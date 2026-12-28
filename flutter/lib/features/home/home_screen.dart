@@ -65,7 +65,24 @@ class _HomeState extends State<Home> {
      ListTile(leading:const Icon(Icons.logout),title:const Text('Sign out'),onTap:()async{Navigator.pop(ctx);try{await api.call('/logout',method:'POST');}catch(_){}api.token=null;if(mounted)setState(() {me=null; records=[]; error=null;});}),
    ])));}
   },appBar:AppBar(title:const Text('Portfolio')),floatingActionButton:FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('Add record')),body:RefreshIndicator(onRefresh:refresh,child:ListView(padding:const EdgeInsets.all(16),children:[
-   Text('Welcome, ${me!['name']}',style:Theme.of(context).textTheme.headlineMedium),
+   Text('Good evening, ${me!['name']}',style:Theme.of(context).textTheme.headlineMedium),
+   Text(records.isEmpty?'Add your first record to see your overview.':'${records.length} records · tap Money for charts and modules',style:Theme.of(context).textTheme.bodySmall),
+   const SizedBox(height:12),
+   Card(color:const Color(0xFF2A2623),child:Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     const Text('NET WORTH · RECORDED',style:TextStyle(color:Color(0xFFD8CFC2),fontSize:11,letterSpacing:1.4)),
+     const SizedBox(height:6),
+     Text(money(sum('INVESTMENT')+sum('ASSET')+sum('RECEIVABLE')-sum('PAYABLE')),style:const TextStyle(color:Color(0xFFFDFBF7),fontSize:36,fontWeight:FontWeight.w600,fontFamily:'Newsreader',fontFamilyFallback:['Georgia','serif'])),
+     const SizedBox(height:6),
+     Text('Investments ${money(sum('INVESTMENT'))} · Assets ${money(sum('ASSET'))}',style:const TextStyle(color:Color(0xFFCFE3C6),fontSize:13)),
+   ]))),
+   const SizedBox(height:12),
+   Wrap(spacing:10,runSpacing:10,children:[
+     for(final m in [('Bank',Icons.account_balance_outlined),('Stocks',Icons.show_chart),('Crypto',Icons.currency_bitcoin),('Notes',Icons.sticky_note_2_outlined)])
+       SizedBox(width:76,child:Card(child:InkWell(borderRadius:BorderRadius.circular(24),onTap:()async{
+         if(m.$1=='Notes'){await openNotes();}
+         else{await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FinanceWorkspace(api:api,owner:me!['id'])));if(mounted)await refresh();}
+       },child:Padding(padding:const EdgeInsets.symmetric(vertical:14),child:Column(children:[Icon(m.$2),const SizedBox(height:6),Text(m.$1,style:const TextStyle(fontSize:12))]))))),
+   ]),
    const SizedBox(height:12),SegmentedButton<bool>(segments:const [ButtonSegment(value:false,label:Text('My portfolio')),ButtonSegment(value:true,label:Text('Family portfolio'))],selected:{family},onSelectionChanged:(v){setState(()=>family=v.first);refresh();}),
    const SizedBox(height:12),Row(children:[metric('Legacy INR subtotal',sum('INVESTMENT')+sum('ASSET')+sum('RECEIVABLE')-sum('PAYABLE'),primary:true)]),
    Row(children:[metric('Investments',sum('INVESTMENT')),metric('To receive',sum('RECEIVABLE'))]),Row(children:[metric('To repay',sum('PAYABLE')),metric('Other assets',sum('ASSET'))]),

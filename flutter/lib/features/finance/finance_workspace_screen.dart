@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/portfolio_theme.dart';
+import '../../core/widgets/charts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/api_client.dart';
 
@@ -73,6 +74,18 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace>{
    SegmentedButton<String>(segments:const [ButtonSegment(value:'mine',label:Text('Mine')),ButtonSegment(value:'family',label:Text('Family'))],selected:{scope},onSelectionChanged:(s){scope=s.first;load();}),
    for(final e in (dashboard['currencies'] as Map? ?? {}).entries)Card(child:ListTile(title:Text('${e.key} net worth: ${e.value['netWorth']}'),subtitle:Text('Assets ${e.value['assets']} · Liabilities ${e.value['liabilities']}'))),
    Text('${dashboard['unvaluedItems']??0} items without confirmed value',style:Theme.of(context).textTheme.bodySmall),
+   const SizedBox(height:12),
+   PortfolioBarChart(title:'Assets vs liabilities',series:[
+     for(final e in (dashboard['currencies'] as Map? ?? {}).entries) ...[
+       ('${e.key} assets',double.tryParse('${e.value['assets']}')??0,PortfolioTokens.good),
+       ('${e.key} liab.',double.tryParse('${e.value['liabilities']}')??0,PortfolioTokens.bad),
+     ],
+   ]),
+   const SizedBox(height:12),
+   PortfolioDonutChart(title:'Records by module',slices:[
+     for(var i=0;i<modules.length;i++)
+       ('${modules[i]['title']}',items.where((r)=>r['module_key']==modules[i]['key']||r['module']==modules[i]['key']).length.toDouble(),portfolioChartColours[i%portfolioChartColours.length]),
+   ]),
    if(modules.isNotEmpty)DropdownButtonFormField<String>(initialValue:module,items:modules.map((m)=>DropdownMenuItem<String>(value:m['key'],child:Text(m['title']))).toList(),onChanged:(v){if(v!=null){module=v;load();}}),
    if(items.isEmpty)const Padding(padding:EdgeInsets.all(20),child:Text('No records')),
    for(final r in items)Card(child:ListTile(title:Text(r['label']),subtitle:Text('${r['provider']} · ${r['owner_name']}\nCurrent: ${r['currency']} ${r['calculated']['currentValue']??'Not recorded'}\n${(r['calculated'] as Map).entries.where((e)=>e.key!='currentValue'&&e.value!=null).map((e)=>'${e.key}: ${e.value}').join(' · ')}'),onTap:r['owner_id']==widget.owner?()=>edit(r):null)),

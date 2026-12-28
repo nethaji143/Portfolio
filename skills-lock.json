@@ -1,0 +1,2837 @@
+{
+  "skills": {
+    "3-statement-model": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "113e6506d2b98dbf69f273bd20c2d23883d88ea139c78b9e33334c25d4963e0d",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/3-statement-model/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "academy-guide": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "cc7e2ace6f4953fc564189865fb5529ba557a322826bbc73f3599d6441ce741f",
+      "installMode": "copy",
+      "skillPath": "skills/academy-guide/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "access": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "75fa6700017ec6968b8b936dd20f12a8dd6086e6275acbe3e2a4c5bcab030b28",
+      "installMode": "copy",
+      "skillPath": "external_plugins/discord/skills/access/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "accessibility-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "47f1742bc651c43275a313d159623cf51b5cda8934bfc9088c404a593e5a7e9e",
+      "installMode": "copy",
+      "skillPath": "design/skills/accessibility-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "account-context": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "69412ecc6afa94cb524c95c5964e476e0e88015a7ded667a83fa30c11525aed0",
+      "installMode": "copy",
+      "skillPath": "sales/skills/account-context/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "account-plan": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "42a3fb88a8b328866f43b6355c404afd9437a142801ba17cde2abc919d9a28d8",
+      "installMode": "copy",
+      "skillPath": "sales/skills/account-plan/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "account-research": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5723a6d942854f4510f27759d54d38e5b2425762c5e2d754ed7a4dbc9c44da5d",
+      "installMode": "copy",
+      "skillPath": "sales/skills/account-research/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "account-tiering": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e76f4450b860e5438eec5709b4f2050289f7eb3af4a13cd7eee270df7cb913c0",
+      "installMode": "copy",
+      "skillPath": "sales/skills/account-tiering/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "accrual-schedule": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "cc965a2efe03bf0b8c83c4c9b3cef852d06013a60d89b2cdce13370a589a0f55",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/fund-admin/skills/accrual-schedule/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "ad-manager": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b8314dc0d85cf1fdd6882f2c6921e4d9e7e569b240db46b4282876e89dfabd8e",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/ad-manager/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "agent-development": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "c25eb9063fba04a87d031674de81fef8d800fc2d2fcbaa1cad61aa43070a0713",
+      "installMode": "copy",
+      "skillPath": "plugins/plugin-dev/skills/agent-development/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "ai-readiness": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "7f8b4db8ee66e80d9ef2d5b05ac5126a3fcd793340939726514ffa9d142a8b42",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/ai-readiness/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "algorithmic-art": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "4a85abfeaa09f2dd2c4b76c85d57b65f61dc10d55c3cca245989cee8897c2be5",
+      "installMode": "copy",
+      "skillPath": "skills/algorithmic-art/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "analyze": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e2357b25219372781f4ade269f1548c7f95c51ca57e1955a8640a7a0cd56b39c",
+      "installMode": "copy",
+      "skillPath": "data/skills/analyze/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "ap-processor": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c4e210151cad3161d691ef78b1782b3fbac8f116e5143447aa8aec837c6761ef",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/ap-processor/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "architecture": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "798fb80a8686ffbde8d5461f2c870f019c8cd53434bb7409babd3bc5da952c6a",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/architecture/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "asset-comps": {
+      "commit": "1d57d6e000365c9b15a8b8934a0d8fbe2f55b0de",
+      "computedHash": "5d3c80d0e918773eac232edcd0d1c51b4846f2fe351275821bcddc1eb8c8479a",
+      "installMode": "copy",
+      "skillPath": "asset-comps/SKILL.md",
+      "source": "anthropics/life-sciences",
+      "sourceType": "github"
+    },
+    "attack-surface-analysis": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "923cd11f98ba6464f9a105797ffa5dd47162ac654c611a527800f2b8bc4f7c27",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-security/skills/attack-surface-analysis/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "audit-support": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b26ec1476a8aee4802661a1b26bf272cfbe1e1a2ac78c1920e84cd84c9fe206e",
+      "installMode": "copy",
+      "skillPath": "finance/skills/audit-support/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "audit-xls": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "3e1c5e4b8539c4fc0ec9fdfa0a608738026ae785f0fbbb845aa012e8329c1990",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/audit-xls/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "binder-gauntlet": {
+      "commit": "1d57d6e000365c9b15a8b8934a0d8fbe2f55b0de",
+      "computedHash": "c1fa0def2a7ce248955ee4cba7f7daa66ad5f2309149bd6a5530b6589fff2c5b",
+      "installMode": "copy",
+      "skillPath": "binder-gauntlet/SKILL.md",
+      "source": "anthropics/life-sciences",
+      "sourceType": "github"
+    },
+    "bond-futures-basis": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "070fee88d1532b939c3b0a8d5f6379675500816a5bc6f557fd3ac61983991e2e",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/bond-futures-basis/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "bond-relative-value": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "82d17b01fa52eee0e94d86ef8fcb07248a1be12962d93c1e3c0c2c50a08a7d9a",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/bond-relative-value/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "brand-guidelines": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "10067cdd9be9cd5d97c741fc6e25830135afa0e11cc71e567b75763e26d08799",
+      "installMode": "copy",
+      "skillPath": "skills/brand-guidelines/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "brand-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "26ebbc0f7dfc6116eac49f0453b795e543ca334ef3649f7e5c4d6a699a8b7651",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/brand-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "brand-style": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e3f7faf7e327181c591a3d0fe1adc28c89f4474bd1572638c46a1d20e82f06a4",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/brand-style/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "brand-voice-enforcement": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a9b64da9be393bc6b1800d274096a6726474b5c35ea93269b5ab3417bb8cc5dc",
+      "installMode": "copy",
+      "skillPath": "partner-built/brand-voice/skills/brand-voice-enforcement/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "break-trace": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "37b660f3490635306980d59a235662452e8728b34a84238a731a1c31a9fbf544",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/fund-admin/skills/break-trace/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "brief": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9fe88cff02d632bb20e1a548082511fb1cdb6d1503d8b0c79ca07816e73a68d1",
+      "installMode": "copy",
+      "skillPath": "legal/skills/brief/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-agent": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "956c4c43e9356f56fa613459e7e3d85e8f5f594bd04b6b4fab7550cd9a767318",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/build-agent/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-connector": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b245891ccf1821db0dc7972b503658ae9af35c9258aef589a570ebec7ac40384",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/build-connector/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-dashboard": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e37e26000f4642eac60fcaf689cea136dfead1be7719cbb138639c3f6c42dfd7",
+      "installMode": "copy",
+      "skillPath": "data/skills/build-dashboard/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-mcp-app": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "e76ac436fd147f53ea1bd51694ddc019f02202860001fd9dd5a453fb936d06bb",
+      "installMode": "copy",
+      "skillPath": "plugins/mcp-server-dev/skills/build-mcp-app/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "build-mcp-server": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "cb57872eb4a6129b5c621dc7f35558a35612c96e43f212a13abfa55797cbbb65",
+      "installMode": "copy",
+      "skillPath": "plugins/mcp-server-dev/skills/build-mcp-server/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "build-mcpb": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "71cf124a35309e7083b184686e5208e8af604447b85810cc4ee412a87753270a",
+      "installMode": "copy",
+      "skillPath": "plugins/mcp-server-dev/skills/build-mcpb/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "build-zoom-bot": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "7142927fdcabb40fa0cec4a48b323566ae57c1a3abbfe97e7dce1af6986ae1f2",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/build-zoom-bot/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-contact-center-app": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "23020ec090c1a3cf124bec52217d941286d73c29c51ac67f417ab7e65bdd6ae4",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/contact-center/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-meeting-app": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0de77f77e76c2d344962f3dc9156cc325bb659a43b82c87cfcfda2f7905e40e0",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/build-zoom-meeting-app/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-meeting-sdk-app": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "849070a7ad39a1c42ab723af19968be3e0a766291ede59ab245d1d6eed6ee592",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/meeting-sdk/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-phone-integration": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "54c8f1ebf66d9e29170b7f6f71ef05ae6f7ca15f5ac521f07cd446e6dad9028d",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/phone/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-rest-api-app": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "f48d53977dc49e869cbba68f1cf946d7bd59268fbc0e4e10674b069f322f1d4f",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/rest-api/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-team-chat-app": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "cd5f7d36a4df69ee5aa2f9c604ba4e1d8c759a1df89a070b572469613830965e",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/team-chat/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-video-sdk-app": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "bba024cdccb5a9709db9e838d1b466678d025af799eb1d3ca94b55c65c5e34df",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/video-sdk/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "build-zoom-virtual-agent": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a4e3a88328114a94af2d355ba0fc41d7f2270469e02245c6257575c2b284e952",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/virtual-agent/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "business-pulse": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "8f5dac50db68d85fde773e342b0af6bad6013a49db49b4e38589eea98f76d54b",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/business-pulse/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "buyer-list": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "befbb9e4a371b13188f3c0f87fff8893640ea2275c703f1127ade1ee52bd0c27",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/buyer-list/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "call-list": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "1da451c5d4b8e0505ad6558d3051e7de2c73c4733d1c7a561a9f08d5c82b416b",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/call-list/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "call-prep": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "fecbda1629fed16414d635476c1f0e1fb4aa4295763d13019404d853f9e8986c",
+      "installMode": "copy",
+      "skillPath": "sales/skills/call-prep/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "call-summary": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "3639af0baed037f863a809d28b4335910234431702abf183624342ed76d1cdc4",
+      "installMode": "copy",
+      "skillPath": "sales/skills/call-summary/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "campaign-plan": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "d1884a896c61fb5768b8f8158d4e0f4170b73ed8d866d014d89740e54697e145",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/campaign-plan/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "canva-creator": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "f7604b1449e0881973567df3b7cd5ea2a2d3d8efadc0df13faf85420e3001a17",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/canva-creator/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "canvas-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "1866477474e694f562261008bb6a817e53f027b6347b062fbd1e2ee2eb83f20d",
+      "installMode": "copy",
+      "skillPath": "skills/canvas-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "capacity-plan": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "536568f2a29ea420317cba2e236b667e28fd5cd88b1a1a3679573afe343d0347",
+      "installMode": "copy",
+      "skillPath": "operations/skills/capacity-plan/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "cardputer-buddy": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "40fe79e54a7e76d4e76f50c1a40079d164e4d704ea6e8921268ac6d796e56b40",
+      "installMode": "copy",
+      "skillPath": "plugins/cwc-makers/skills/cardputer-buddy/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "cash-flow-snapshot": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0f4dae33e271e5d3d15a022f8fb7fab8d4ffa0fce23edac63dc9bde09409ed1a",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/cash-flow-snapshot/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "catalyst-calendar": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "0aee24c58d5e83297d16dc2e9d0ddd44c7884d788bff2ee6c2d20d6885a510fb",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/catalyst-calendar/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "change-request": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "963dc7a8cc7bb56ab854c976f51ab2d8eff97a69e1e58eeeec07d91cc87f01f8",
+      "installMode": "copy",
+      "skillPath": "operations/skills/change-request/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "choose-zoom-approach": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "1cd23a45e2c23b76791c3ef26cec3a1989e26c51aaaf7f248157e6c3dab39439",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/choose-zoom-approach/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "ci-review": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "e487ef2b2769378b599311f146a5466684eae08e67b2a85a5742d74073dfa333",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-security/skills/ci-review/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "cim-builder": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "534bd1be0dff4c7a8adc0432ae536dd83c8ac1ea41d0134337050045f5a12171",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/cim-builder/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "claude-api": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "afb433e09c4e01f14734735ed07cd3356c08ff4d5a1df0177c2204cac4b91b35",
+      "installMode": "copy",
+      "skillPath": "skills/claude-api/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "claude-automation-recommender": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "2b9bb52772489edf6b2d5ee8b50051267b2e3bd92534c7059a4be97e8cd84294",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "claude-md-improver": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "d6067bb87758243b6817ae021a0b72e409db8919cec22a4cdfc053cd5b269622",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-md-management/skills/claude-md-improver/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "claude-security": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "dade1fccd3399de4b9342a36889038b8d3887762ea797c1f906228d7ca2e7467",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-security/skills/claude-security/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "clean-data-xls": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "1191e97a8e78637d5c224782046f24dd28445abbbecdac4aeb5d142a60b89992",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/clean-data-xls/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "client-report": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "1315651145cd11d447ed29e41ace336ef35eac8a1e3815008858d64cefbf1cad",
+      "installMode": "copy",
+      "skillPath": "plugins/agent-plugins/meeting-prep-agent/skills/client-report/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "client-review": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "27dc99034a0b0f65be371166fdc2d877600a17efe79e72a944f7d551f6323535",
+      "installMode": "copy",
+      "skillPath": "plugins/agent-plugins/meeting-prep-agent/skills/client-review/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "climb": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "10c47f1e61c01be91380365eabaf79799955c727c38c047aa806a092fd974921",
+      "installMode": "copy",
+      "skillPath": "plugins/champion-kit/skills/climb/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "clinical-note-extract-skill": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "c36352b77b369f56d6a6381e78e99a5b163dc53d8aaf19fecc609b7d49bc2019",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/clinical-note-extract/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "clinical-trial-forecast": {
+      "commit": "1d57d6e000365c9b15a8b8934a0d8fbe2f55b0de",
+      "computedHash": "4fd47bbe2c4015c0cdd5bad4822e322268667ae43daaa5da7be843172b7f06a2",
+      "installMode": "copy",
+      "skillPath": "clinical-trial-forecast/SKILL.md",
+      "source": "anthropics/life-sciences",
+      "sourceType": "github"
+    },
+    "clinical-trial-protocol-skill": {
+      "commit": "1d57d6e000365c9b15a8b8934a0d8fbe2f55b0de",
+      "computedHash": "ef12d9176ca58bc481399991c72931dfc289348217dab9a24fc217ef8a6dba8e",
+      "installMode": "copy",
+      "skillPath": "clinical-trial-protocol-skill/SKILL.md",
+      "source": "anthropics/life-sciences",
+      "sourceType": "github"
+    },
+    "close-management": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c1e634c433e59069feb81ecd2e7b45f03a1f1ca87b4ee9587beb323afcdc7c85",
+      "installMode": "copy",
+      "skillPath": "finance/skills/close-management/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "close-month": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "4b9b4e0f44e75fb65a8beda4664cd87b9ee4402d6b662bf582d199cc47b030e2",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/close-month/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "close-plan": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c30aa35be9a69b05ca80206606ccd32b650e43b1843a83cfb25516d23e897ce2",
+      "installMode": "copy",
+      "skillPath": "sales/skills/close-plan/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "code-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "014b298998ad3256206d38c2c4b78a52769476c4d061be8dd164a9522df298ee",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/code-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "command-development": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "b7ecf4efba5731f07942ccd4caf6773a540c802f190ce3c86210265f6bb78679",
+      "installMode": "copy",
+      "skillPath": "plugins/plugin-dev/skills/command-development/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "comp-analysis": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "6a8ba6ef49d08265f4d3cb5bd5c91ae55854ed879c61e39f14e3105b3faa4401",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/comp-analysis/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "competitive-analysis": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "9b7d19ec9b113c72276879bd1467926b77f624dc8624ab414406825632f39e2e",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/competitive-analysis/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "competitive-brief": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "55e85d63b80e2559a8248c72838c655e3c22c5066182462c558fe42699117ec8",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/competitive-brief/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "competitive-intelligence": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "daea956bc8392da35561e753144d755d6596e76931787882f7442065561e65a7",
+      "installMode": "copy",
+      "skillPath": "sales/skills/competitive-intelligence/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "compliance-check": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e95bfe97d83b8aa2ba04cf7fb3292d4902883dce2e200d679cf3df1ee61d9dd4",
+      "installMode": "copy",
+      "skillPath": "legal/skills/compliance-check/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "compliance-tracking": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a1fc6f34a906b25a1f7367f8732350b67c5012d65c0502ffdabeca7ac5a94594",
+      "installMode": "copy",
+      "skillPath": "operations/skills/compliance-tracking/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "compose-outreach": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c0e21705f97037a6b2fa8c16794b00cfe808837ee284d981069985fdb0c4e969",
+      "installMode": "copy",
+      "skillPath": "partner-built/common-room/skills/compose-outreach/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "comps-analysis": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "bb79787543cdad442c8a6def0d221e4686ac361d58165ac049edef1902a6647c",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/comps-analysis/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "configure": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "713e89870d37682f03e3811a255482619633d4bcf50cc7ccc0374775eb693a83",
+      "installMode": "copy",
+      "skillPath": "external_plugins/discord/skills/configure/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "contact-actions": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "618b1a2869382c70f31e630529b62bee367f979b7d23af5fa7c76e75980f19b5",
+      "installMode": "copy",
+      "skillPath": "partner-built/common-room/skills/contact-actions/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "contact-research": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a7a4c85abe0baa2ccd6f89d2a330d24d85751d59ccfba462c7ddeda030b65bc7",
+      "installMode": "copy",
+      "skillPath": "partner-built/common-room/skills/contact-research/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "content-creation": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9661e059eb56e59b03ef7f0ae825034f4e10f22bd6add7230a79c6187c44b21f",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/content-creation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "content-strategy": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "f759a4c5dde0c5f549339f878a2701cd76dea9a658886b290d7798d97ed92987",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/content-strategy/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "contract-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "529aa3c2003e59cbcfa39d88a442988b116d49994c8f141ed952400218c5f146",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/contract-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "contracts": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "09e2bc07d758625b1fffe159ce21f74f1b032d8cc1243e2f285f2bb634cedf9d",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/contracts/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "cowork-plugin-customizer": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "1df91211cc29234e5712f63abb8066ba8d67676a5ef84472a597e1a72249eced",
+      "installMode": "copy",
+      "skillPath": "cowork-plugin-management/skills/cowork-plugin-customizer/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "create-an-asset": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "29361e5ebc6fa33f8051290fa74d2eb5ac3d4b93f34da6f1904e78759946e3fe",
+      "installMode": "copy",
+      "skillPath": "sales/skills/create-an-asset/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "create-cowork-plugin": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9965cec2d599ee0b4df1be6942e012a500cee832a2c343e3a4dea1e443842132",
+      "installMode": "copy",
+      "skillPath": "cowork-plugin-management/skills/create-cowork-plugin/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "create-viz": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5fb839a14d8a38d2516fcfc749026cf80c2ec04526754f9059f280f29e926707",
+      "installMode": "copy",
+      "skillPath": "data/skills/create-viz/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "crm-autopilot": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "737b3af73e3675bcbbb6040035b4a46637d6f1830fb670ec5b80eae6223395f2",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/crm-autopilot/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "crm-hygiene-check": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0d7f4d792b4d2aa0adbb7b42fffc475096f0b37613143edc6b0178b1e8003ace",
+      "installMode": "copy",
+      "skillPath": "sales/skills/crm-hygiene-check/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "customer-escalation": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "27e742e0e560ce4b1d2a6433544e0ffabb697f18853d051a694c081c51787be1",
+      "installMode": "copy",
+      "skillPath": "customer-support/skills/customer-escalation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "customer-health": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e1b1f1232f74420f92bf2090dec6ad22e4d2da3e1daad4cb399b222968673f1b",
+      "installMode": "copy",
+      "skillPath": "sales/skills/customer-health/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "customer-research": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "aba8174f9a146e328543bce621721bc5ec64bc642d339192753bd18690edafb5",
+      "installMode": "copy",
+      "skillPath": "customer-support/skills/customer-research/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "customer-voice": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "cea4c8ece3dcf6c60129eb3001040c15586c41eec2c9bbd7cce234768dee813e",
+      "installMode": "copy",
+      "skillPath": "sales/skills/customer-voice/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "daily-briefing": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "40caf1c113fce7801802d65e1b9fc04923fde7a159f3c1dbce858546a2b2440c",
+      "installMode": "copy",
+      "skillPath": "sales/skills/daily-briefing/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "data-context-extractor": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "12def1688b911e63324761d526d8da588fb64959e61f0a94da76db5ec8c3cbd3",
+      "installMode": "copy",
+      "skillPath": "data/skills/data-context-extractor/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "data-visualization": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "2d313aa0dc3624db43c11139b10cb2e3e7a264fae1a687ad097d3d0a2fad016b",
+      "installMode": "copy",
+      "skillPath": "data/skills/data-visualization/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "datapack-builder": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "4b44ff5cb00a21da82f1d805e67664a593ee5c2b31d1bc2a3846124974a3eac9",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/datapack-builder/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "dcf-model": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "7063f4ba0086a5a84aed7e72c5128b1db3fe425f0c0c5d3698ca69c02fdb3abe",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/dcf-model/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "dd-checklist": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "fb1abcd0435f4d4e5ded84f99c4693955967f1bd3392068c140354b611f6f2f0",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/dd-checklist/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "dd-meeting-prep": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "bfead3fb8b21164cbcb40414e3b7be91411723879e8ab03e945d14cd6d9603ec",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/dd-meeting-prep/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "deal-advance-gap": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "510a046d9017a60052d4e5caec1b4e9682cb518516feb10067685e1b4e20ef2b",
+      "installMode": "copy",
+      "skillPath": "sales/skills/deal-advance-gap/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "deal-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "defc329bc534b2bf9ce44e532f3374a03999598f629a8f2be8f40375b2059901",
+      "installMode": "copy",
+      "skillPath": "sales/skills/deal-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "deal-screening": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "c318aeeaf30742f05d9efdbb7fbaaeec5e8e4c27f7c473b2910ef1f0d4923127",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/deal-screening/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "deal-signals": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "bf01166c8631d475ecb2987be554366acd6ba89c7d9c820159537a6229ba4a41",
+      "installMode": "copy",
+      "skillPath": "sales/skills/deal-signals/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "deal-slip-scenario": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "778b5522365a830ec9d81d1b80b5138e8510ea247ec6d3210917362fc5c52ce4",
+      "installMode": "copy",
+      "skillPath": "sales/skills/deal-slip-scenario/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "deal-sourcing": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "09cfc694fd0ca74495f7f04f94659ad145e76ff89226185a0c672cf39c976b12",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/deal-sourcing/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "deal-tracker": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "94379b1115aa0d8ec9bdcd5a0e2d9440405428eaef500d4de32fadddcbf8c203",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/deal-tracker/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "debug": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "999969754b1ae08a2dd8036e901174e0ec71b1dbead9bc955f9bd893ed770d64",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/debug/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "debug-zoom": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c20a9c059e6de187ccf926f634a1446eb4ed95ac7a13b8eca057d4b6a863ebf7",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/debug-zoom/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "debug-zoom-integration": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c2514d7a2a38a7bc7eb2bd3f6031a0e60d7be7acd7302ab0e5109fddd28c6b50",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/debug-zoom-integration/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "deck-refresh": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "5917655232a654d670605ba2c1455bad64d726fd09cf3824f3c0a1d92c257f33",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/deck-refresh/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "deploy-checklist": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a15fbdc1cd75546a653061768d898697eb52d31f1ed0b5f8393bad009fdb80d4",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/deploy-checklist/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "design-critique": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b9647396db0c7a2208519ae3e8313646705aef4b9a2ddab82088b54fe2404f05",
+      "installMode": "copy",
+      "skillPath": "design/skills/design-critique/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "design-handoff": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a6db910224e53fcdf627d06950400f714bf85957ccf9b9824f195c209bae44b3",
+      "installMode": "copy",
+      "skillPath": "design/skills/design-handoff/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "design-mcp-workflow": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "60fb39999589d1b6fd1c03eeb601996b9bbf09bdbe948b88c056246f0a7d0205",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/design-mcp-workflow/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "design-system": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ea43527b6f738c03f2a5fbaf76a2567b0271ebbb0d158aa9c618321366aaaff8",
+      "installMode": "copy",
+      "skillPath": "design/skills/design-system/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "digest": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a3090ece0a892357905bb637e2b7fee98c08d6d3f7e04fa50202e38c012308fc",
+      "installMode": "copy",
+      "skillPath": "enterprise-search/skills/digest/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "discernment-nudge": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "c3f503f343e5e32f7c8539e47853ca4d69e0cfdbd294789510c8203ae8f92e1d",
+      "installMode": "copy",
+      "skillPath": "skills/discernment-nudge/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "discover-brand": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "843fd994a32613f885b9587f47c2efa67a92b7c944724fc4aa375a7da6e77b94",
+      "installMode": "copy",
+      "skillPath": "partner-built/brand-voice/skills/discover-brand/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "doc-coauthoring": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "d32facc16a25b47a21a90e79c1e6c072d342a9e41b595b58b86f869ff33ccc26",
+      "installMode": "copy",
+      "skillPath": "skills/doc-coauthoring/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "doc-extract": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "b85368a1a349c2183053fb054fbac93274ad9735e184812423e0933e2f7773eb",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/doc-extract/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "documentation": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "d401429502dcfb37aadfbeddcc3577a9618c393555d305c56821800570dcd1ed",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/documentation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "docx": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "20881307726dc87b9a1b0b2f9770ae869c2753081faedb5f89249d89a94e30a2",
+      "installMode": "copy",
+      "skillPath": "skills/docx/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "draft-content": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "d63e4a6609996c5149f362df9be890fb4fd99989a849cb6169754419d49d8e5e",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/draft-content/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "draft-offer": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "fd4b7c119338aa817ca353be0fb61c73687574ce34186266416212a89f8f260c",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/draft-offer/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "draft-outreach": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "07efc18d5ca5863b34a11b50b52a70f4d8131f31e58979cd30425f0882456048",
+      "installMode": "copy",
+      "skillPath": "sales/skills/draft-outreach/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "draft-response": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "292cbdf34dec6f6592615de09365143e947f9c0bc4c50149348b47965fb8c6e9",
+      "installMode": "copy",
+      "skillPath": "customer-support/skills/draft-response/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "earnings-analysis": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "dc7ca8f16cffa671bb682c26dc6f01c580de8b747d02693409b0f08720d04c0a",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/earnings-analysis/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "earnings-preview": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "71197effcc4237ee7a99df4367c8775c2386d3fa24bd8621656fcfaa4a4fe726",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/earnings-preview/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "earnings-preview-single": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "4e40c87ef4323e71d6af0a3d0e67baf1d40f74ecdbbcaa372efe8441f4ddf85e",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/spglobal/skills/earnings-preview-beta/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "email-sequence": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "88399c16858dfaa79f72337cf0c962056f50b5a21d27bb6687be1a8198d1d250",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/email-sequence/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "end-of-day": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ee65c9ebcab3617a97db25ed5b45d423ba6439d16f32ec4ff94bf8c6907bd089",
+      "installMode": "copy",
+      "skillPath": "sales/skills/end-of-day/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "enrich-lead": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "98448b1b32a59fd5233d377eea83c335b56985f00de6eda0ceccf7d6b711c8b8",
+      "installMode": "copy",
+      "skillPath": "partner-built/apollo/skills/enrich-lead/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "equity-research": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "cdd74ac21e934ab0ee0b9e7d55fe01587f57df587a6d36c23af7dc11df6cf9ac",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/equity-research/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "expansion-whitespace": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ab6b2b1f849c55c55ea3aa51b901c79068ae186e995d85cf8cccca71c1b7bc22",
+      "installMode": "copy",
+      "skillPath": "sales/skills/expansion-whitespace/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "explore-data": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "d70b247b5675b4bcd7f3c2921f0d4b230f967288ad7c4e66fe553ea682a8ab2f",
+      "installMode": "copy",
+      "skillPath": "data/skills/explore-data/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "faq": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "ff6a5ee8e897d4697cb7ff49992f37641a3cf72b09b9097926bc8ecd79f79aed",
+      "installMode": "copy",
+      "skillPath": "plugins/champion-kit/skills/faq/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "fhir": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "c49f86e554b8d9acb614e8d8ada745d8d9450a2b5ce6951f39df9fcf7c72b58f",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/fhir/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "fhir-developer-skill": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "32a2a3e30b89af25c2d21c807d0f69ca1d78b7e4e47c646d2ed1491e7ef356d7",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/fhir-developer/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "financial-statements": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "2dfb0e45821fc35806a9c0ed4c1d1918ba2be950bde3e764c38da6b3d8c96e91",
+      "installMode": "copy",
+      "skillPath": "finance/skills/financial-statements/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "fixed-income-portfolio": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "e82b053bcaf997fb5ed22d4cea99f1db08fc041f5049a90968862525be7e5566",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/fixed-income-portfolio/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "forecast": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "43df3133f7af6a4d1362471a903025c17a76714db29ea112c19db804b320f780",
+      "installMode": "copy",
+      "skillPath": "sales/skills/forecast/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "fraud-detection": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "dffd60bea4217851a68261e681d5e11a293964b0e8f38ec239d0c3d5f55c4db1",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/fraud-detection/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "skillPath": "plugins/frontend-design/skills/frontend-design/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "fsi-strip-profile": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "6b2835fbbe5bf4540dc8125fe343f08b6bb41ca3982601af2f76cdad02be76bc",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/strip-profile/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "funding-digest": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "e4f3daca76031fd617e43968ad8999993cbc89f26078cef9888f9d085dce82e8",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/spglobal/skills/funding-digest/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "fx-carry-trade": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "9385e16b476cbf5caaaa89bbaeadeae237149207455ba520871e1c1277e626e8",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/fx-carry-trade/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "gl-recon": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "a43e3509c14d9e0f3853db28d5aa426234a38107de21313908636f2ad9e1f62a",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/fund-admin/skills/gl-recon/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "grant-rfp-writer": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "474383878ebcb606b5d9ddd21803a0bcc39e60229a7e480c282a94620bec80c7",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/grant-rfp-writer/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "grow-pipeline": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "63a0e223bcf8c26c0963a493e7dfbd87af993513d17db43e43fe06d788410be3",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/grow-pipeline/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "growth-pulse": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "67f26234ee260bcf0c25a1cd0a79edc1087c9bcb33f0b4994b2964f4f7a59165",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/growth-pulse/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "guideline-generation": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c3ad2e581472926557a40d9a63669fe5095c30d77c67cf8d9094bfead2189c85",
+      "installMode": "copy",
+      "skillPath": "partner-built/brand-voice/skills/guideline-generation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "hackathon": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "6df156fd3b60c08bcf3d53f0ee530264d85f96ad8cef37a47c662abbffb4734c",
+      "installMode": "copy",
+      "skillPath": "plugins/champion-kit/skills/hackathon/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "handle-objection": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5b0125b8b747984564e089abda1d54834c352524b656125e357e00823e0a3384",
+      "installMode": "copy",
+      "skillPath": "sales/skills/handle-objection/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "hiring-screener": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0d1499ac65b8a9758c2b15732123fd7e0d3e3bbc250b9829d0d9e8c9c97c1833",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/hiring-screener/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "hook-development": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "d63ebf171e14ada4500893bcf24f13c1ade6a0bd907415a67c16e55579b7bbdb",
+      "installMode": "copy",
+      "skillPath": "plugins/plugin-dev/skills/hook-development/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "hosted": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "e3e7594669be35a4c7e4d630216b5bf3fb057d37c73c0ee5c52fc069cce56061",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-security/skills/hosted/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "ib-check-deck": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "28b786e67515da038e501bf9ce7f55f90064b4ec34eee9da2d8ccdf73d66b95d",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/ib-check-deck/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "ic-memo": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "fb50ed1173a5dd49772c58fc19d05caadc84a339ceab59fb378298a44f90a90f",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/ic-memo/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "icd10-cm-skill": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "823f75e3dea1486aee5bd5f7e23edd3a384c9340f855064590442c4ed0a18c41",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/icd10-cm/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "idea-generation": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "429e0d4031f7fede3ade922990e345db1937322d86c0030fed1e7ed2fe014fb8",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/idea-generation/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "inbox-manager": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "773f79ecc12b58736188983a74179b248778528eada67c8ef85201e32de76819",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/inbox-manager/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "inbox-sweep": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e004100062cdc10cfa10dec366ed279b48ee317361c42842bcf7266697b4c6f4",
+      "installMode": "copy",
+      "skillPath": "sales/skills/inbox-sweep/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "incident-response": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "839eb81753758b57b05d0beeeb49cbd2287c996085b3c9a0b91405ac89c3e7c4",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/incident-response/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "initiating-coverage": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "1956e69218a1bf85cc4575cfda28eb63dc0d808b32d4ff10f4c199379fc27b6f",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/initiating-coverage/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "install-cli": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "1f07b9600f3b9fec21a2571f2a5d8729134ebd3431efe3a397385a32a43446fc",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-security/skills/install-cli/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "instrument-data-to-allotrope": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "d5821728521df40059305790373f34de02ae0d56082a9c141ef794e8101bed9c",
+      "installMode": "copy",
+      "skillPath": "bio-research/skills/instrument-data-to-allotrope/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "internal-comms": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "a864e111fed981a514102493dafd2bf426929af06cf35e8943ccbdeb4be65724",
+      "installMode": "copy",
+      "skillPath": "skills/internal-comms/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "interview-prep": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "f014e4b313ccf72d7585520fcc90651352241401572ef5ff59c61cd6fdec26e7",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/interview-prep/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "inventory-planner": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "87151b7b938b6a7f2e7cfb5d8097c6e9f56c86d6fd5c956223959664105b978c",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/inventory-planner/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "investment-proposal": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "e36ef37342ec48ced5d6365a2c098d872ec5fee0e67134f6d6de79854b9c19f1",
+      "installMode": "copy",
+      "skillPath": "plugins/agent-plugins/meeting-prep-agent/skills/investment-proposal/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "invoice-chase": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "94e68462b3f9d94e4af8254ac88263bf839a302734b2a25c083cc463ddd4427c",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/invoice-chase/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "job-post-builder": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9f983f112c7455ea2825fd1b98ad9458e772c3a5c3555c6bf8a689bc83cf9a18",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/job-post-builder/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "journal-entry": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "fd2ea535f3376875b10a7f4f7d3a1f3c3218569afb7b4f3982a712dd5d30ef8c",
+      "installMode": "copy",
+      "skillPath": "finance/skills/journal-entry/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "journal-entry-prep": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "99e5f11e0c8d88b1afd269aa8ae14fb8a7d46741bc0a907a98620ab70881ffc9",
+      "installMode": "copy",
+      "skillPath": "finance/skills/journal-entry-prep/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "kb-article": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "8f71608b572d1fcb48ce1c190ea96ddda885fbb63f19683acbb772555af3849d",
+      "installMode": "copy",
+      "skillPath": "customer-support/skills/kb-article/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "knowledge-synthesis": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e34babcb605898dee1005c698e511320f2fad3eaf4ceccc1b6994ab75afe273d",
+      "installMode": "copy",
+      "skillPath": "enterprise-search/skills/knowledge-synthesis/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "kyc-doc-parse": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "c23dd1bbfc37eac033302a40bf5dbec9447cb0761fab8980bbf5f135bd29e928",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/operations/skills/kyc-doc-parse/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "kyc-rules": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "30abdc22bebc8421533b001c898b434af7c10d3183a1c20bf40d1a5fa4288905",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/operations/skills/kyc-rules/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "lbo-model": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "af3e14021b6d03f2e6a20a57a2a29beb0af2ada6b0e7e9c93b5282910acf2dc2",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/lbo-model/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "lead-finder": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "2d04adfb81dcd15377a2a773c6227723f267a5a674b92821209334846afeabe6",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/lead-finder/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "lead-triage": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "3cc8b276750d3cca60cb64f8af92317f397cccb54f7d9864b6d8dbfcdf7396bb",
+      "installMode": "copy",
+      "skillPath": "sales/skills/lead-triage/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "legal-response": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0f3c29e7924fec2da30646d855c7a8693f3e9db559c50b9bd37e7a38bcdd3571",
+      "installMode": "copy",
+      "skillPath": "legal/skills/legal-response/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "legal-risk-assessment": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b3f02b18987b10b7f8c50b10fd2012afdc7e5b9c6581323978bcd431a5a535ad",
+      "installMode": "copy",
+      "skillPath": "legal/skills/legal-risk-assessment/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "log-activity": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b30a81d37e70665f6d8e85f91dbf193a83b1418ab218f6268b621a19fb4b773b",
+      "installMode": "copy",
+      "skillPath": "sales/skills/log-activity/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "m5-onboard": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "7fed88330b58780b64eaba0aba890342e4356ccbc25786f0b7fb3dd7c8e0b214",
+      "installMode": "copy",
+      "skillPath": "plugins/cwc-makers/skills/m5-onboard/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "macro-rates-monitor": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "48c5ce3146e6cf26623177e7384b845f7f79fef8cfdb505a3a5a8a03d1ea3313",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/macro-rates-monitor/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "manager-report": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "31a23f110b8937aa05eff812e36d5431b1033835700f7bd3b82e719239d3fa3d",
+      "installMode": "copy",
+      "skillPath": "partner-built/common-room/skills/manager-report/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "marketing-monday": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "74f00197c1a20279e4436a16e98be03b6a8b4a9b0a1a65ee063d4b00324a96eb",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/marketing-monday/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "math-olympiad": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "75164ce4f8c69968be2c0cea7e22f427adf328842a2a3cb4148960b1e5ef003d",
+      "installMode": "copy",
+      "skillPath": "plugins/math-olympiad/skills/math-olympiad/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "maturity": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "06dcbd82bc38878e30e5cd8aca8005c85cfec3045b0fc672b243b9c8a5e4853d",
+      "installMode": "copy",
+      "skillPath": "plugins/champion-kit/skills/maturity/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "mcp-builder": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "5a699fa929d99d7e6b1ebe10f13bf960d9ad452b70bd0733efd5d1de9524e285",
+      "installMode": "copy",
+      "skillPath": "skills/mcp-builder/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "mcp-integration": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "1b0841bdab70a2cbeaddc3cc17e544b3790ae6383e4fc9313f2d6ce0455f462e",
+      "installMode": "copy",
+      "skillPath": "plugins/plugin-dev/skills/mcp-integration/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "meeting-briefing": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "23da502640681c02e3646748f7347a76ec47943a059f2e48e30a441bc01562fd",
+      "installMode": "copy",
+      "skillPath": "legal/skills/meeting-briefing/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "memory-management": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "694f12b1819c68cfd3463a1006d2ad3330101804aefc815c2a2dd9667871fd79",
+      "installMode": "copy",
+      "skillPath": "productivity/skills/memory-management/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "merger-model": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "7da2632fd31ccd9bd6dab64c5e557e8f23cdbe0d7d4a806a1490ac5ebb2facca",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/merger-model/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "metrics-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "fc040cfbf3ee9e014467cc6622c7cf66dbc8d955670d908887022ab401a8bdbb",
+      "installMode": "copy",
+      "skillPath": "product-management/skills/metrics-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "model-update": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "ec6764753f6cd2a42df854cfa8d02499a9d3ce7b3bd4e3a3ef6405756f4bb183",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/model-update/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "monday-brief": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9f86a02571ad8a4857030989f89f1e0436054c0f2cee03365340c2f8daa8e59d",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/monday-brief/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "month-end-prep": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "fac54143d9c2bc398941118549348c480e42b4d9c82ed333dce37acce4cf4d17",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/month-end-prep/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "morning-note": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "f336ca5fa6249fc8b31398c134f7ddde5810ab4053b37409baf0f4ea8f6230c1",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/morning-note/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "nav-tieout": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "2a39072c8c8447dd27c6a90a129ead8146959ceb38b0b0b40de7f043c87b394b",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/fund-admin/skills/nav-tieout/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "nextflow-development": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "2166cc6bd72da0cb25bdff90a4c9cf1fa90ed93872927d45db4a932adcaec738",
+      "installMode": "copy",
+      "skillPath": "bio-research/skills/nextflow-development/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "office-hours": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "3f25d57985e5ec5d9e58cb17dcd6266740bb030a60d90ff01202dcde193d60fd",
+      "installMode": "copy",
+      "skillPath": "plugins/champion-kit/skills/office-hours/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "onboarding": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e3df9416f375ebe0627525853c4876ab4eef25703700a70e92c9137bf7d91dc8",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/onboarding/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "option-vol-analysis": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "a43c54701db830185c4a63f1b4a5f6e4356670bc16296a29710007dea4219a71",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/option-vol-analysis/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "org-planning": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "d0e6737fb6705eec94d58c9322796920bdce222171f24ae3157ccafe5992bc19",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/org-planning/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "outreach-composer": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "fb49ac0b9b1b2a72c634dabf59b1b8002115888f8b62fdee619d1602ef230d71",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/outreach-composer/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "patterns": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "4cfccf82a9354eb9776920a0aef24083572ed163c43602ef69921aa3f6e50be8",
+      "installMode": "copy",
+      "skillPath": "plugins/champion-kit/skills/patterns/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "pay-the-bills": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e53849c35664ed840efac4568f9a8bc220ba496a806e3b66fcd3e8d17eec6713",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/pay-the-bills/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "payroll-prep": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5eea90b342a6edaa7226e06dea8411982f7481fc4bd1e6b25bfe4ad2f4f7059d",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/payroll-prep/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "pdf": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "c9c58ce1e1c334d4beb50dfe97aee27aee1d074aed17b3aa1df03b8982028200",
+      "installMode": "copy",
+      "skillPath": "skills/pdf/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "people-report": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e92e07e0fdd39b2f74047349480bdebabfbce9067a64ddebbc18d2df8837efcf",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/people-report/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "performance-report": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "7e653f1e4455267a29adae0350a2a5e28a78f162bf85b0e8e8de706ef166e567",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/performance-report/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "performance-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "53a7d4ec8c97d6cea508893a031e0e2a6de5acc50659acbd8435d3b2bd43e354",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/performance-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "pipeline-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0f572bed63db8956616fe4508581503a8a9ee9d26b32bee1cf9d55606bbd8898",
+      "installMode": "copy",
+      "skillPath": "sales/skills/pipeline-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "pitch-deck": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "8d6c3c7121f65e24b6a21ec826fe7a2a62df9c6f570a1237741028d1cf8b6da0",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/pitch-deck/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "plan-payroll": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a63f1ed0edddedc015544a7d9d23e1a51372f94b34dbb1fc752a17f95ad0ff6f",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/plan-payroll/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "plan-zoom-integration": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "79d5d86e8365c3a7cef37468f4ef249229321b7cd10b83303dfdd4cb8e293c50",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/plan-zoom-integration/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "plan-zoom-product": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "7d7b483c402802f44b5b6f982b1e905090a2e6755a4d85bdb8006b93b03b5448",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/plan-zoom-product/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "playground": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "2ee197a4e6e572aafc0a26c19c4fa6c4062327cc810e0c6d9563332a29c34cb2",
+      "installMode": "copy",
+      "skillPath": "plugins/playground/skills/playground/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "plugin-settings": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "7e9a669dd4e0cb8b03772ba8320cd08cd6eb82e70f3ca849640b57e0d341b4c4",
+      "installMode": "copy",
+      "skillPath": "plugins/plugin-dev/skills/plugin-settings/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "plugin-structure": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "d85fc528f00e83f306c50bfc4c92541c85e00a0bfc603039f36ff5dc349bc015",
+      "installMode": "copy",
+      "skillPath": "plugins/plugin-dev/skills/plugin-structure/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "policy-lookup": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "dcba03c88ca5d10210b562afcf17c108e3b9b583fb3794c7378b2dd02a4d272e",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/policy-lookup/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "portfolio-monitoring": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "51966a883bd41a2a88678876cb0378750755528167a30f20280227379d18c7a4",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/portfolio-monitoring/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "ppt-template-creator": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "fc6b6081d23c9ee18802e7210ffbe4a9d427f780f3c14693529628ada07dddde",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/ppt-template-creator/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "pptx": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "e3c37c284de3a271a7e135d0cea5ead7cfaf002b83719d72e958963ccc5dd52f",
+      "installMode": "copy",
+      "skillPath": "skills/pptx/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "pptx-author": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "a33be3f11ff38211b11b9cf30c1a577c1280c0b9f633363a99c6614e6f05fbee",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/pptx-author/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "prior-auth-review-skill": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "ec1ba33e627b841ade55dce450cfb8848d6cff7b4a5cc10918dc25f6acb6a6c7",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/prior-auth/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "probe-sdk": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c54273bd73061d15ed944b1dcc3ab9de993dd192e6dfeb4610a1668ac3773740",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/probe-sdk/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "procedure-coding": {
+      "commit": "d881d932bb4d0a9d6709ee0dde4e04094f0ea3c0",
+      "computedHash": "8de9559fe64c53b81990ec81835e1ec7c2fb73af3186af4f383fd2e8379c3ca3",
+      "installMode": "copy",
+      "skillPath": "plugins/healthcare/skills/procedure-coding/SKILL.md",
+      "source": "anthropics/healthcare",
+      "sourceType": "github"
+    },
+    "process-doc": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9c4932b1e423751238cc46157d43f0d8a7a3b813126d9428db894e5bd7e4c3a1",
+      "installMode": "copy",
+      "skillPath": "operations/skills/process-doc/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "process-letter": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "9bb654c5b06b2d512fe52d4ee7ce3889c880e60a073eaec064e78e3656485c42",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/process-letter/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "process-optimization": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c841ba67c200d82f4e86522001e64c4c50f3de9d00a52c3e7eb6d9420fed71dc",
+      "installMode": "copy",
+      "skillPath": "operations/skills/process-optimization/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "product-brainstorming": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "df85d15cad06b5755e7bd9c77e57ff215c62047d0fcb160ac7fcc2d169eb3407",
+      "installMode": "copy",
+      "skillPath": "product-management/skills/product-brainstorming/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "project-artifact": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "22c1295467ba8a600e2227f7c668d87d6af95a618ae83d06b6b56fa177604b1e",
+      "installMode": "copy",
+      "skillPath": "plugins/project-artifact/skills/project-artifact/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "proposal-builder": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "eb9f2773357fddce7f0c0515fa2e50dfbe470907611f67983b271d14b93c8936",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/proposal-builder/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "prospect": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "737620ca3d8ce234fdab7e7f7eebab9c7a82d702debcd789226d675ae91bba17",
+      "installMode": "copy",
+      "skillPath": "partner-built/apollo/skills/prospect/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "reactivate": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "59f8e245d89fff1dda172ba9ca63b61b612e0c9a6b6a4fe01ebded6ac049fe08",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/reactivate/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "receipts": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "04cdaa0776bf59b3a933d0dc2d94aaf0e55f407c1c3f8df418f4900eff623912",
+      "installMode": "copy",
+      "skillPath": "plugins/receipts/skills/receipts/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "reconciliation": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "940db43d654b59fe6196bcd629bdc24c8a227a4aa2040ffeaacc7a3b76305e99",
+      "installMode": "copy",
+      "skillPath": "finance/skills/reconciliation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "recruiting-pipeline": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "caef048443407da4880352133da1991f358b8efa8f04cd6e8fa3f318cf93d0c8",
+      "installMode": "copy",
+      "skillPath": "human-resources/skills/recruiting-pipeline/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "renewal-radar": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "3177fd3cf3a46d7364b246d1f782ed042ac972cba34b968db01d741234bbb2c3",
+      "installMode": "copy",
+      "skillPath": "sales/skills/renewal-radar/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "rep-context": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "88c683fd2b95e744dd9dcd98f4c818dc4ec83057a6f94a6ea08f9f6616330473",
+      "installMode": "copy",
+      "skillPath": "sales/skills/rep-context/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "report-builder": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ac126a067ef208c74ab128c5931ac074f265ff40c98fd4da1f2e2491f2ba818f",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/report-builder/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "report-pack": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a28cb5b9eeac179d4379a22a80fd7253bfd5aed9180996ea41afef7d0e8e3493",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/report-pack/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "research-synthesis": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9af6f31333e24665fedf84dae44d8fa3a753ba664beafada92b9bfd1133b4396",
+      "installMode": "copy",
+      "skillPath": "design/skills/research-synthesis/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "restock": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "42148adae991392722e7d32a85ff6a2ffe79b53e7da50746e3c820d0753555c2",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/restock/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "returns-analysis": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "41271d7d5bc084ffa266beb68f0b5d7cc259ba8f93408cfd8d07c7ca2ad05716",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/returns-analysis/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "review-contract": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "20b1a6a1ad611365f5f9465688535ed9f8416d4193b56e50a30c1a9177483142",
+      "installMode": "copy",
+      "skillPath": "legal/skills/review-contract/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "review-reputation": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ce0b502c99fff8ae8e366d5074a6003ff24137377a91e93e750f6d968b3f4147",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/review-reputation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "risk-assessment": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9e4c1f789962d8cfd355037f03ad94f9579d9e729254c211ac39c5a5434cfab2",
+      "installMode": "copy",
+      "skillPath": "operations/skills/risk-assessment/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "rivet-sdk": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "12649b9067b42beb7ff6d0ec4fe242abf9f909316f145eba3d661cff2159d9df",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/rivet-sdk/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "roadmap-update": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "98d3afc3a322f9d6f18724f74e6cdc6fa594996eaeef4c7e5c492f051bf4b5b5",
+      "installMode": "copy",
+      "skillPath": "product-management/skills/roadmap-update/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "roi-attribution": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5c8e2b41e543ea1e3e8bca64b29f0ca3128816e57d95f08992e6dedaf03367c2",
+      "installMode": "copy",
+      "skillPath": "partner-built/common-room/skills/roi-attribution/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "roll-forward": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "860d7e02ca0f0ac6c938fe67652c49a8076d52d324550a6a7ce857c802e4ff06",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/fund-admin/skills/roll-forward/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "route-lead": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5791c6a4cbfcbe45b30cd853b32cfecc109e835bdfaa413ebd8a0d866072250d",
+      "installMode": "copy",
+      "skillPath": "sales/skills/route-lead/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "routines": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "f1a783ca58a3b254d19f14fdef76a71e616c34bae920c170e7126f9bcc30860a",
+      "installMode": "copy",
+      "skillPath": "plugins/champion-kit/skills/routines/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "runbook": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ff644d95e8a54f32169236b229e01402574f469055d5aad11963c50a340eb979",
+      "installMode": "copy",
+      "skillPath": "operations/skills/runbook/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "schedule-meeting": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "357f9ce32c0b64bf4ec185944c58e32091db303eed63aa1203ce0e0a697e8f46",
+      "installMode": "copy",
+      "skillPath": "sales/skills/schedule-meeting/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "scientific-problem-selection": {
+      "commit": "1d57d6e000365c9b15a8b8934a0d8fbe2f55b0de",
+      "computedHash": "16ba20d3596ae8f0cb6357feebd5d36d0e13b25a6deabb818d8215f94a372788",
+      "installMode": "copy",
+      "skillPath": "scientific-problem-selection/SKILL.md",
+      "source": "anthropics/life-sciences",
+      "sourceType": "github"
+    },
+    "scribe": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "1a76f8f777433c9d12e5880677d4b0e09dce0aa7739b21428860c9e02181b866",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/scribe/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "scvi-tools": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "8f79b6431a719dbd8bba0765d8481200e5556940f50054901819e3c3b9f2f9af",
+      "installMode": "copy",
+      "skillPath": "bio-research/skills/scvi-tools/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "search": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c2bd5fdfca19174bbac753739444e38e3cbd071ab2977cf7c246c36194e88602",
+      "installMode": "copy",
+      "skillPath": "enterprise-search/skills/search/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "search-strategy": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "dd0db2b1e9249312214920d78130fdc30e7122652112d2abb42437359f856d3a",
+      "installMode": "copy",
+      "skillPath": "enterprise-search/skills/search-strategy/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "sector-overview": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "a3ee6e076af4845052248e13765ec1e18a9230242154f97a8c38e81975f36be9",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/sector-overview/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "seo-ai-visibility": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "2cdc82688dfe10f355beb3796695653ce539af5cb9a25cd4cb5cafe43ee087b3",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/seo-ai-visibility/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "20f87f873270dfe81eed207ed5773d8321b5864d797c7bd1312f95181f128a46",
+      "installMode": "copy",
+      "skillPath": "marketing/skills/seo-audit/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "sequence-load": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b021f25b908acf3f40280468f4f9d8e755b9d77a33011096e37290e2a3046756",
+      "installMode": "copy",
+      "skillPath": "partner-built/apollo/skills/sequence-load/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "session-report": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "f0ea6d40c00700c23b56618317af0cf82996ab367a173c061db5808eb44c143e",
+      "installMode": "copy",
+      "skillPath": "plugins/session-report/skills/session-report/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "setup": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "4a67664661fc6c9245f621b1bb89b46622587d640ada366e501d21be901e5ec4",
+      "installMode": "copy",
+      "skillPath": "sales/skills/setup/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "setup-zoom-mcp": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "f80cf6a39af23722a4b09ce9427d6dea0214ed491fb1497c82f9c8922591d61a",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/setup-zoom-mcp/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "setup-zoom-oauth": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "3b7f4c65276cfaf71e1a0741bbb622818f547b5c59a78698dc1f039862529d38",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/setup-zoom-oauth/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "setup-zoom-webhooks": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5609b9eda8e4573ab0eb828c3e92532e080f52a7a248a7c9dd635ad8a7ff3620",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/webhooks/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "setup-zoom-websockets": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "3c1dabff1f783d435168d7c46707c0762213408862b889b1c955c3ca54ea7b7d",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/websockets/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "siege": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "9db8f1aa6756f9c9182dca1876d9716dfc574c5f4d0840f9656c61afbb254b30",
+      "installMode": "copy",
+      "skillPath": "plugins/math-proof/skills/siege/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "signature-request": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "6921a577bc42cfc925e7fb176b050c86e534eb81359b284749f41d31b0f345a5",
+      "installMode": "copy",
+      "skillPath": "legal/skills/signature-request/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "single-cell-rna-qc": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "69fab553f98aa378a22dc316de004aab3cb669df11b69ce395d9a86e833ac0d1",
+      "installMode": "copy",
+      "skillPath": "bio-research/skills/single-cell-rna-qc/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "skill-creator": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "5f2e0eaf04da49c61a0eb35f3e1584a5a67555d330f6fa4bdd62bd887310068a",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/skill-creator/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "skill-development": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "83f1396b450b2556b2be15e9fae701e89209683d9f346e6b49c300761177fd5c",
+      "installMode": "copy",
+      "skillPath": "plugins/plugin-dev/skills/skill-development/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "slack-gif-creator": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "25581243f719e75121f9051ec671e810e53375fe648a6362d673d6bfbbe9d479",
+      "installMode": "copy",
+      "skillPath": "skills/slack-gif-creator/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "slack-messaging": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "bb4369991bd8c26cb58209312bd37722f0edf38748499a9f6254fbc6b24fa3fa",
+      "installMode": "copy",
+      "skillPath": "partner-built/slack/skills/slack-messaging/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "slack-search": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0031f126f5bf123c0539b8f33a4c91051f73a359f1c22bebad9fd08a0505338e",
+      "installMode": "copy",
+      "skillPath": "partner-built/slack/skills/slack-search/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "smb-onboard": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "5efb73c5d80915d74c85e0e35e763815cb765f9146320b70ac8b8df208caa65e",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/smb-onboard/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "smb-router": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "f52710b94930f82e915fc96a5954acd3e5707cc601a0f8bdbba32a2db02ad22c",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/smb-router/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "social-content-engine": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0c80366e2141fee43c296db5d60780a669cb1c97019ca9e0abe8694bcce7a019",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/social-content-engine/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "solo": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "e6efd94ae581fb0b5c753579ef454a3c31cb7650ad879ae787dec5b45db26b2f",
+      "installMode": "copy",
+      "skillPath": "plugins/math-proof/skills/solo/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "source-management": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b6d2155e4ca240ed54a001d25601085e96d4c957bd65769364ad7fb3f3e227f0",
+      "installMode": "copy",
+      "skillPath": "enterprise-search/skills/source-management/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "sox-testing": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "fd400a8761de3cfec8d54ebf3c22aaedc3ce11bbed0199e12ababf9fc3b2ed8a",
+      "installMode": "copy",
+      "skillPath": "finance/skills/sox-testing/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "speed-to-lead": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "611f40b05abaf217da79cd4e0710f2250ac8a491cf66f12ed5590f6412c9d1b2",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/speed-to-lead/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "sprint-planning": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "51dd6bf12a8e7f0867410f144e1d208469a1b1bbb7ee753f4e489f20904c2beb",
+      "installMode": "copy",
+      "skillPath": "product-management/skills/sprint-planning/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "sql-queries": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b466ccfeda5f2b46338652bf0994ff8f6938bc1743cf18d65cb6cb42f7551429",
+      "installMode": "copy",
+      "skillPath": "data/skills/sql-queries/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "stakeholder-map": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "1bbbd4222d6153a3944650a5c229708baf273fe13a94f46b902519fd9a617b1e",
+      "installMode": "copy",
+      "skillPath": "sales/skills/stakeholder-map/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "stakeholder-update": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "34ad9f0b7fe8e12488742126b52cca2a4977ed8441752bf6d058f0bc9acb9cf3",
+      "installMode": "copy",
+      "skillPath": "product-management/skills/stakeholder-update/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "standup": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "569e4dc546afeaf765db6baf29cd4d40eb5fb3ef5cb0f6c10b5c786c4b4e20f9",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/standup/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "start": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "556c9b6d696f9ab3860547e8a2cc1bc44ac9fcb96e64b7127c023effae9f4f5b",
+      "installMode": "copy",
+      "skillPath": "productivity/skills/start/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "statistical-analysis": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "4242cec3fbadc3d0621935c2d2c31546320aa8447059d529df61b7ceb7fb849d",
+      "installMode": "copy",
+      "skillPath": "data/skills/statistical-analysis/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "status-report": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9427137cc8bf1d5d1b246cffc139fbefc71c2c4c80f73cc6ce2478bed6e39d6e",
+      "installMode": "copy",
+      "skillPath": "operations/skills/status-report/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "swap-curve-strategy": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "4145a637bd3ee10b2642190534389db6263d4c0a852694ee66e219866916ef95",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/lseg/skills/swap-curve-strategy/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "synthesize-research": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "1477780209aa105e4c5187bf19c951c1bc13a72a593d5392761ea727e71cfa11",
+      "installMode": "copy",
+      "skillPath": "product-management/skills/synthesize-research/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "system-design": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "af8f7a393dea88bf9f4a4bc2c799ece207f6988436a7eab1f805e5384948b3fd",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/system-design/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "task-management": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "9aa283f28e19d24e334dc6bdeb3221f165a12c4bb7392bfa83c6b4b4b7d1253c",
+      "installMode": "copy",
+      "skillPath": "productivity/skills/task-management/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "tax-prep": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "176c67e23951945975b65e06f8547d9d70e342316fdb3917b5c342e6bfd62878",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/tax-prep/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "tax-season-organizer": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a26c2bf5ae541b5c6604c44cc885418aa55f5fe6c564e757edd2c33b2bb678c9",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/tax-season-organizer/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "team-pipeline": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "91589f86c44b23ca65e0444df97d8f18637edc82b3235687083f14a38883a3e1",
+      "installMode": "copy",
+      "skillPath": "sales/skills/team-pipeline/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "tear-sheet": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "c9e38999980f21596481a167d8a89b25be513a2653780f55c959c956834dbdf0",
+      "installMode": "copy",
+      "skillPath": "plugins/partner-built/spglobal/skills/tear-sheet/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "teaser": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "3d5b4e5a96e8d91b0d4dc4c065b5b4b733fd7389c427d7b684f0101cce24f84e",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/investment-banking/skills/teaser/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "tech-debt": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "2deda1799b063b0acec4f66b4a3f57be882ff33c08405be3093c98705f55e870",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/tech-debt/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "template-skill": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "143ecbef94ad1b41d05d13ed6a1f52a80aef7ae7114d9cfa88a3fdf2f2049754",
+      "installMode": "copy",
+      "skillPath": "template/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "testing-strategy": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "baedd86aacb5771735dd1174d85c7c1e0e8375f4202b4e4ca141b22d5ddcc59f",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/testing-strategy/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "theme-factory": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "f426a07c06316201360be19324f2689c5bd3ab2d1669848c9383c321efa4386f",
+      "installMode": "copy",
+      "skillPath": "skills/theme-factory/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "thesis-tracker": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "e1c73b7f20a759d4f44b7dbf29d759a3760730e379141e241967e1e998a1a530",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/equity-research/skills/thesis-tracker/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "threat-model": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "9c3268dd3859b5a3589cba2618fa8aa615aed0d1570f40ce80b9cc39523c9702",
+      "installMode": "copy",
+      "skillPath": "plugins/claude-security/skills/threat-model/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "ticket-deflector": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "c354cdc98d1498374ac8d87dea1934a31628546a72c9635854ea2c71a5396b0c",
+      "installMode": "copy",
+      "skillPath": "small-business/skills/ticket-deflector/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "ticket-triage": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "1420b923562637728b3d1ffef90708f571e8d7762def0edaff27d771c6250c32",
+      "installMode": "copy",
+      "skillPath": "customer-support/skills/ticket-triage/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "triage-nda": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "708e5672e7afba83168298e06db3cc5b3ee736c7ae6b2eef3ae203adf8fe2a4e",
+      "installMode": "copy",
+      "skillPath": "legal/skills/triage-nda/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "ui-toolkit/web": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "330cdb9620ae5972437764e075409cc5742f0a9da3faae21af0fdc16b3e24ce9",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/ui-toolkit/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "unit-economics": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "1789b488d32c28f851a0f1e0002e1ca582f6d0b2e59afbdb61787ca95988ad6d",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/unit-economics/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "update": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "a453118e50304b462294399348e790699538eaaa7c09fbcaf1eb2d7539dab451",
+      "installMode": "copy",
+      "skillPath": "productivity/skills/update/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "update-opportunity": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "8e5c53b34b2cda720a3021b6ecf67de51d397d531b74eb027c098297a77a4bca",
+      "installMode": "copy",
+      "skillPath": "sales/skills/update-opportunity/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "user-research": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "d178dfb7edc893482f377803d7385cfd4a06c38579cc751cde7c66059d41b797",
+      "installMode": "copy",
+      "skillPath": "design/skills/user-research/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "ux-copy": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "107740b4daeea92f9bed76fb89ad55b7dbe6733af418baeb797e6d577fe6faeb",
+      "installMode": "copy",
+      "skillPath": "design/skills/ux-copy/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "validate-data": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "987f2eed5fcb84cc84f62f3c38636dffffe0356c8b1caa36bd152568987e25c3",
+      "installMode": "copy",
+      "skillPath": "data/skills/validate-data/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "value-creation-plan": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "7e52639a49a8f6c306fec15ad6bea49da6b5cb69d63a20a218411a97369572e4",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/private-equity/skills/value-creation-plan/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "variance-analysis": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "6dc81e8c565df5afb7102b690adfca65878e9ef9d53eacfa7d085ae9d25cfa91",
+      "installMode": "copy",
+      "skillPath": "finance/skills/variance-analysis/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "variance-commentary": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "ebc0c4a85897c83737682490b292be76bcd0c02cc69806ea0292f3c8069dee90",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/fund-admin/skills/variance-commentary/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "vendor-check": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "080017ac541671ca3c048ee2295144ecf7d37da7393aea849123567ae09ec730",
+      "installMode": "copy",
+      "skillPath": "legal/skills/vendor-check/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "vendor-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "7d3e94fbbf2b84f6b28dfc3c61ce2398632d91d34689f042aede9134a6c72e2c",
+      "installMode": "copy",
+      "skillPath": "operations/skills/vendor-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "view-pdf": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "40ec0b364abad8b380985244a5670793bc58bc6fac3c9623b0f4392fadcc93d3",
+      "installMode": "copy",
+      "skillPath": "pdf-viewer/skills/view-pdf/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "watchlist": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "94c02087c09abe02943de1765fcfd636e1dcabc84b79d8671314a4b20e1f55b2",
+      "installMode": "copy",
+      "skillPath": "partner-built/common-room/skills/watchlist/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "web-artifacts-builder": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "7a081b86fd5068d3ca2c4d9c059956634feff65ccbf1c39c3d34a6e5d0971139",
+      "installMode": "copy",
+      "skillPath": "skills/web-artifacts-builder/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "webapp-testing": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
+      "installMode": "copy",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "weekly-prep-brief": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ab202202a361a8bef8080481c9c66fdccab7ef90268387cb28af764270baf49d",
+      "installMode": "copy",
+      "skillPath": "partner-built/common-room/skills/weekly-prep-brief/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "weekly-wrap": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "b87ecea525cd03d1d274863b9545daf7b73fe256305faaf13543fdf3d115eba0",
+      "installMode": "copy",
+      "skillPath": "sales/skills/weekly-wrap/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "win-loss-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "e44ed79e3f712c2e70185537149bf27752c6623ed03e51e62794872bf0f350bc",
+      "installMode": "copy",
+      "skillPath": "sales/skills/win-loss-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "write-query": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "61003e8fe94e9f44de8920f54dbf98c4252153e2c2ac014d7c867d69f02606c4",
+      "installMode": "copy",
+      "skillPath": "data/skills/write-query/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "write-spec": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "0707e60bcc945c0ce1fd843161065a7bcd906552fb26183b1554b0eef3d1d739",
+      "installMode": "copy",
+      "skillPath": "product-management/skills/write-spec/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "writing-hookify-rules": {
+      "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+      "computedHash": "bdb09c28e3385e435541bc0bd0d8e455bc579612b296b9d40e209fdbf3d6029c",
+      "installMode": "copy",
+      "skillPath": "plugins/hookify/skills/writing-rules/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "xlsx": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "5100b54957a73ce2cb55933b224a483793f5f71555a181f287f43f94a9c1e149",
+      "installMode": "copy",
+      "skillPath": "skills/xlsx/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "xlsx-author": {
+      "commit": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "computedHash": "8bbee4619dbc1246b959ed9314bd92c57c9077e7dc2f676db5a5275792c65b49",
+      "installMode": "copy",
+      "skillPath": "plugins/vertical-plugins/financial-analysis/skills/xlsx-author/SKILL.md",
+      "source": "anthropics/financial-services",
+      "sourceType": "github"
+    },
+    "zoom-apps-sdk": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "657783268bff3b0dff8407d4784d60faaa604b216d8518d3ff887642d91c1aae",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/zoom-apps-sdk/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "zoom-cobrowse-sdk": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "ac7280d6dfd2afabc5c43a6216c5682045b6596311958b392748d8907fc1b112",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/cobrowse-sdk/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "zoom-general": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "151afcc07544736886541324343d344cee634af27004c7b395861a60ec6507ad",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/general/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "zoom-mcp": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "db6c107b26874d9cdcc41cd8cef6583728223d173398b5b55003e40d232141e7",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/zoom-mcp/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "zoom-oauth": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "48ab9ca96f8f522e76e38a22687357c0b857b0dd4b036c2c28e20cdf0489f12a",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/oauth/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "zoom-rtms": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "82f9f482bb5245cc652f94bd101eee427828c8f2b3da42469a6585398949dc6e",
+      "installMode": "copy",
+      "skillPath": "partner-built/zoom-plugin/skills/rtms/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

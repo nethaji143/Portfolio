@@ -320,3 +320,22 @@ dialog>.head .ghost{padding:4px 9px}
   .tools button,.tools select{min-height:40px}
   button,.btn{min-height:44px}
 }
+
+/* Phase 3: Money charts and module tiles (web) */
+.heroCard{background:linear-gradient(140deg,#2A2623,#4A3B2E);color:#FDFBF7;border-radius:26px;padding:22px}
+.heroCard .muted{color:#D8CFC2}
+.heroCard .big{color:#FDFBF7}
+.chartCard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.chartBars{display:flex;align-items:flex-end;gap:10px;height:140px;margin-top:14px}
+.chartBars i{flex:1;border-radius:7px 7px 3px 3px;background:var(--chart-1);min-height:6px}
+.chartBars i.good{background:var(--good)}
+.chartBars i.bad{background:var(--bad)}
+.chartLegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.chartLegend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.moduleGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.moduleTile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:left;min-height:88px}
+.moduleTile:hover{background:var(--soft)}
+.moduleTile .value{font-family:var(--serif);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.money,.amount,td.num{font-variant-numeric:tabular-nums}
+.insightCard{background:linear-gradient(140deg,#F6D8C2,#ECD0D5);border-radius:24px;padding:18px;color:#2A2623}
+:root.dark .insightCard{background:linear-gradient(140deg,#4A3B2E,#3D2E33);color:#F3EEE7}

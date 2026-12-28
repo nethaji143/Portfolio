@@ -21,7 +21,7 @@ Status: Implemented direction — the web/PWA uses the Life Planner look with to
 | `--bg` | `#FDFBF7` | Page background |
 | `--card` | `#FFFFFF` | Cards, inputs, buttons, dialogs |
 | `--ink` | `#2A2623` | Main text, active pills/buttons |
-| `--muted` | `#7A716A` | Secondary text, meta, labels |
+| `--muted` | `#6E645C` | Secondary text, meta, labels |
 | `--line` | `#EEE6DC` | Borders, dividers |
 | `--soft` | `#F6F1EA` | Hover, chips, tags, progress track |
 | `--accent` | `#D98E4A` | Focus ring, selected day, sliders |
@@ -36,7 +36,7 @@ Status: Implemented direction — the web/PWA uses the Life Planner look with to
 | `--bg` | `#1C1A18` |
 | `--card` | `#262320` |
 | `--ink` | `#F3EEE7` |
-| `--muted` | `#A99F95` |
+| `--muted` | `#B3A89D` |
 | `--line` | `#3A3530` |
 | `--soft` | `#312D29` |
 
@@ -258,3 +258,18 @@ Minimum touch height 36–40px.
 - [Unified navigation](diagrams/navigation.mmd)
 - [Integrated Life Planner](diagrams/portfolio-life-planner.mmd)
 - [Application architecture](diagrams/portfolio-architecture.mmd)
+
+
+## 13. Cross-platform UI update (28 December 2026)
+
+Implemented in Phase 1–2 commits on `main`:
+
+- Shared design tokens in Flutter (`flutter/lib/core/theme/portfolio_theme.dart`) mirroring the web CSS variables, with light and dark themes following the system setting.
+- Typography: Newsreader display, Inter UI, Noto Serif/Sans Tamil fallbacks. Web loads these fonts; Flutter declares the families with platform fallbacks until font files are bundled.
+- Adaptive shell (`flutter/lib/core/widgets/app_shell.dart`): bottom navigation bar under 700px, navigation rail at 700px and above. Five destinations in the same order everywhere: Home, Plan, Money, Notes, More.
+- Web/PWA: primary navigation becomes a fixed bottom bar under 700px with 44px minimum targets.
+- Home: greeting, dark net-worth hero card from recorded totals, module tiles, quick-add bottom sheet (Task, Money record, Note, Bill reminder).
+- Shared empty-state and error-banner components with retry.
+
+Full plan and remaining phases: `docs/UI-UX-Cross-Platform-Plan.md`.
+Figma file: Portfolio — Cross-Platform UI/UX (Overview screens for iOS, Android, Desktop/Web, plus design tokens board).

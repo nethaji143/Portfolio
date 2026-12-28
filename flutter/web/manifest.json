@@ -3,9 +3,9 @@
     "short_name": "Portfolio",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#f3f5f2",
-    "theme_color": "#315949",
-    "description": "Private family portfolio client",
+    "background_color": "#FAF7F2",
+    "theme_color": "#FAF7F2",
+    "description": "Private family finance and life planner",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

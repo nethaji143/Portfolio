@@ -25,6 +25,7 @@ input[type=color]{width:48px;height:36px;padding:3px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg)}
 .brand{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:0;font:600 20px var(--serif);min-width:0;max-width:100%}
 .brand:hover{background:transparent}
+.brandMark{width:32px;height:32px;display:block;flex:none}
 .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#F0B893,#D9A0A6);color:#2A2623;font:600 16px var(--serif);flex:none}
 #plannerName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(48vw,360px)}
 .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -44,6 +45,7 @@ main#view{display:grid;gap:16px}
 .login{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(1100px 560px at 85% 8%,#f6ede1 0%,transparent 62%),var(--bg)}
 .login-card{width:min(420px,100%);display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px}
 .login-card .brand{font-size:22px}
+.login-card .brandMark{width:40px;height:40px}
 .login-card h1{margin:0;font-size:clamp(30px,6vw,40px)}
 .login-card .eyebrow,.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
 .login-card label{display:grid;gap:4px;font-size:13px;font-weight:600}

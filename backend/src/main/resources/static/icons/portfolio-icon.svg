@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="diamond">
+      <rect x="192" y="192" width="640" height="640" rx="118" transform="rotate(45 512 512)"/>
+    </clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="#FAF7F2"/>
+  <g clip-path="url(#diamond)">
+    <rect x="0" y="0" width="1024" height="1024" fill="#8DA585"/>
+    <polygon points="512,512 512,-180 1204,512" fill="#D98E4A"/>
+    <polygon points="512,512 1204,512 512,1204" fill="#F0B893"/>
+    <polygon points="512,512 512,1204 -180,512" fill="#D9A0A6"/>
+  </g>
+  <g stroke="#FAF7F2" stroke-width="34" stroke-linecap="round">
+    <line x1="512" y1="512" x2="512" y2="180"/>
+    <line x1="512" y1="512" x2="844" y2="512"/>
+    <line x1="512" y1="512" x2="512" y2="844"/>
+    <line x1="512" y1="512" x2="180" y2="512"/>
+  </g>
+  <rect x="455" y="455" width="114" height="114" rx="24" transform="rotate(45 512 512)" fill="#FAF7F2"/>
+</svg>

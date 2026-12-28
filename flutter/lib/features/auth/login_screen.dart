@@ -29,7 +29,11 @@ class LoginScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('◈ Portfolio', style: Theme.of(context).textTheme.headlineMedium),
+              Row(children: [
+                ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/branding/portfolio-icon.png', width: 38, height: 38)),
+                const SizedBox(width: 10),
+                Text('Portfolio', style: Theme.of(context).textTheme.headlineMedium),
+              ]),
               const Text('Private family finance'),
               const SizedBox(height: 24),
               formField(server, 'Private server URL', requiredField: true),

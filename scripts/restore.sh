@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Ensure the script runs under Bash even when invoked as: sh scripts/run.sh
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${PORTFOLIO_BACKUP_KEY_FILE:?Set path to a protected GPG passphrase file}"

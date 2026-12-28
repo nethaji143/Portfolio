@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Ensure the script runs under Bash even when invoked as: sh scripts/run.sh
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 # Stop the deployed Project containers without deleting containers, networks or data volumes.
 set -euo pipefail
 umask 022

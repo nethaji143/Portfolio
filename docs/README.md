@@ -1,6 +1,6 @@
-# Portfolio — file inventory
+# Portfolio — supporting documentation & file inventory
 
-All paths relative to the project root. Start at the [main README](../README.md).
+> The root [`README.md`](../README.md) is the main project document (overview, quick start, configuration, operations, testing). Everything in `docs/` is a supporting configuration/reference document. All paths below are relative to the project root.
 
 | Path | Purpose |
 |---|---|

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Ensure the script runs under Bash even when invoked as: sh scripts/run.sh
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 # Fresh deployment: rebuild the app image, replace old containers, start the stack.
 # The PostgreSQL volume is always preserved. Use "bash scripts/stop.sh" to stop.
 set -euo pipefail
@@ -91,12 +93,18 @@ compose build --pull --no-cache app
 
 echo "Step 2/4: Removing old project containers (database volume is preserved)..."
 compose down --remove-orphans
+# Docker Desktop may release published loopback ports shortly after removal.
+sleep 2
 
 echo "Step 3/4: Starting fresh containers..."
 if ! compose up -d --wait; then
-  echo "Deployment failed while starting services. Recent logs:" >&2
-  compose logs --no-color --tail=80 app db >&2 || true
-  exit 1
+  echo "Start attempt failed; retrying once after allowing ports to be released..." >&2
+  sleep 3
+  if ! compose up -d --wait; then
+    echo "Deployment failed while starting services. Recent logs:" >&2
+    compose logs --no-color --tail=80 app db >&2 || true
+    exit 1
+  fi
 fi
 
 echo "Step 4/4: Verifying application endpoint..."

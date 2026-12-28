@@ -7,7 +7,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 ## Architecture and ownership
 
 - Keep the backend a single Spring Boot 4.2.1 process on Java 17 with PostgreSQL 17 and Spring JDBC. Do not introduce microservices or a separate country-specific service.
-- Keep module boundaries clear: `PortfolioApi` (authentication, legacy entries, membership), `ProfileApi` (profile, permissions, audit, version), `FinanceApi`/`FinanceService`/`FinanceMath` (financial modules and calculations), `WorkbookApi` (XLSX template/export/import), `IntegrationApi` (fixed provider adapters), `NotesApi` (private notes and planner links), `PlannerApi` (legacy planner APIs), `PlannerStateApi` (owner-private unified planner document), `VaultApi` (encrypted vault envelopes) and `SecurityConfig` (API docs plus response headers).
+- Keep module boundaries clear: `Accounts` (authentication, sessions, rate limiting, password hashing, audit/currency/family helpers and admin bootstrap), `AccountApi` (`/api/login`, `/logout`, `/me`, `/members`), `LegacyEntriesApi` (`/api/entries`), `ProfileApi` (profile, permissions, audit, version), `FinanceApi`/`FinanceService`/`FinanceMath` (financial modules and calculations), `WorkbookApi` (XLSX template/export/import), `IntegrationApi` (fixed provider adapters), `NotesApi` (private notes and planner links), `PlannerApi` (legacy planner APIs), `PlannerStateApi` (owner-private unified planner document), `VaultApi` (encrypted vault envelopes), `SecurityConfig` (response headers), `OpenApiConfig` (OpenAPI metadata), `AdminBootstrapConfig` (startup admin bootstrap) and `ApiErrors` (shared error responses), organised under `com.family.portfolio` feature packages.
 - Authorize every read and write on the server from the authenticated bearer session. Owner-scoped queries must never accept an owner ID from the request body. Admin family visibility is read-only for other members' finance data; notes, vault, planner records and connections remain private.
 - Use `BigDecimal`/decimal arithmetic on the Java backend for money and percentage calculations. Keep validation in both Java and the browser/Flutter client, with server validation authoritative. Follow [Business-Rules.md](Business-Rules.md) and [Financial-Formulas.md](Financial-Formulas.md).
 
@@ -36,7 +36,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 - Use the shared helpers in `life-core.js` (`api`, `store`, `t`, page builders) and existing CSS tokens in `life.css`; follow [UI-Design.md](UI-Design.md).
 - Plan/Wellbeing screens persist the per-member planner document through `/api/planner/state`; Study & reports uses the legacy `/api/planner/*` APIs; Notebook uses `/api/notes`; vault uses the Web Crypto implementation in `vault.js` only when enabled.
 - The service worker must not cache API responses, pages or credentials. Preserve `/life.html` redirect behavior to `/#today`.
-- Flutter source lives in `flutter/lib/main.dart` with `flutter/pubspec.yaml`; it is source-only. Keep it consistent with API contracts and open the web client for advanced tools. Do not claim native builds or signing unless actually performed.
+- Flutter lives in `flutter/` with feature-first code under `lib/` (`main.dart`, `app/`, `core/`, `features/{auth,home,finance,planner,notes}/`) and committed generated runners for `android`, `ios`, `macos`, `windows` and `web`. Keep dependency versions, labels, API paths, validation and behaviour consistent with the web client and API contracts; do not add state-management packages without approval. Advanced tools open in the web client. Validate each platform independently where its toolchain is available, and do not claim native builds or signing unless actually performed.
 
 ## Configuration and secrets
 
@@ -49,9 +49,9 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 
 - Add or update automated tests with behavior changes:
   - JUnit tests in `backend/src/test/java/com/family/portfolio/` (for example `FinanceMathTest`, `PlannerApiTest`, `PlannerStateApiTest`).
-  - API smoke/security coverage in `test/tests/smoke.py`, `test/tests/extended-api.py`, `test/tests/restart-check.py` and browser tests in `test/tests/ui.cjs` or `tests/browser-smoke.cjs` where relevant.
-  - Vault crypto/CSV checks in `test/tests/vault-unit.cjs` when touching vault code.
-- Run focused checks while developing (`mvn -B test` in `backend/`, `node --check` on changed static JS, `node test/tests/vault-unit.cjs`), then the isolated full QA runner `bash test/run-qa.sh` for release-quality validation. Use synthetic data only; the QA runner must never touch the normal application database.
+  - API smoke/security coverage in `test/smoke.py`, `test/extended-api.py`, `test/restart-check.py` and browser tests in `test/ui.cjs` or `test/browser-smoke.cjs` where relevant.
+  - Vault crypto/CSV checks in `test/vault-unit.cjs` when touching vault code.
+- Run focused checks while developing (`mvn -B test` in `backend/`, `node --check` on changed static JS, `node test/vault-unit.cjs`), then the isolated full QA runner `bash test/run-qa.sh` for release-quality validation. Use synthetic data only; the QA runner must never touch the normal application database.
 - Validate Compose files with `docker compose config -q` using the same flags as CI and keep `scripts/*.sh` syntax valid with `bash -n`.
 - Record actual observed results and unresolved/blocked checks in [Testing.md](Testing.md). Never report unexecuted or blocked checks as passed. Treat dependency/container scans, live provider checks, native packaging and independent security review as explicit release gates.
 

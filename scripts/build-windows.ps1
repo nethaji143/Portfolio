@@ -45,7 +45,7 @@ $packageForStore = $PSCmdlet.ParameterSetName -eq 'Store'
 Push-Location $flutterProject
 try {
     if (-not (Test-Path 'windows/CMakeLists.txt')) {
-        Invoke-Checked flutter @('create', '--platforms=windows', '.')
+        throw 'Committed Flutter Windows runner is missing.'
     }
     if ($packageForStore) {
         Invoke-Checked flutter @('pub', 'add', 'dev:msix:3.18.0')

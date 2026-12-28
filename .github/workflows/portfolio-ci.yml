@@ -47,7 +47,7 @@ jobs:
       - name: Vault encryption and CSV tests
         env:
           QA_SOURCE: ${{ github.workspace }}
-        run: node test/tests/vault-unit.cjs
+        run: node test/vault-unit.cjs
 
   docker:
     name: Docker Image Build

@@ -1,0 +1,70 @@
+import 'package:material_ui/material_ui.dart';
+import '../../core/api_client.dart';
+import '../../core/widgets/form_fields.dart';
+import '../auth/login_screen.dart';
+import '../finance/finance_workspace_screen.dart';
+import '../planner/planner_screen.dart';
+import '../notes/notes_screen.dart';
+
+const categories = {'INVESTMENT':'Investments','RECEIVABLE':'Money to receive','PAYABLE':'Money to repay','ASSET':'Other assets'};
+class Home extends StatefulWidget {const Home({super.key});@override State<Home> createState()=>_HomeState();}
+class _HomeState extends State<Home> {
+ final api=Api();final user=TextEditingController();final pass=TextEditingController();late final server=TextEditingController(text:api.base);
+ Map<String,dynamic>? me;List<dynamic> records=[];bool family=false,busy=false;String? error;
+ @override void dispose(){user.dispose();pass.dispose();server.dispose();super.dispose();}
+ void report(Object e){if(mounted)setState(()=>error=e.toString());}
+ Future<void> refresh() async {try{final data=await api.call('/entries?scope=${family?'family':'mine'}');if(mounted)setState(()=>records=data as List<dynamic>);}catch(e){report(e);if(api.token==null&&mounted)setState(()=>me=null);}}
+ Future<void> login() async {
+  if(!server.text.trim().startsWith('https://')){setState(()=>error='Use the HTTPS URL of your private server.');return;}
+  setState(() {busy=true; error=null;});try{api.base=server.text.trim();final data=await api.call('/login',method:'POST',body:{'username':user.text,'password':pass.text});api.token=data['token'];pass.clear();if(mounted)setState(()=>me=Map<String,dynamic>.from(data['member']));await refresh();}catch(e){report(e);}finally{if(mounted)setState(()=>busy=false);}
+ }
+ double sum(String type)=>records.where((e)=>e['kind']==type&&(e['currency']??'INR')=='INR').fold(0.0,(v,e)=>v+double.parse(e['amount'].toString()));
+ String money(double v)=>'INR ${v.toStringAsFixed(2)}';
+ Future<void> edit([Map? item]) async {
+  final title=TextEditingController(text:item?['title']??''),platform=TextEditingController(text:item?['platform']??''),amount=TextEditingController(text:item?['amount']?.toString()??''),invested=TextEditingController(text:item?['invested']?.toString()??''),date=TextEditingController(text:item?['due_date']??''),notes=TextEditingController(text:item?['notes']??'');
+  String type=item?['kind']??'INVESTMENT';bool shared=item?['shared']??false;String? err;bool saving=false;
+  await showDialog(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(title:Text(item==null?'Add record':'Edit record'),content:SizedBox(width:420,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+   DropdownButtonFormField<String>(initialValue:type,items:categories.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>update(()=>type=v!)),
+   formField(title,'Name',requiredField:true),formField(platform,'Platform / person'),formField(amount,'Current / outstanding value',numeric:true,requiredField:true),formField(invested,'Original investment (optional)',numeric:true),formField(date,'Due date (YYYY-MM-DD, optional)'),formField(notes,'Notes'),
+   CheckboxListTile(value:shared,onChanged:(v)=>update(()=>shared=v??false),title:const Text('Legacy sharing marker')),if(err!=null)Text(err!,style:const TextStyle(color:Colors.red))
+  ]))),actions:[
+   TextButton(onPressed:saving?null:()=>Navigator.pop(ctx),child:const Text('Cancel')),
+   if(item!=null)TextButton(onPressed:saving?null:()async{final yes=await showDialog<bool>(context:ctx,builder:(c)=>AlertDialog(title:const Text('Delete this record?'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),TextButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Delete'))]));if(!ctx.mounted||yes!=true)return;update(()=>saving=true);try{await api.call('/entries/${item['id']}',method:'DELETE');if(ctx.mounted)Navigator.pop(ctx);}catch(e){if(ctx.mounted)update(() {err=e.toString(); saving=false;});}},child:const Text('Delete')),
+   FilledButton(onPressed:saving?null:()async{update(()=>saving=true);try{await api.call(item==null?'/entries':'/entries/${item['id']}',method:item==null?'POST':'PUT',body:{'kind':type,'title':title.text,'platform':platform.text,'amount':amount.text,'invested':invested.text.isEmpty?null:invested.text,'dueDate':date.text.isEmpty?null:date.text,'notes':notes.text,'shared':shared});if(ctx.mounted)Navigator.pop(ctx);}catch(e){if(ctx.mounted)update(() {err=e.toString(); saving=false;});}},child:const Text('Save'))
+  ])));
+  for(final c in [title,platform,amount,invested,date,notes]){c.dispose();}await refresh();
+ }
+ Future<void> members() async {
+  try{final data=await api.call('/members');if(!mounted)return;final name=TextEditingController(),username=TextEditingController(),password=TextEditingController();String? err;
+  await showDialog(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,set)=>AlertDialog(title:const Text('Family members'),content:SizedBox(width:400,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[for(final m in data)ListTile(title:Text(m['display_name']),subtitle:Text(m['username'])),if(me?['admin']==true)...[const Divider(),formField(name,'Display name',requiredField:true),formField(username,'Username',requiredField:true),formField(password,'Password (12+ characters)',secret:true,requiredField:true)],if(err!=null)Text(err!)]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close')),if(me?['admin']==true)FilledButton(onPressed:()async{try{await api.call('/members',method:'POST',body:{'name':name.text,'username':username.text,'password':password.text});if(ctx.mounted)Navigator.pop(ctx);}catch(e){if(ctx.mounted)set(()=>err=e.toString());}},child:const Text('Create member'))])));
+  name.dispose();username.dispose();password.dispose();
+  }catch(e){report(e);}
+ }
+ Future<void> openNotes() async {
+  await Navigator.of(context).push<void>(
+   MaterialPageRoute(builder: (_) => NotesPage(api: api)),
+  );
+  if (mounted && api.token == null) {
+   setState(() {
+    me = null;
+    records = [];
+    error = 'Session expired. Sign in again.';
+   });
+  }
+ }
+ Widget metric(String label,double value,{bool primary=false})=>Expanded(child:Card(color:primary?const Color(0xff173a30):null,child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,style:TextStyle(color:primary?Colors.white70:null)),const SizedBox(height:10),Text(money(value),style:TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:primary?Colors.white:null))]))));
+ @override Widget build(BuildContext context){
+  if(me==null)return LoginScreen(server:server,user:user,password:pass,busy:busy,error:error,onLogin:login);
+  return Scaffold(appBar:AppBar(title:const Text('Portfolio 0.5.0'),actions:[IconButton(tooltip:'Financial modules',onPressed:()async{await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FinanceWorkspace(api:api,owner:me!['id'])));if(mounted)await refresh();},icon:const Icon(Icons.account_balance_wallet_outlined)),IconButton(tooltip:'Life Planner',onPressed:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>PlannerPage(api:api))),icon:const Icon(Icons.calendar_month_outlined)),IconButton(tooltip:'Notes',onPressed:openNotes,icon:const Icon(Icons.notes)),IconButton(tooltip:'Members',onPressed:members,icon:const Icon(Icons.group_outlined)),IconButton(tooltip:'Sign out',onPressed:()async{try{await api.call('/logout',method:'POST');}catch(_){}api.token=null;if(mounted)setState(() {me=null; records=[]; error=null;});},icon:const Icon(Icons.logout))]),floatingActionButton:FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('Add record')),body:RefreshIndicator(onRefresh:refresh,child:ListView(padding:const EdgeInsets.all(16),children:[
+   Text('Welcome, ${me!['name']}',style:Theme.of(context).textTheme.headlineMedium),
+   const SizedBox(height:12),SegmentedButton<bool>(segments:const [ButtonSegment(value:false,label:Text('My portfolio')),ButtonSegment(value:true,label:Text('Family portfolio'))],selected:{family},onSelectionChanged:(v){setState(()=>family=v.first);refresh();}),
+   const SizedBox(height:12),Row(children:[metric('Legacy INR subtotal',sum('INVESTMENT')+sum('ASSET')+sum('RECEIVABLE')-sum('PAYABLE'),primary:true)]),
+   Row(children:[metric('Investments',sum('INVESTMENT')),metric('To receive',sum('RECEIVABLE'))]),Row(children:[metric('To repay',sum('PAYABLE')),metric('Other assets',sum('ASSET'))]),
+   const SizedBox(height:20),Text('Records',style:Theme.of(context).textTheme.titleLarge),
+   if(records.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Text('No records yet. Add one to get started.')),
+   if(error!=null)Text(error!,style:const TextStyle(color:Colors.red)),
+   for(final item in records)Card(child:ListTile(title:Text(item['title']),subtitle:Text('${categories[item['kind']]} · ${item['owner_name']} · ${item['platform']}'),trailing:Text('${item['currency']??'INR'} ${double.parse(item['amount'].toString()).toStringAsFixed(2)}'),onTap:item['owner_id']==me!['id']?()=>edit(item):null)),
+   const SizedBox(height:80)
+  ])));
+ }
+}

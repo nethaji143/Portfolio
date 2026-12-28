@@ -44,7 +44,7 @@ finish(){
   fi
   docker image rm "$QA_PROJECT-app:qa" "$QA_PROJECT-builder:qa" >/dev/null 2>&1 || true
   rm -rf "$QA_PRIVATE"
-  python3 "$HERE/tests/report.py" "$QA_OUTPUT" || true
+  python3 "$HERE/report.py" "$QA_OUTPUT" || true
   python3 - "$QA_OUTPUT" <<'PYZIP'
 import pathlib,sys,zipfile
 folder=pathlib.Path(sys.argv[1])
@@ -68,15 +68,15 @@ echo "The normal app on port 8080 is not used. QA will be deleted at the end."
 launched=1
 if ! dc up -d --wait db >"$QA_OUTPUT/db-start.log" 2>&1; then record "Start isolated PostgreSQL" FAIL db-start.log; exit 1; fi
 record "Start isolated PostgreSQL" PASS db-start.log
-if ! { dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/tests/fixtures/v0.2-schema.sql" && dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/tests/fixtures/v0.2-dummy-rows.sql"; } >"$QA_OUTPUT/seed.log" 2>&1; then record "Seed synthetic v0.2 schema" FAIL seed.log; exit 1; fi
+if ! { dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/fixtures/v0.2-schema.sql" && dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/fixtures/v0.2-dummy-rows.sql"; } >"$QA_OUTPUT/seed.log" 2>&1; then record "Seed synthetic v0.2 schema" FAIL seed.log; exit 1; fi
 record "Seed synthetic v0.2 schema" PASS seed.log
 if ! dc build --pull --no-cache app >"$QA_OUTPUT/build.log" 2>&1; then record "Java 17 Docker Maven build and unit tests" FAIL build.log; exit 1; fi
 record "Java 17 Docker Maven build and unit tests" PASS build.log
 wait_app(){ for i in $(seq 1 90); do if curl -fsS --max-time 2 "$PORTFOLIO_TEST_URL/api/version" >/dev/null 2>&1; then return 0; fi; sleep 2; done; return 1; }
 if ! dc up -d app >"$QA_OUTPUT/app-start.log" 2>&1 || ! wait_app; then record "Start QA app and migrate v0.2 data" FAIL app-start.log; exit 1; fi
 record "Start QA app and migrate v0.2 data" PASS app-start.log
-run "Backend smoke (migration, formulas, workbook, Swagger)" smoke.log python3 "$HERE/tests/smoke.py"
-run "Vault crypto and CSV functions" vault-functions.log node "$HERE/tests/vault-unit.cjs"
+run "Backend smoke (migration, formulas, workbook, Swagger)" smoke.log python3 "$HERE/smoke.py"
+run "Vault crypto and CSV functions" vault-functions.log node "$HERE/vault-unit.cjs"
 # Dedicated Playwright install. No global package install; disposable browser contexts only.
 if npm install --prefix "$QA_PRIVATE/pw" --no-audit --no-fund playwright@1.62.1 >"$QA_OUTPUT/playwright-install.log" 2>&1; then
   export PLAYWRIGHT_MODULE="$QA_PRIVATE/pw/node_modules/playwright"
@@ -84,13 +84,13 @@ if npm install --prefix "$QA_PRIVATE/pw" --no-audit --no-fund playwright@1.62.1 
   for browser in chromium webkit; do
     if "$QA_PRIVATE/pw/node_modules/.bin/playwright" install "$browser" >"$QA_OUTPUT/$browser-install.log" 2>&1; then
       record "$browser browser install" PASS "$browser-install.log"
-      run "$browser browser UI tests" "$browser-ui.log" node "$HERE/tests/ui.cjs" "$browser"
+      run "$browser browser UI tests" "$browser-ui.log" node "$HERE/ui.cjs" "$browser"
     else record "$browser browser UI tests" BLOCKED "$browser-install.log"; fi
   done
 else record "Browser UI tests" BLOCKED playwright-install.log; fi
 # Reset login throttle from prior browser scenarios only in the disposable app.
 if dc restart app >"$QA_OUTPUT/restart-before-api.log" 2>&1 && wait_app; then
-  run "Extended API security and access-control tests" extended-api.log python3 "$HERE/tests/extended-api.py"
+  run "Extended API security and access-control tests" extended-api.log python3 "$HERE/extended-api.py"
 else record "Extended API security and access-control tests" BLOCKED restart-before-api.log; fi
 # Only inspect synthetic test data. Do not print password hashes, envelopes or tokens.
 storage(){
@@ -108,7 +108,7 @@ SQL
 }
 run "PostgreSQL security storage assertions" storage.log storage
 if [ -s "$QA_PRIVATE/restart-token" ] && dc restart app >"$QA_OUTPUT/restart.log" 2>&1 && wait_app; then
-  run "Restart token invalidation and persisted data" restart-check.log python3 "$HERE/tests/restart-check.py"
+  run "Restart token invalidation and persisted data" restart-check.log python3 "$HERE/restart-check.py"
 else record "Restart token invalidation and persisted data" BLOCKED restart.log; fi
 backup_restore(){
   local dump="$QA_PRIVATE/backup.dump" restore='portfolio_qa_restore'
@@ -133,7 +133,7 @@ if ! command -v gpg >/dev/null; then record "Encrypted backup round trip" BLOCKE
 # Resolve the actual Maven tree in the Java 17 builder; query OSV. No project/source changes.
 if docker build --pull --target build -t "$QA_PROJECT-builder:qa" "$QA_SOURCE/backend" >"$QA_OUTPUT/builder.log" 2>&1 &&
    docker run --rm "$QA_PROJECT-builder:qa" mvn -B -Dstyle.color=never dependency:tree >"$QA_OUTPUT/maven-tree.log" 2>&1; then
-  run "Resolved Maven dependency advisory scan (OSV)" dependency-scan.log python3 "$HERE/tests/osv.py"
+  run "Resolved Maven dependency advisory scan (OSV)" dependency-scan.log python3 "$HERE/osv.py"
 else record "Resolved Maven dependency advisory scan (OSV)" BLOCKED maven-tree.log; fi
 if command -v trivy >/dev/null; then
   run "Container image vulnerability scan" container-scan.log trivy image --exit-code 1 --severity HIGH,CRITICAL "$QA_PROJECT-app:qa"

@@ -179,29 +179,18 @@ jobs:
           git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter-sdk"
           echo "$RUNNER_TEMP/flutter-sdk/bin" >> "$GITHUB_PATH"
 
-      - name: Analyze actual application source
+      - name: Analyze and test committed Flutter project
         working-directory: flutter
         run: |
           flutter --version
           flutter config --no-analytics
           flutter pub get
           flutter analyze
+          flutter test
 
       - name: Compile Flutter web client
-        shell: bash
+        working-directory: flutter
         run: |
-          # v0.3.1 is source-only for Flutter. Generate web scaffolding
-          # in a temporary project, then compile the actual shipped code.
-          project="$RUNNER_TEMP/portfolio-flutter-web"
-          flutter create --no-pub --platforms=web --project-name family_portfolio --org com.portfolio.qa "$project"
-          rm -rf "$project/lib"
-          cp -R "$GITHUB_WORKSPACE/flutter/lib" "$project/lib"
-          cp "$GITHUB_WORKSPACE/flutter/pubspec.yaml" "$project/pubspec.yaml"
-          if [ -f "$GITHUB_WORKSPACE/flutter/pubspec.lock" ]; then
-            cp "$GITHUB_WORKSPACE/flutter/pubspec.lock" "$project/pubspec.lock"
-          fi
-          cd "$project"
-          flutter pub get
           flutter build web --release --dart-define=PORTFOLIO_URL=https://portfolio.example.invalid
           test -f build/web/index.html
           test -f build/web/main.dart.js
@@ -210,6 +199,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: portfolio-flutter-web-ci-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/portfolio-flutter-web/build/web/
+          path: flutter/build/web/
           if-no-files-found: error
           retention-days: 14

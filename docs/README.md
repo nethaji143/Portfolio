@@ -69,15 +69,14 @@ The root [`README.md`](../README.md) is the project overview (quick start, confi
 | `.env.example` | Environment variable template with placeholders only |
 | `compose.yaml`, `compose.override.yaml`, `compose.prod.yaml` | Base, development and production Compose configurations |
 | `backend/Dockerfile`, `backend/.dockerignore`, `backend/pom.xml` | Backend image, Docker context exclusions and Maven build |
-| `backend/src/main/java/com/family/portfolio/` | Spring Boot controllers, services, security and configuration |
+| `backend/src/main/java/com/family/portfolio/` | Root `PortfolioApplication`; `config/`, `shared/`, `account/`, `profile/`, `finance/`, `notes/`, `planner/`, `vault/`, `integrations/` and `workbooks/` feature packages |
 | `backend/src/main/resources/application.properties` | Runtime configuration defaults |
 | `backend/src/main/resources/schema.sql` | Authoritative additive PostgreSQL DDL |
 | `backend/src/main/resources/static/` | Unified web/PWA shell, styles, scripts, manifest and icons |
-| `backend/src/test/java/com/family/portfolio/` | JUnit tests (`FinanceMathTest`, `PlannerApiTest`, `PlannerStateApiTest`) |
-| `flutter/` | Flutter client source (`pubspec.yaml`, `lib/main.dart`) |
+| `backend/src/test/java/com/family/portfolio/` | JUnit tests in `finance/FinanceMathTest` and `planner/{PlannerApiTest,PlannerStateApiTest}` |
+| `flutter/` | Flutter client (`pubspec.yaml`, `pubspec.lock`, `.metadata`, feature-first `lib/`, `test/`, and committed `android/`, `ios/`, `macos/`, `windows/`, `web/` runners) |
 | `scripts/` | Deployment, stop, encrypted backup/restore and Windows packaging scripts |
-| `test/` | Isolated QA runner, QA Compose file, fixtures and browser/API/vault tests |
-| `tests/` | Standalone smoke and browser smoke checks plus legacy fixtures |
+| `test/` | Isolated QA runner, QA Compose file, `fixtures/`, browser/API/vault scripts and `browser-smoke.cjs` |
 | `.github/workflows/` | Basic CI and Advanced QA workflows |
 
 ## Historical and removed documents

@@ -1,6 +1,6 @@
 # Portfolio 0.5.0 — family finance & life workspace
 
-Self-hosted personal/family finance manager and Life Planner with a unified, installable responsive web/PWA shell, Java/Spring Boot API, PostgreSQL 17 database and Flutter client source.
+Self-hosted personal/family finance manager and Life Planner with a unified, installable responsive web/PWA shell, Java/Spring Boot API, PostgreSQL 17 database and a feature-first Flutter client with committed runners for Android, iOS, macOS, Windows and web.
 
 > **README.md is the project overview.** The complete documentation index is [`docs/README.md`](docs/README.md). Business rules live in one place: [`docs/Business-Rules.md`](docs/Business-Rules.md). Read the business rules and [`docs/Development-Standards.md`](docs/Development-Standards.md) before any implementation.
 
@@ -44,7 +44,7 @@ Self-hosted personal/family finance manager and Life Planner with a unified, ins
 - Versioned additive SQL changes applied at startup (`schema_releases`, releases `0.3.0`, `0.3.1`, `0.4.0`, `0.5.0`, `0.6.0`).
 - In-memory bearer session authentication (8 hours/restart), PBKDF2 password hashing, login throttling, audit events, security headers and server-side secret encryption.
 - Docker images built from `backend/Dockerfile`; separate development and production Compose configurations; isolated QA runner.
-- Flutter source for manual finance/profile/dashboard, legacy records, Notes and a basic Life Planner screen; advanced tools open in the web client. Native builds, signing and device testing are not verified in this repository.
+- Flutter feature-first client (`flutter/lib/app`, `flutter/lib/core`, `flutter/lib/features/{auth,home,finance,planner,notes}`) for manual finance/profile/dashboard, legacy records, Notes and a basic Life Planner screen, with committed generated runners for `android`, `ios`, `macos`, `windows` and `web`. Advanced tools open in the web client. Platform build validation is recorded in [Testing](docs/Testing.md); signing identities and store metadata are intentionally not committed.
 
 ---
 
@@ -156,7 +156,7 @@ bash test/run-qa.sh
 cd backend && mvn -B test
 
 # Vault crypto/CSV unit checks
-QA_SOURCE="$PWD" node test/tests/vault-unit.cjs
+QA_SOURCE="$PWD" node test/vault-unit.cjs
 ```
 
 - The QA runner is isolated from the normal app/DB, cleans up its disposable containers and writes HTML/JSON/log results under `test/results/`.
@@ -179,10 +179,19 @@ Portfolio/
 │   ├── .dockerignore          Excludes build/IDE artifacts from Docker context
 │   ├── pom.xml                Maven dependencies and version
 │   └── src/
-│       ├── main/java/         Spring Boot APIs and services
+│       ├── main/java/         Spring Boot feature packages and shared helpers
 │       ├── main/resources/    application.properties, schema.sql, static PWA
-│       └── test/java/         JUnit tests
-├── flutter/                   Flutter client source (pubspec.yaml, lib/)
+│       └── test/java/         JUnit tests (finance, planner)
+├── flutter/
+│   ├── lib/
+│   │   ├── main.dart          App entry point
+│   │   ├── app/               Theme and root app shell
+│   │   ├── core/              API client and shared form widgets
+│   │   └── features/          auth, home, finance, planner, notes screens
+│   ├── android/ ios/ macos/ windows/ web/  Generated platform runners
+│   ├── test/                  Flutter widget tests
+│   ├── pubspec.yaml / pubspec.lock
+│   └── .metadata
 ├── scripts/
 │   ├── run.sh                 Fresh deploy/redeploy (preserves DB volume)
 │   ├── stop.sh                Stop stack (preserves containers/volumes)
@@ -191,8 +200,7 @@ Portfolio/
 │   ├── build-windows.ps1      Windows packaging script
 │   └── README.md              Script usage and overrides
 ├── docs/                      Documentation index, guides, diagrams and mockup
-├── test/                      QA runner, fixtures, browser/API tests, QA Compose
-├── tests/                     Standalone smoke and browser smoke checks
+├── test/                      QA runner, fixtures, browser/API/vault tests, QA Compose
 └── .github/workflows/         CI: Maven tests, vault tests, Docker/Compose validation, advanced QA
 ```
 

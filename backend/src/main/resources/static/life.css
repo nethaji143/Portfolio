@@ -1,8 +1,8 @@
-:root{--bg:#FDFBF7;--card:#fff;--ink:#2A2623;--muted:#7A716A;--line:#EEE6DC;--soft:#F6F1EA;--accent:#D98E4A;--good:#8DA585;--bad:#C05A4A;--water:#8FB8CC;--chart-1:#D98E4A;--chart-2:#8DB6C8;--chart-3:#8DA585;--chart-4:#D9A0A6;--chart-5:#C58B69;--chart-6:#B6A58F;--chart-7:#A8B9A1;--chart-8:#C9BFB4;--serif:Newsreader,"Iowan Old Style",Georgia,serif;color-scheme:light}
-:root.dark{--bg:#1C1A18;--card:#262320;--ink:#F3EEE7;--muted:#A99F95;--line:#3A3530;--soft:#312D29;color-scheme:dark}
+:root{--bg:#FDFBF7;--card:#fff;--ink:#2A2623;--muted:#6E645C;--line:#EEE6DC;--soft:#F6F1EA;--accent:#D98E4A;--good:#8DA585;--bad:#C05A4A;--water:#8FB8CC;--chart-1:#D98E4A;--chart-2:#8DB6C8;--chart-3:#8DA585;--chart-4:#D9A0A6;--chart-5:#C58B69;--chart-6:#B6A58F;--chart-7:#A8B9A1;--chart-8:#C9BFB4;--serif:Newsreader,"Iowan Old Style",Georgia,"Noto Serif Tamil",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Tamil",sans-serif;color-scheme:light}
+:root.dark{--bg:#1C1A18;--card:#262320;--ink:#F3EEE7;--muted:#B3A89D;--line:#3A3530;--soft:#312D29;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);padding-bottom:40px}
 h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.2}
 h1{font-size:clamp(28px,5vw,42px)}h2{font-size:21px}h3{font-size:16px}
 p{margin:4px 0}
@@ -308,4 +308,15 @@ dialog>.head .ghost{padding:4px 9px}
   .login{padding:16px}
   .login-card{padding:22px}
   .toolbar select{flex:1 1 100%}
+}
+
+
+/* Phase 1 shell: bottom navigation on phones, larger targets */
+@media(max-width:700px){
+  body{padding-bottom:96px}
+  #primaryNav{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 12px 32px #2a262322;justify-content:space-around}
+  #primaryNav button{min-height:44px;padding:10px 12px;font-size:13px}
+  #subNav button{min-height:40px;font-size:14px;padding:9px 14px}
+  .tools button,.tools select{min-height:40px}
+  button,.btn{min-height:44px}
 }

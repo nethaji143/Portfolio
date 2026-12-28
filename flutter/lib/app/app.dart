@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/theme/portfolio_theme.dart';
 import '../features/home/home_screen.dart';
 
 class PortfolioApp extends StatelessWidget {
@@ -6,13 +7,11 @@ class PortfolioApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Portfolio',
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff315949)),
-      scaffoldBackgroundColor: const Color(0xfff3f5f2),
-    ),
-    home: const Home(),
-  );
+        title: 'Portfolio',
+        debugShowCheckedModeBanner: false,
+        theme: portfolioTheme(Brightness.light),
+        darkTheme: portfolioTheme(Brightness.dark),
+        themeMode: ThemeMode.system,
+        home: const Home(),
+      );
 }

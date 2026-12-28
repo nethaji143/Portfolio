@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/form_fields.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -34,13 +35,16 @@ class LoginScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text('Portfolio', style: Theme.of(context).textTheme.headlineMedium),
               ]),
-              const Text('Private family finance'),
+              const SizedBox(height:18),
+              Text('Your wealth,\nyour days.',style:Theme.of(context).textTheme.displaySmall),
+              const SizedBox(height:8),
+              Text('Plans, notes and family finance in one calm place.',style:Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 24),
               formField(server, 'Private server URL', requiredField: true),
               formField(user, 'Username', requiredField: true),
               formField(password, 'Password', secret: true, requiredField: true),
               FilledButton(onPressed: busy ? null : onLogin, child: Text(busy ? 'Signing in…' : 'Sign in')),
-              if (error != null) Text(error!),
+              if (error != null) ...[const SizedBox(height:14),PortfolioErrorBanner(message:error!)],
             ],
           ),
         ),

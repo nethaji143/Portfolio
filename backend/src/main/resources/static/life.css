@@ -339,3 +339,16 @@ dialog>.head .ghost{padding:4px 9px}
 .money,.amount,td.num{font-variant-numeric:tabular-nums}
 .insightCard{background:linear-gradient(140deg,#F6D8C2,#ECD0D5);border-radius:24px;padding:18px;color:#2A2623}
 :root.dark .insightCard{background:linear-gradient(140deg,#4A3B2E,#3D2E33);color:#F3EEE7}
+
+
+/* Phase 4-5: calendar, states, accessibility */
+.calendarGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calendarGrid .day{min-height:52px;border-radius:14px;background:var(--soft);padding:8px;font-size:13px}
+.calendarGrid .day.today{background:var(--ink);color:var(--bg);font-weight:700}
+.calendarGrid .day.hasDue{box-shadow:inset 0 -4px 0 var(--accent)}
+.skeleton{border-radius:12px;background:var(--soft);min-height:16px;margin-top:10px}
+.emptyState{text-align:center;padding:28px 16px;color:var(--muted)}
+.errorBanner{background:#C05A4A1c;border:1px solid #C05A4A55;border-radius:16px;padding:13px 15px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(max-width:700px){.calendarGrid .day{min-height:46px;padding:6px}}

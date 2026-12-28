@@ -273,3 +273,6 @@ Implemented in Phase 1–2 commits on `main`:
 
 Full plan and remaining phases: `docs/UI-UX-Cross-Platform-Plan.md`.
 Figma file: Portfolio — Cross-Platform UI/UX (Overview screens for iOS, Android, Desktop/Web, plus design tokens board).
+
+- Phase 3–5 additions: Money bar/donut charts in Flutter, web chart/hero/module-tile styles, login headline parity, Notes empty/error states, calendar and state styles, stronger focus ring and reduced-motion support on web.
+- Remaining verification: bundled Flutter font files, per-platform screenshots, and confirmed green CI/Advanced QA on the UI commits.

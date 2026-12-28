@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/app_shell.dart';
 import '../../core/api_client.dart';
 import 'note_editor_screen.dart';
 
@@ -85,13 +86,19 @@ class _NotesPageState extends State<NotesPage> {
                     onChanged: (value) =>
                         setState(() => query = value.trim().toLowerCase()),
                   ),
-                  if (error != null)
-                    ListTile(
-                      title: Text(error!),
-                      trailing: TextButton(onPressed: loadNotes, child: const Text('Retry')),
-                    ),
+                  if (error != null) ...[
+                    const SizedBox(height: 12),
+                    PortfolioErrorBanner(message: error!, onRetry: loadNotes),
+                  ],
                   if (visible.isEmpty && error == null)
-                    const ListTile(title: Text('No matching notes.')),
+                    PortfolioEmptyState(
+                      message: query.isEmpty
+                          ? 'No notes yet. Write your first note.'
+                          : 'No matching notes.',
+                      icon: Icons.sticky_note_2_outlined,
+                      actionLabel: 'New note',
+                      onAction: () => openEditor(),
+                    ),
                   for (final note in visible)
                     Card(
                       child: ListTile(

@@ -349,6 +349,17 @@ setInterval(() => {
 }, 20000);
 
 /* ---------- wiring ---------- */
+/* Phone header menu: one button shows language, dark mode, settings and sign out. */
+function showMenu(open) {
+  $('topMenu').classList.toggle('open', open);
+  $('menuBtn').setAttribute('aria-expanded', String(open));
+}
+$('menuBtn').onclick = () => showMenu(!$('topMenu').classList.contains('open'));
+document.addEventListener('click', e => {
+  if (e.target.closest('#topMenu button') || !e.target.closest('#topMenu, #menuBtn')) showMenu(false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') showMenu(false); });
+$('lang').addEventListener('change', () => showMenu(false));
 $('vaultDialog').querySelector('.close').onclick = () => $('vaultDialog').close();
 $('lang').onchange = e => { if (Life.data) { Life.data.lang = e.target.value; Life.changed(); } };
 $('darkBtn').onclick = () => { if (Life.data) { Life.data.dark = !Life.data.dark; Life.changed(); } };

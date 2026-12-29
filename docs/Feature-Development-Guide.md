@@ -4,26 +4,29 @@ Use this 15-step workflow for every feature, bug fix, schema change or behavior 
 
 ## Required 15-step workflow
 
-1. **Read the governing rules and relevant docs.** Review [Business-Rules.md](Business-Rules.md), [Development-Standards.md](Development-Standards.md) and the affected module documents (for example [Architecture.md](Architecture.md), [Database.md](Database.md), [Swagger.md](Swagger.md), [Life-Planner.md](Life-Planner.md), [UI-Design.md](UI-Design.md), [Security.md](Security.md) and [Testing.md](Testing.md)).
-2. **Define scope and status.** Write down the user problem, acceptance criteria, out-of-scope items and whether the result is **implemented**, **partial**, **experimental** or **planned**. Check it against [Portfolio-PRD.md](Portfolio-PRD.md) and avoid duplicating or contradicting existing rules.
-3. **Inspect the actual implementation.** Read the relevant Java controllers/services, `schema.sql`, static web files, Flutter source, Compose configuration, scripts and tests before designing changes. Confirm current behavior instead of relying on stale docs.
-4. **Design ownership, permissions and business logic.** Determine which member owns each record, whether admin/family visibility applies (finance only by default), which validation rules apply and which calculations must happen on the Java backend using decimal arithmetic.
-5. **Design the data/migration change.** Keep changes additive and backward compatible in `backend/src/main/resources/schema.sql`; add indexes/constraints as needed and record any schema increment in `schema_releases`. Define backup/upgrade implications and avoid destructive migrations.
-6. **Design the API contract.** Specify method, path, request/response fields, validation, status codes, owner checks and optimistic concurrency where relevant. Add or update Spring annotations (`@Operation`, `@Tag`) so generated OpenAPI stays accurate.
-7. **Implement backend behavior.** Add validation, authorization, calculations and persistence in the appropriate controller/service/API class. Keep errors safe (no stack traces/SQL/secrets), use parameterized JDBC and preserve existing contracts.
-8. **Implement web/PWA UI.** Use the unified shell in `backend/src/main/resources/static/` and the shared `life-core.js` helpers/`life.css` tokens. Keep dynamic text safe, keep the CSP-compatible script structure, and follow [UI-Design.md](UI-Design.md).
-9. **Update Flutter and other clients when applicable.** Keep the feature-first Flutter modules under `flutter/lib/` aligned with API contracts; committed platform runners live under `flutter/{android,ios,macos,windows,web}/`, and advanced workflows open in the web client. Validate each platform independently where its toolchain is available, and do not claim native platform builds or signing unless executed.
-10. **Handle security, privacy and configuration.** Enforce server-side authorization, protect secrets, keep `.env`/keys/backups out of git, document new environment variables safely and verify development/production Compose behavior for deployment changes.
-11. **Add or update automated tests.** Add JUnit tests for backend logic/validation, API smoke/security checks and browser/vault checks as relevant under `test/` (scripts at top level, fixtures in `test/fixtures/`). Use synthetic data only and make failure cases explicit.
-12. **Update documentation and diagrams.** Update all affected docs (including [Business-Rules.md](Business-Rules.md) if rules change, API/Swagger, Database, UI, Life Planner, Security, Deployment, Testing and the docs index). Update Mermaid diagrams under `docs/diagrams/` only where implementation changed, preserving existing valid diagrams and links.
-13. **Run focused verification.** Run backend tests (`cd backend && mvn -B test`), Flutter checks where changing the client (`cd flutter && flutter pub get && flutter analyze && flutter test`), syntax checks (`node --check` on changed static JS), vault checks (`QA_SOURCE="$PWD" node test/vault-unit.cjs` when relevant), and Compose/script checks (`docker compose ... config -q`, `bash -n scripts/*.sh`) as applicable.
-14. **Run and record full validation.** Execute `bash test/run-qa.sh` in an isolated disposable environment when the change affects runtime behavior or release readiness. Review the generated report and record exact observed results, failures and blocked/manual checks in [Testing.md](Testing.md). Never treat unexecuted checks as passed.
-15. **Review and release safely.** Review `git status`/`git diff` for scope, secrets, generated artifacts and unintended deletions; update version/release history and migration notes per the business rules; verify links and diagrams; commit only intended files. Back up before an upgrade and never use `docker compose down -v` on data you want to keep.
+Follow the steps in order.
+
+1. **Read the product requirements.** Read [Portfolio-PRD.md](Portfolio-PRD.md) and the affected module documents. Write down the user problem, acceptance criteria, what is out of scope and whether the result is **implemented**, **partial**, **experimental** or **planned**.
+2. **Read the business rules.** Read [Business-Rules.md](Business-Rules.md).
+3. **Read the development standards.** Read [Development-Standards.md](Development-Standards.md).
+4. **Inspect the architecture and reusable components.** Read [Architecture.md](Architecture.md) and the current source. Reuse existing services and helpers (for example `Accounts` for authentication and audit, `FinanceMath` for calculations, `life-core.js` for web screens) instead of copying logic.
+5. **Identify what is affected.** List the modules, API routes, database tables and integrations that the change touches, and who owns each record.
+6. **Confirm no business rule is broken.** Check the design against every rule, including ownership, family visibility, currency and validation.
+7. **Get product-owner approval for any rule change.** If the change conflicts with a rule or needs a new one, stop and wait for explicit approval. Then update [Business-Rules.md](Business-Rules.md) as part of the same change.
+8. **Implement with the established patterns.** Backend: server-side authorization and validation, decimal calculations, parameterized JDBC, safe error messages, `@Operation`/`@Tag` metadata. Web: follow [UI-Design.md](UI-Design.md), add text as text (`h()`), keep the CSP-compatible script structure. Flutter (`flutter/lib/`): keep it aligned with the same API contracts.
+9. **Add database migrations when the schema changes.** Make additive, idempotent changes in `backend/src/main/resources/schema.sql` and record the release in `schema_releases`. Avoid destructive changes and state the backup and upgrade steps.
+10. **Add unit, integration and regression tests.** JUnit tests in `backend/src/test/java/`, and API, browser or vault checks in `test/`. Use synthetic data and include failure cases.
+11. **Update API documentation.** Update the Spring annotations and [Swagger.md](Swagger.md).
+12. **Update feature and user documentation.** Update [User-Guide.md](User-Guide.md), the module document, [Database.md](Database.md), [Testing.md](Testing.md) and any diagram under `docs/diagrams/` whose subject changed.
+13. **Validate backward compatibility and security.** Check that existing data and clients still work, that one member cannot reach another member's data, and that no secret is added to the repository or logs.
+14. **Run the build and test commands.** As applicable: `cd backend && mvn -B test`; `cd flutter && flutter pub get && flutter analyze && flutter test`; `node --check` on changed JavaScript; `QA_SOURCE="$PWD" node test/vault-unit.cjs`; `docker compose config -q`; `bash -n scripts/*.sh`; and `bash test/run-qa.sh` for runtime or release changes.
+15. **Report what changed and what actually passed.** List the changed files, behaviour and migrations, the commands run with their results, and everything that was blocked or not run. Never present an unexecuted check as passed.
 
 ## AI-agent constraints
 
 In addition to [Development-Standards.md](Development-Standards.md):
 
+- **Do not invent requirements, bypass authorization, duplicate existing business logic or change shared behaviour without approval.**
 - **Follow the governing docs first.** Do not invent business rules inside code, tests or a separate document; update [Business-Rules.md](Business-Rules.md) only when the requested change alters a rule.
 - **Inspect before editing.** Read the authoritative source/schema/config instead of guessing API paths, table columns, version numbers, environment variables or test status.
 - **Do not expand scope silently.** For a documentation-only request, change documentation/diagram files only; do not modify application source, Compose files, scripts or tests.

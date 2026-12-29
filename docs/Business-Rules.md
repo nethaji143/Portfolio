@@ -32,6 +32,17 @@ This file is the single source of truth for Portfolio business rules. Every modu
 24. Modular business boundaries in a single Spring Boot process and PostgreSQL.
 25. Release only after functional, integration, security and target platform checks.
 
+## Compliance and change control
+
+These apply to every person and AI agent working on Portfolio. They add to the numbered rules above and do not replace them.
+
+- Every implemented feature must comply with the rules in this file. The rules apply to all modules, APIs, clients and database changes.
+- Read this file and [Development-Standards.md](Development-Standards.md) before starting any implementation.
+- Do not introduce behaviour that silently conflicts with a rule.
+- If a request or an existing behaviour conflicts with a rule, **stop and ask the product owner for explicit approval** before changing anything. Describe the rule, the conflict and the proposed change.
+- After approval, update this file and the other affected documents in the same change.
+- Do not copy rules into another document. Link to this file.
+
 ## Status and compliance terminology
 
 Use these terms consistently in requirements, documentation and review notes:

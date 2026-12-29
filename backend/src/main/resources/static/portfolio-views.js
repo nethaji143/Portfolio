@@ -24,6 +24,16 @@ const scopeToggle = () => h('div', {className: 'scopeToggle', role: 'group', 'ar
 
 const pretty = name => name.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
 const currencyFormat = (value, currency) => value === null || value === undefined ? 'Not recorded' : moneyC(value, currency);
+const fieldText = (field, value, currency) => {
+  if (field.type === 'money') return moneyC(value, currency);
+  if (field.type === 'boolean') return value === true || value === 'true' ? 'Yes' : 'No';
+  if (field.type === 'date') return fmtDay(value, {day: 'numeric', month: 'short', year: 'numeric'});
+  return String(value);
+};
+const updatedText = value => {
+  const d = new Date(value || '');
+  return isNaN(d) ? '' : 'Updated ' + d.toLocaleDateString(locale(), {day: 'numeric', month: 'short', year: 'numeric'});
+};
 const AMOUNT_KEYS = new Set(['currentValue', 'invested', 'profitLoss', 'estimatedMonthlyPayment', 'estimatedTotalInterest', 'estimatedTotalRepayment', 'projectedMaturityValue']);
 
 function displayCalc(calc, currency) {
@@ -118,15 +128,15 @@ function financeCard(m, item) {
   const owner = Number(item.owner_id) === Number(Life.profile?.id);
   const titleWrap = h('div', {},
     h('h3', {}, item.label),
-    h('small', {className: 'muted'}, [item.provider, item.owner_name, item.currency, item.source].filter(Boolean).join(' · ')));
+    h('small', {className: 'muted'}, [item.provider, item.owner_name, item.currency, item.source === 'MANUAL' ? 'Manual' : item.source].filter(Boolean).join(' · ')));
   const top = h('div', {className: 'head'}, titleWrap, owner ? btn('Edit', () => editFinance(m, item), 'ghost') : null);
   const details = h('div', {className: 'detailsLine'});
   for (const field of m.fields) {
-    if (item.data && item.data[field.key] !== undefined) details.append(h('span', {}, field.label + ': ' + item.data[field.key]));
+    if (item.data && item.data[field.key] !== undefined) details.append(h('span', {}, field.label + ': ' + fieldText(field, item.data[field.key], item.currency)));
   }
   return h('article', {className: 'card financeCard'}, top, details,
     displayCalc(item.calculated, item.currency),
-    h('small', {className: 'muted'}, 'Updated ' + String(item.updated_at || '')));
+    h('small', {className: 'muted'}, updatedText(item.updated_at)));
 }
 
 async function moduleView(key) {

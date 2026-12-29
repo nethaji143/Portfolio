@@ -20,6 +20,7 @@ The root [`README.md`](../README.md) is the project overview (quick start, confi
 | [Architecture](Architecture.md) | Modular monolith, module ownership, request flow, regional settings and deployment model |
 | [Life Planner](Life-Planner.md) | Integrated planner features, unified workspace state API, legacy planner API contract, privacy and limitations |
 | [UI Design](UI-Design.md) | Unified Life-style design specification; static mockup at [`mockups/life-ui-sample.html`](mockups/life-ui-sample.html) |
+| [Cross-platform UI plan](UI-UX-Cross-Platform-Plan.md) | Phased UI/UX plan for web and Flutter, and the phases still remaining |
 | [Database](Database.md) | PostgreSQL tables, relationships, constraints, indexes and additive schema releases through `0.6.0` |
 | [Financial Formulas](Financial-Formulas.md) | Calculation definitions, rounding assumptions and reminders |
 | [Password Vault](Password-Vault.md) | Experimental client-side encrypted vault status, cryptography, API and limitations |

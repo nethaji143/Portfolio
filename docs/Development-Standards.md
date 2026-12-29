@@ -65,6 +65,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 ## AI-agent constraints
 
 - Read [Business-Rules.md](Business-Rules.md), [Development-Standards.md](Development-Standards.md) and the applicable docs before editing.
+- Do not invent requirements, bypass authorization, duplicate existing business logic or change shared behaviour without approval. On a conflict with a business rule, stop and follow [Compliance and change control](Business-Rules.md#compliance-and-change-control).
 - Make the smallest coherent change; do not delete unrelated files or rewrite application source when a documentation-only patch is requested.
 - Inspect the actual source, schema, Compose files and tests before documenting behavior. Never invent endpoints, fields, versions, environment variables, test results or hashes.
 - Never commit, print, copy or expose secrets, `.env` contents, tokens, API keys, personal data or backups. Do not modify git history, force-push or bypass validation hooks.

@@ -111,6 +111,7 @@ Status: Implemented direction — the web/PWA uses the Life Planner look with to
 ```
 
 - Header: 36px gradient avatar, user/planner name, save status (`Saved ✓`), language select (EN / हिं / ES), dark-mode toggle `◐`, settings `⚙`, Sign out. Sticky with page background.
+- Phone (≤700px): the header shows the name and one `⚙` button. It opens a menu with Language, Dark mode, Settings and Sign out, which closes on a choice, an outside tap or Escape.
 - Primary tabs: pill buttons; active = `--ink` background with `--bg` text. Horizontally scrollable.
 - Secondary tabs: same pill style, shown for the active group. Horizontally scrollable on mobile.
 - Login: centered cream card, brand mark, username/password, Sign in button.
@@ -265,7 +266,7 @@ Minimum touch height 36–40px.
 Implemented in Phase 1–2 commits on `main`:
 
 - Shared design tokens in Flutter (`flutter/lib/core/theme/portfolio_theme.dart`) mirroring the web CSS variables, with light and dark themes following the system setting.
-- Typography: Newsreader display, Inter UI, Noto Serif/Sans Tamil fallbacks. Web loads these fonts; Flutter declares the families with platform fallbacks until font files are bundled.
+- Typography: Newsreader display, Inter UI, Noto Serif/Sans Tamil fallbacks. The web app serves these fonts itself from `/fonts/` (the CSP blocks outside stylesheets); Flutter declares the families with platform fallbacks until font files are bundled.
 - Adaptive shell (`flutter/lib/core/widgets/app_shell.dart`): bottom navigation bar under 700px, navigation rail at 700px and above. Five destinations in the same order everywhere: Home, Plan, Money, Notes, More.
 - Web/PWA: primary navigation becomes a fixed bottom bar under 700px with 44px minimum targets.
 - Home: greeting, dark net-worth hero card from recorded totals, module tiles, quick-add bottom sheet (Task, Money record, Note, Bill reminder).

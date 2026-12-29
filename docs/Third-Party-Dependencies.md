@@ -12,6 +12,7 @@ Declared versions verified from the current `backend/pom.xml`, `flutter/pubspec.
 | PostgreSQL | 17 image; JDBC 42.7.15 | persistence | PostgreSQL License; https://www.postgresql.org/ |
 | springdoc-openapi-starter-webmvc-ui | 3.3.1 | OpenAPI and Swagger UI | Apache-2.0; https://springdoc.org/ |
 | Apache POI poi-ooxml | 5.5.1 | XLSX parsing/export | Apache-2.0; https://poi.apache.org/ |
+| Inter, Newsreader, Noto Sans Tamil, Noto Serif Tamil (Fontsource packages) | WOFF2 files in `static/fonts/` | Self-hosted web fonts | SIL OFL 1.1 (`static/fonts/LICENSE-*.txt`); https://fontsource.org/ |
 | Flutter / Dart | Flutter >=3.47.0 (CI: 3.50.4); Dart >=3.3.0 <4.0.0 | native UI | BSD-3-Clause; https://flutter.dev/ |
 | material_ui | 1.0.0 | Flutter Material widgets | https://pub.dev/packages/material_ui/versions/1.0.0 |
 | http | ^1.3.0 | Flutter HTTP requests | BSD-3-Clause; https://pub.dev/packages/http |

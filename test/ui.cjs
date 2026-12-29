@@ -88,7 +88,7 @@ try{
  const b=await test('Bank create and calculation through UI',admin,()=>addBank(admin,'QA admin '+uid,20000));
  await test('Bank edit and delete through UI',admin,async()=>{
   await addBank(admin,'QA edit '+uid,100);let c=admin.locator('.financeCard').filter({hasText:'QA edit '+uid});await button(c,'Edit').click();
-  let d=dialog(admin);await d.locator('[name=balance]').fill('125');await button(d,'Save').click();await d.waitFor({state:'hidden'});await c.getByText(/Current balance: 125/).waitFor();
+  let d=dialog(admin);await d.locator('[name=balance]').fill('125');await button(d,'Save').click();await d.waitFor({state:'hidden'});await c.getByText(/Current balance: \D*125/).waitFor();
   await button(c,'Edit').click();admin.once('dialog',x=>x.accept());await button(d,'Delete').click();await c.waitFor({state:'detached'});
  });
  let userReady=await test('Create family member via UI',admin,async()=>{
@@ -368,6 +368,7 @@ try{
   await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter small')?.textContent.trim()==='Mood');
   await member.locator('#ov-assistant .ovChatSuggestions').getByRole('button',{name:'Help',exact:true}).click();
   await member.waitForFunction(()=>document.querySelectorAll('#ov-assistant .ovChatLog .me').length===1);
+  if(await member.locator('#menuBtn').isVisible())await member.locator('#menuBtn').click();
   await button(member,'Sign out').click();await button(member,'Sign in').waitFor();
   await login(member,uid,pw);
   await goto(member,'Overview');await member.locator('#ov-wellbeing').waitFor();

@@ -14,30 +14,30 @@ def call(path,t=None,method='GET',data=None,expect=200):
         assert e.code==expect,(path,e.code,expect,e.read().decode()[:200])
         return json.loads(e.read() or b'{}') if False else {},dict(e.headers)
 def login(u,p):return call('/api/login',method='POST',data={'username':u,'password':p})[0]['token']
-a=login('admin',pw)
-u='apiqa-'+uuid.uuid4().hex[:5];pww='qa dummy api test password'
-call('/api/members',a,'POST',{'name':'API QA User','username':u,'password':pww})
+a=login('ownerqa',pw)
+u='apiqa';pww=pw
+operator=login('admin',pw)
 b=login(u,pww)
 uid=call('/api/me',b)[0]['id'];aid=call('/api/me',a)[0]['id']
 item={'module':'BANK','label':'API admin QA bank','provider':'TEST','data':{'balance':'20000'}}
 id_=call('/api/finance/items',a,'POST',item)[0]['id']
 def unauthorized():
-    for path in ['/api/finance/items','/api/connections','/api/notes','/api/vault','/api/members','/api/audit','/api/profile']:call(path,expect=401)
+    for path in ['/api/finance/items','/api/connections','/api/notes','/api/vault','/api/profile']:call(path,expect=401)
     call('/api/me','not-a-real-token',expect=401)
 test('All private API routes reject missing/invalid token',unauthorized)
 def role():
-    call('/api/members/'+str(uid)+'/permissions',b,'PUT',{'familyView':True,'blocked':False},403)
-    call('/api/audit',b,expect=403)
-    call('/api/members',b,'POST',{'name':'X','username':'thirdqa','password':pww},403)
-test('Non-admin cannot grant permission, create members or read audit',role)
+    call('/api/admin/summary',b,expect=403)
+    call('/api/admin/summary',operator)
+    call('/api/finance/items?scope=family',operator,expect=403)
+test('Administrative and personal routes are separate',role)
 def view():
     assert not any(x['id']==id_ for x in call('/api/finance/items?scope=family',b)[0])
-    call('/api/members/'+str(uid)+'/permissions',a,'PUT',{'familyView':True,'blocked':False})
-    assert any(x['id']==id_ for x in call('/api/finance/items?scope=family',b)[0])
+    code=call('/api/sharing',a,'POST',{'username':u,'sections':['PORTFOLIO']})[0]['code']
+    call('/api/sharing/claim',b,'POST',{'code':code});assert any(x['label']==item['label'] for x in call(f'/api/sharing/{aid}/PORTFOLIO',b)[0]['Accounts'])
     assert not any(x['id']==id_ for x in call('/api/finance/items?scope=mine',b)[0])
     call('/api/finance/items/'+str(id_),b,'PUT',item,404)
     call('/api/finance/items/'+str(id_),b,'DELETE',expect=404)
-    call('/api/members/'+str(uid)+'/permissions',a,'PUT',{'familyView':False,'blocked':False})
+    call(f'/api/sharing/{uid}',a,'DELETE'); call(f'/api/sharing/{aid}/PORTFOLIO',b,expect=403)
     assert not any(x['id']==id_ for x in call('/api/finance/items?scope=family',b)[0])
 test('Family permission grant/revoke, own scope, cross-owner update/delete refused',view)
 def notes():
@@ -49,7 +49,7 @@ def notes():
     call('/api/notes/'+str(n),a,'DELETE',expect=404)
     call('/api/notes/'+str(n),b,'DELETE')
     assert not any(x['id']==n for x in call('/api/notes',b)[0])
-test('Notes own create/update/delete and admin cross-user privacy',notes)
+test('Notes own create/update/delete and member cross-user privacy',notes)
 def conn():
     c={'provider':'ZERODHA','label':'TEST encrypted connection','apiKey':'dummy-qa-key-only','apiSecret':'dummy-qa-secret-only','enabled':True}
     i=call('/api/connections',b,'POST',c)[0]['id']
@@ -80,18 +80,10 @@ def headers():
     _,h=call('/api/finance/items',expect=401);h={k.lower():v for k,v in h.items()}
     assert h.get('cache-control')=='no-store' and h.get('x-content-type-options')=='nosniff' and h.get('x-frame-options')=='DENY' and h.get('referrer-policy')=='no-referrer' and "frame-ancestors 'none'" in h.get('content-security-policy','')
 test('Security headers on protected API and no-store',headers)
-def block():
-    second=login(u,pww)
-    call('/api/members/'+str(uid)+'/permissions',a,'PUT',{'familyView':False,'blocked':True})
-    call('/api/me',b,expect=401)
-    call('/api/login',method='POST',data={'username':u,'password':pww},expect=401)
-    call('/api/members/'+str(uid)+'/permissions',a,'PUT',{'familyView':False,'blocked':False})
-    call("/api/me",second,expect=401)
-    new=login(u,pww);call('/api/me',new)
-    try:call('/api/me',b,expect=401);print('PASS: blocked session permanently revoked',flush=True);results.append(['PASS','Blocked session permanently revoked'])
-    except AssertionError: print('FAIL: old blocked token becomes valid after unblocking',flush=True);results.append(['FAIL','Blocked session becomes valid again after unblocking'])
-    call('/api/logout',new,'POST');call('/api/me',new,expect=401)
-test('Block denies active session and login; unblock permits new login; logout revokes new token',block)
+def isolation():
+    call('/api/logout',b,'POST');call('/api/me',b,expect=401)
+    call('/api/me',a)
+test('Logout invalidates only the selected session',isolation)
 # preserve a synthetic token for a restart test; it should fail afterward.
 path=pathlib.Path(os.environ['QA_PRIVATE'])/'restart-token';path.write_text(a);path.chmod(0o600)
 def rate():

@@ -99,3 +99,7 @@ Planner tables are additive: `planner_tasks`, `planner_topics`, `planner_goals`,
 - [Integrated Life Planner diagram](diagrams/portfolio-life-planner.mmd)
 - [Navigation diagram](diagrams/navigation.mmd)
 - [UI Design](UI-Design.md), [Database](Database.md), [Swagger](Swagger.md), [Testing](Testing.md)
+
+## Family view
+
+See [Business Rules](Business-Rules.md) and the [User guide](User-Guide.md). The shared Today view uses the current India date, schedule blocks and matching tasks and events. Daily plan includes planner schedules and study task summaries. Wellbeing has a separate projection. Receiving a section never imports it into the recipient’s planner.

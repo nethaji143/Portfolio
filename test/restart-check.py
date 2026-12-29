@@ -7,7 +7,7 @@ except urllib.error.HTTPError as e:
     assert e.code==401,e.code
     print('PASS: restart invalidates previous session token')
 else: raise AssertionError('Old token survived restart')
-d=json.dumps({'username':'admin','password':os.environ['PORTFOLIO_TEST_ADMIN_PASSWORD']}).encode()
+d=json.dumps({'username':'ownerqa','password':os.environ['PORTFOLIO_TEST_ADMIN_PASSWORD']}).encode()
 t=json.load(urllib.request.urlopen(urllib.request.Request(base+'/api/login',data=d,headers={'Content-Type':'application/json'}),timeout=15))['token']
 r=json.load(urllib.request.urlopen(urllib.request.Request(base+'/api/entries',headers={'Authorization':'Bearer '+t}),timeout=15))
 assert any(x['title']=='Legacy asset test' for x in r)

@@ -148,3 +148,15 @@ CREATE TABLE IF NOT EXISTS planner_state (
  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 INSERT INTO schema_releases(version) VALUES ('0.6.0') ON CONFLICT DO NOTHING;
+
+-- Private workspaces. Existing profile email is unverified and never a login alias.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS login_email varchar(254) UNIQUE;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS google_subject varchar(255) UNIQUE;
+CREATE TABLE IF NOT EXISTS family_access (
+ owner_id bigint REFERENCES members(id) ON DELETE CASCADE,
+ recipient_id bigint REFERENCES members(id) ON DELETE CASCADE,
+ sections text NOT NULL, digest text UNIQUE, expires_at timestamptz,
+ PRIMARY KEY(owner_id,recipient_id), CHECK(owner_id<>recipient_id),
+ CHECK ((digest IS NULL) = (expires_at IS NULL))
+);
+INSERT INTO schema_releases(version) VALUES ('0.7.0') ON CONFLICT DO NOTHING;

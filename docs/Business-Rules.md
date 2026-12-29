@@ -16,7 +16,7 @@ This file is the single source of truth for Portfolio business rules. Every modu
 8. Paid API requires explicit approval.
 9. Supported provider connections can be changed without rebuilding.
 10. Authorize every data read and write on server.
-11. Admin controls family financial visibility; own-edit only.
+11. Private by default. The application admin may see aggregate counts, feature usage and database health only. Never expose member lists, personal records, audit targets, exports or credentials through administrative authority. Legacy family flags confer no access.
 12. Password vault inaccessible through other users' API/session, including admin.
 13. Encrypt credentials, use HTTPS, scope authentication, scan dependencies.
 14. Avoid double counts; no projection in assets. Reconcile generic legacy records before using detailed modules.
@@ -31,6 +31,9 @@ This file is the single source of truth for Portfolio business rules. Every modu
 23. Dev database binding localhost only; no published DB port in production.
 24. Modular business boundaries in a single Spring Boot process and PostgreSQL.
 25. Release only after functional, integration, security and target platform checks.
+26. Only a signed-in non-admin owner may invite a specified non-admin account to read selected sections. Invitations expire after ten minutes and work once. Access is one-way, revocable and read-only. Sharing all sections excludes credentials, vault and integration secrets.
+27. Verified email registration and Google sign-in create ordinary accounts only. Keep verified identities separate from editable profile fields. Use one server identity across clients. Never use a sharing code for authentication.
+28. Preserve the existing interface and maintain these rules here only. Link affected guides to this document.
 
 ## Compliance and change control
 

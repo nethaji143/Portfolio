@@ -128,3 +128,11 @@ docker compose restart app
 ## Diagram
 
 [Deployment diagram](diagrams/portfolio-docker-deployment.mmd). Database host access is development-only.
+
+## Private workspace upgrade
+
+1. Back up PostgreSQL, verify restore on a disposable copy and inventory personal rows owned by admin IDs. Stop the upgrade if any exist until you can preserve those accounts. A trusted operator can provision a distinct administrative identity in staging and convert the old account to an ordinary member with its existing ID, rotating its credentials and incrementing session_epoch. Verify ownership and access before production. No automatic transfer of personal data occurs.
+2. Set separate high-entropy database and bootstrap passwords. Retain the existing administrator on an initialized database. Enable a registration provider before relying on new user sign-up. Keep credentials outside Git and client bundles.
+3. Email requires PORTFOLIO_FROM, SPRING_MAIL_HOST, SPRING_MAIL_PORT (587 by default), SPRING_MAIL_USERNAME and SPRING_MAIL_PASSWORD. Use authenticated SMTP with required STARTTLS and hostname verification. Test delivery on staging.
+4. Set GOOGLE_CLIENT_ID to the web OAuth client ID, GOOGLE_CLIENT_SECRET on the server only, and GOOGLE_REDIRECT_URI to the exact HTTPS root including trailing slash registered with Google. The browser checks state and supplies PKCE. For Android and iOS configure the signed package and bundle identifiers, native client IDs and the iOS reversed client URL scheme with the Google sign-in SDK. Build with `--dart-define=GOOGLE_CLIENT_ID=<web-client-id>`. Never supply the web secret to Flutter.
+5. Upgrade the clients and server together. Run tests in [Testing](Testing.md). Old admin-managed family visibility is intentionally retired. Members must explicitly invite each other. Rolling back to older code restores the old permissions model, so restore only in isolation for investigation.

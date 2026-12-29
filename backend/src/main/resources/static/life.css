@@ -413,3 +413,17 @@ dialog>.head .ghost{padding:4px 9px}
   .cols3.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .stats>:first-child{grid-column:1/-1}
 }
+
+/* Account and family views use the existing theme. */
+.accessGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px;align-items:start}
+.accessGrid .accessGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.accessGrid .card{margin:0;display:grid;gap:12px;min-width:0}
+.accessGrid .check{border:1px solid var(--line);padding:10px;border-radius:14px;cursor:pointer}
+.accessGrid .check:has(:checked){background:var(--soft);border-color:var(--accent)}
+.metric{display:block;font-size:clamp(24px,4vw,36px);font-variant-numeric:tabular-nums}
+.shareBody{overflow-wrap:anywhere}
+.shareBody dt{font-size:13px;color:var(--muted);text-transform:capitalize}
+.shareBody dd{margin:0 0 8px;white-space:pre-wrap}
+.shareItem{background:var(--soft);border-radius:15px;padding:12px;margin:8px 0}
+.shareBody dl{margin:6px 0}
+#register label{display:grid;gap:4px}

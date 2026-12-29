@@ -7,5 +7,6 @@ void main() {
     expect(find.text('Portfolio'), findsOneWidget);
     expect(find.text('Your wealth,\nyour days.'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
   });
 }

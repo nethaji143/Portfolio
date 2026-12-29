@@ -28,3 +28,7 @@ cd backend && mvn dependency:tree -DoutputFile=../dependency-tree.txt
 cd ../flutter && flutter pub get && flutter pub deps
 ```
 Keep lockfiles/version pins after validation; review licenses and advisories for the complete dependency graph, base images and platform SDKs. External provider terms are separate from library licenses. Do not commit resolved dependency outputs containing environment-specific paths or secrets; keep generated dependency lists out of source control if they are not required.
+
+## Account integrations
+
+Spring Boot mail sends verification messages. Google API Client verifies native Google ID tokens. Flutter uses google_sign_in. Versions live in backend/pom.xml and flutter/pubspec.lock. See [provider configuration](Deployment-README.md#private-workspace-upgrade).

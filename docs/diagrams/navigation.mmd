@@ -28,10 +28,12 @@ flowchart TD
   Notebook --> Notes["Auto-saving Notes + planner links"]
   Notebook --> Vault["Password Vault (experimental, disabled by default)"]
 
-  Workspace --> Family["Family and admin"]
+  Workspace --> Family["Family sharing"]
   Workspace --> Profile["Profile"]
   Workspace --> Workbook["Import / export"]
   Workspace --> Connections["API connections"]
   Workspace --> Study["Study and reports (legacy Life Planner tools)"]
 
   LegacyBookmark["/life.html"] -. "redirects to /#today" .-> Today
+
+  Admin["Admin sign-in"] --> Summary["System overview"]

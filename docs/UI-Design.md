@@ -128,9 +128,9 @@ These route IDs are the actual `#` hash routes implemented in `life-app.js` and 
 | **Wellbeing** | Fitness (`fitness`), Self-care (`selfcare`), Groceries (`groceries`) |
 | **Money** | Money (`money`, monthly budget), Bank accounts (`bank`), Stocks (`stocks`), Crypto (`crypto`), Crypto staking (`staking`), Mutual funds (`fund`), Loans (`loans`), Legacy investments (`legacy-investments`), Money to receive (`legacy-receivable`), Money to repay (`legacy-payable`), Other assets (`legacy-asset`) |
 | **Notebook** | Notebook (`notebook`, merged Notes + links) + Password vault button (experimental) |
-| **Workspace** | Family & admin (`family`), Profile (`profile`), Import / export (`workbooks`), API connections (`connections`), Study & reports (`study`) |
+| **Workspace** | Family sharing (`family`), Profile (`profile`), Import / export (`workbooks`), API connections (`connections`), Study & reports (`study`) |
 
-Plan/Wellbeing views persist their unified planner document via `/api/planner/state` with optimistic version checks. Workspace → Study & reports uses the legacy `/api/planner/*` endpoints. Money and Workspace views use the corresponding `/api/finance/*`, `/api/entries`, `/api/notes`, `/api/members`, `/api/profile`, `/api/workbooks/*` and `/api/connections/*` APIs.
+Plan/Wellbeing views persist their unified planner document via `/api/planner/state` with optimistic version checks. Workspace → Study & reports uses the legacy `/api/planner/*` endpoints. Money and Workspace views use the corresponding `/api/finance/*`, `/api/entries`, `/api/notes`, `/api/sharing`, `/api/profile`, `/api/workbooks/*` and `/api/connections/*` APIs.
 
 ## 6. Components
 
@@ -211,7 +211,7 @@ Minimum touch height 36–40px.
   - **Safe local interactions**: quick toggles for tasks, schedule blocks, goal progress/milestones, routines, supplements, habits, workouts and groceries; task filter (All / Open / Done); details search; Expand all / Collapse all; Budget month navigation; chart segment and legend click to focus a slice; quick jump links. No inline add/edit forms and no schema changes. SVG charts expose `role="img"` with labels and the legend uses real buttons with `aria-pressed`.
 - **Finance modules**: title + Add button, scope toggle, record cards with edit for owner, add/edit dialog with module fields, Calculate preview, Save/Delete.
 - **Legacy categories**: Legacy investments / Money to receive / Money to repay / Other assets — scope toggle, list cards, add/edit record dialog.
-- **Family & admin**: member rows direct children of `#members`; admin permissions (Can view family finances, Block login, Save permissions, inline status); create member form `#memberForm`.
+- **Family sharing** uses the existing Workspace tab, theme variables and cards. Show recipient and section choices beside the invitation form on wide screens. Stack the forms on narrow screens. System overview replaces personal navigation for administrative sessions.
 - **Profile**: inline card with name, email, phone, ISO country, currency; note on no FX conversion; Save profile.
 - **Import / export**: export card (mode select, module checkboxes, optional fields input, Download XLSX) and import card (XLSX file input, Preview file, preview rows/errors, Confirm import valid rows).
 - **API connections**: connection cards with status meta, Add/Edit/Delete, provider actions (Zerodha login link/authorize, CoinGecko fetch price, Test / fetch snapshot with Review and add), credentials masked.

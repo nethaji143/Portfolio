@@ -7,7 +7,7 @@ Status: release-candidate source package. Current application version `0.5.0`; s
 | # | Topic | Acceptance criterion | Current status |
 |---|---|---|---|
 | 1 | Profile & region | User edits name, email, phone, ISO country/currency; new records inherit profile currency; existing currency unchanged. | Implemented |
-| 2 | Family, admin & permissions | One household per deployment; initial administrator bootstrapped (role promotion/recovery workflow pending); admin sees financial records and creates users; admin grants/revokes cross-member financial visibility and blocks non-admin login; members edit own records only; Notes/planner/vault private. | Implemented; admin promotion/recovery pending |
+| 2 | Private workspaces | See [Business Rules](Business-Rules.md) and [User guide](User-Guide.md). Provider configuration and native release checks remain deployment gates. | Unreleased |
 | 3 | Bank | Manual current balance and optional last four digits; no transaction history. | Implemented |
 | 4 | Stocks | Quantity, average cost, optional current price; calculated invested/current/P&L; read-only provider snapshot review. | Implemented |
 | 5 | Crypto | Exchange, coin, quantity, optional basis and price; calculated P&L if known; manual fallback. | Implemented |
@@ -43,7 +43,7 @@ See [Life-Planner.md](Life-Planner.md) for endpoint contracts, notification limi
 
 ## Implementation status and known limitations
 
-- **Implemented:** unified web/PWA workspace, finance modules and calculations, legacy records, family administration, Excel template/export/import workflow, Notes, Life Planner APIs and Study & reports, deployment/backup scripts, Docker Compose dev/prod split, OpenAPI/Swagger, QA/CI workflows.
+- **Implemented:** unified web/PWA workspace, finance modules and calculations, legacy records, owner-controlled sharing and aggregate administration, Excel template/export/import workflow, Notes, Life Planner APIs and Study & reports, deployment/backup scripts, Docker Compose dev/prod split, OpenAPI/Swagger, QA/CI workflows.
 - **Partial:** Flutter client (native finance/notes/basic planner only; advanced tools open in web; unsigned web/macOS/iOS builds verified locally, Android/Windows packaging, signing and device tests unverified); security verification (independent review and final scan gates pending); provider integrations (read-only adapters implemented; live provider checks manual); float exchange/tax rules not implemented.
 - **Experimental:** Password Vault (`PORTFOLIO_VAULT_ENABLED=false` by default; independent security review required). Direct AMFI NAV adapter, auto reconciliation, trading/payments/withdrawals, background push notifications and automated admin role promotion/recovery are **planned/not implemented**.
 
@@ -60,9 +60,13 @@ See [Life-Planner.md](Life-Planner.md) for endpoint contracts, notification limi
 - Added owner-validated Notes-to-planner relationship API and updated Swagger/OpenAPI documentation.
 - Added additive PostgreSQL schema release `0.5.0`; existing financial and Notes data is retained.
 
+### Private workspaces — schema 0.7.0 (unreleased)
+
+Registration, administrator summary, owner invitations and scoped shared views replace the previous family permission workflow. Flutter can read and update today’s web planner tasks with version checks. Legacy study records remain distinct. See [Deployment](Deployment-README.md#private-workspace-upgrade).
+
 ### Unified Life workspace — schema release 0.6.0 (unreleased increment on 0.5.0 source)
 - Merged Portfolio and Life Planner into one single-page app at `/` with primary tabs **Overview · Plan · Wellbeing · Money · Notebook · Workspace**, scrollable secondary pills, responsive mobile layout and light/dark themes.
-- Replaced old sidebar/separate planner page with Life-styled views for Overview, Today, Calendar, Work, Goals, Vision Board, Assistant, Fitness, Self-care, Groceries, monthly Money, finance modules, legacy categories, Family & admin, Profile, Import/export, API connections and Study & reports.
+- Replaced old sidebar/separate planner page with Life-styled views for Overview, Today, Calendar, Work, Goals, Vision Board, Assistant, Fitness, Self-care, Groceries, monthly Money, finance modules, legacy categories, Family sharing, Profile, Import/export, API connections and Study & reports.
 - Added the Overview home page with all Plan, Wellbeing and Money details, including planner records, Budget, finance module records and legacy records; no schema or API contract changes were required.
 - Added the Overview dashboard: a semi-circle Wellbeing gauge (Mood, Energy, Water, daily Routines and overall balance), a browser-session Assistant chat sharing the on-device assistant behavior, a Today pulse, a Budget donut with month navigation and a Recorded assets donut. Added safe local interactions (quick toggles, task filter, details search, expand/collapse, chart click/legend focus and quick jump links); chat history is never persisted.
 - Merged Notes and Notebook into one auto-saving Notebook with pin, search, delete, optional planner links and the Password vault button.

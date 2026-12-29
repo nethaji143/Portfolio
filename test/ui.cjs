@@ -2,8 +2,8 @@ const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE);
 const assert=require('node:assert/strict'), fs=require('node:fs/promises'), path=require('node:path'), {randomBytes}=require('node:crypto');
 const base=process.env.PORTFOLIO_TEST_URL, output=process.env.QA_OUTPUT;
 const engine=process.argv[2]||'chromium', impl={chromium,webkit}[engine];
-const uid='qaui-'+engine+'-'+randomBytes(3).toString('hex');
-const pw='dummy-ui-member-password-only', master='dummy vault QA master passphrase';
+const uid='qaui-'+engine;
+const pw=process.env.PORTFOLIO_TEST_ADMIN_PASSWORD, master='dummy vault QA master passphrase';
 const results=[];let browser, context, admin, member, errors=[];
 const text=(p,s)=>p.getByText(s,{exact:true});
 const button=(p,s)=>p.getByRole('button',{name:s,exact:true});
@@ -59,25 +59,14 @@ async function addBank(p,label,balance){
  await d.waitFor({state:'hidden'});
  await text(p.locator('#view'),label).waitFor();
 }
-async function savePermissions(p,id,on){
- await goto(p,'Workspace','Family & admin');
- const row=p.locator('#members > .memberRow').filter({hasText:uid});
- await row.waitFor();
- const cb=row.getByLabel('Can view family finances');
- if((await cb.isChecked())!==on)await cb.setChecked(on);
- const wait=p.waitForResponse(r=>r.url().endsWith('/members/'+id+'/permissions')&&r.request().method()==='PUT');
- await button(row,'Save permissions').click();assert.equal((await wait).status(),200);
- await row.getByText('Permissions saved.').waitFor();
- const list=await api(p,'/members');assert.equal(list.data.find(x=>x.id===id).family_view,on);
-}
 async function unlockVault(v,pass){const m=v.locator('[name=master]');await m.waitFor();await m.fill(pass);await button(v,'Unlock').click()}
 (async()=>{
 try{
  browser=await impl.launch({executablePath:engine==='chromium'?process.env.QA_CHROMIUM_PATH:undefined,headless:process.env.QA_HEADLESS!=='0'});
  context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true,serviceWorkers:'block'});
  admin=await context.newPage();admin.setDefaultTimeout(12000);admin.on('pageerror',e=>errors.push(e.message));
- const a=await test('Admin UI login and unified pill tabs',admin,async()=>{
-  await login(admin,'admin',process.env.PORTFOLIO_TEST_ADMIN_PASSWORD);
+ const a=await test('Owner UI login and unified pill tabs',admin,async()=>{
+  await login(admin,'ownerqa',process.env.PORTFOLIO_TEST_ADMIN_PASSWORD);
   for(const g of ['Overview','Plan','Wellbeing','Money','Notebook','Workspace'])assert.equal(await primary(admin,g).count(),1);
   assert.equal(await admin.locator('#view h1').innerText(),'Portfolio overview');
   await primary(admin,'Plan').click();
@@ -91,42 +80,27 @@ try{
   let d=dialog(admin);await d.locator('[name=balance]').fill('125');await button(d,'Save').click();await d.waitFor({state:'hidden'});await c.getByText(/Current balance: \D*125/).waitFor();
   await button(c,'Edit').click();admin.once('dialog',x=>x.accept());await button(d,'Delete').click();await c.waitFor({state:'detached'});
  });
- let userReady=await test('Create family member via UI',admin,async()=>{
-  await goto(admin,'Workspace','Family & admin');const f=admin.locator('#memberForm');await f.locator('[name=name]').fill('QA '+uid);await f.locator('[name=username]').fill(uid);await f.locator('[name=password]').fill(pw);
-  await button(f,'Create member').click();await admin.locator('#members > .memberRow').filter({hasText:uid}).waitFor();
- });
- if(!userReady)throw Error('Cannot continue without test family member');
- const members=await api(admin,'/members');const id=members.data.find(x=>x.username===uid).id;
- const granted=await test('Save family permissions: HTTP PUT and persisted setting',admin,()=>savePermissions(admin,id,true));
- await test('Save permissions: visible success feedback',admin,async()=>{
-  const row=admin.locator('#members > .memberRow').filter({hasText:uid});
-  await row.getByText(/permissions saved|saved successfully/i).first().waitFor({timeout:3000});
- });
- if(!granted){const r=await api(admin,'/members/'+id+'/permissions','PUT',{familyView:true,blocked:false});assert.equal(r.status,200)}
  // Separate browser context isolates session and foreground tabs.
  const ctx2=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true,serviceWorkers:'block'});
  member=await ctx2.newPage();member.setDefaultTimeout(12000);member.on('pageerror',e=>errors.push(e.message));
  if(!await test('Normal-user UI login and onboarding start',member,()=>login(member,uid,pw)))throw Error('Cannot continue without member login');
  await test('Normal-user bank creation',member,()=>addBank(member,'QA own '+uid,10000));
- await test('Own scope, family scope and read-only other-member record',member,async()=>{
-  await button(member,'My portfolio').click();
-  await openModule(member,'Bank accounts');
-  await text(member,'QA own '+uid).waitFor();assert.equal(await text(member,'QA admin '+uid).count(),0);
-  await button(member,'Family portfolio').click();
-  await member.locator('.scopeToggle button.on').filter({hasText:'Family portfolio'}).waitFor();
-  if(!b)throw Error('Admin bank fixture had failed');
-  await text(member,'QA admin '+uid).waitFor();
-  assert.equal(await button(member.locator('.financeCard').filter({hasText:'QA admin '+uid}),'Edit').count(),0);
-  assert.equal(await button(member.locator('.financeCard').filter({hasText:'QA own '+uid}),'Edit').count(),1);
- });
- await test('Admin revoke permission via UI, member loses family read',member,async()=>{
-  await savePermissions(admin,id,false);
-  await button(member,'My portfolio').click();
-  await member.locator('.scopeToggle button.on').filter({hasText:'My portfolio'}).waitFor();
-  await button(member,'Family portfolio').click();
-  await member.locator('.scopeToggle button.on').filter({hasText:'Family portfolio'}).waitFor();
-  const data=await api(member,'/finance/items?scope=family&module=BANK');assert.ok(!data.data.some(x=>x.label==='QA admin '+uid));
-  await text(member,'QA admin '+uid).waitFor({state:'detached'});
+ await test('Owner can share and revoke a read-only section',member,async()=>{
+  await goto(admin,'Workspace','Family sharing');
+  await admin.getByLabel('Recipient username').fill(uid);
+  await admin.getByLabel('Portfolio',{exact:true}).check();
+  await button(admin,'Generate code').click();
+  const code=await admin.locator('.metric').innerText();
+  await goto(member,'Workspace','Family sharing');
+  await member.getByLabel('Invitation code').fill(code);
+  await button(member,'Add to my workspace').click();
+  await member.getByRole('button',{name:'Portfolio',exact:true}).click();
+  await member.locator('.shareBody').getByText('QA admin '+uid,{exact:true}).waitFor();
+  await button(admin,'Refresh access').click();
+  await button(admin,'Revoke access').click();
+  await admin.getByText('Only you have access.',{exact:true}).waitFor();
+  await button(member,'Refresh access').click();
+  await member.getByText('No one has shared with you yet.',{exact:true}).waitFor();
  });
  await test('Merged Notebook UI auto-save, edit, search and delete',member,async()=>{
   await goto(member,'Notebook');
@@ -215,7 +189,7 @@ try{
   assert.ok(await sb.evaluate(e=>e.classList.contains('on')),'Bank accounts not highlighted');
   assert.equal(await sb.getAttribute('aria-current'),'page');
   await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
-  assert.equal(await button(member.locator('.scopeToggle'),'Family portfolio').count(),1);
+  assert.ok(await button(member.locator('#view'),'Family sharing').count()>=1);
   const overview=await member.locator('#view').innerText();
   for(const section of ['Plan','Wellbeing','Money','Budget','Accounts','Legacy records']){
    assert.ok(overview.includes(section),'Overview missing '+section+' details');

@@ -19,11 +19,25 @@
     <p class="eyebrow">Private family workspace</p>
     <h1>Your wealth,<br>your days.</h1>
     <p class="muted">Plans, notes and family finance in one calm place.</p>
-    <label><span>Username<span class="requiredStar"> *</span></span><input name="username" autocomplete="username" required></label>
+    <label><span>Email or username<span class="requiredStar"> *</span></span><input name="username" autocomplete="username" required></label>
     <label><span>Password<span class="requiredStar"> *</span></span><input name="password" type="password" autocomplete="current-password" required></label>
     <p id="loginError" class="formError" role="alert"></p>
     <button type="submit" class="primary">Sign in</button>
+    <button type="button" id="googleSign" hidden>Continue with Google</button>
+    <button type="button" id="newAccount" class="ghost" hidden>Create account</button>
     <button type="button" id="installApp" class="ghost" hidden>Install Portfolio</button>
+  </form>
+  <form id="register" class="login-card" hidden>
+    <p class="eyebrow">Private workspace</p><h1>Create account</h1>
+    <label>Name *<input name="display" required maxlength="100" autocomplete="name"></label>
+    <label>Username *<input name="username" pattern="[a-zA-Z0-9_.\-]{3,64}" required autocomplete="username"></label>
+    <label>Email *<input name="email" type="email" required autocomplete="email"></label>
+    <button type="button" id="sendCode">Send verification code</button>
+    <label>Email code *<input name="code" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}"></label>
+    <label>Password *<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="12–128 characters"></label>
+    <p role="status" id="verification"></p>
+    <button class="primary">Verify and sign in</button>
+    <button type="button" id="backLogin">Back to sign in</button>
   </form>
 </div>
 
@@ -61,6 +75,7 @@
 <script src="/portfolio-views.js" defer></script>
 <script src="/study-views.js" defer></script>
 <script src="/vault.js" defer></script>
+<script src="/access.js" defer></script>
 <script src="/life-app.js" defer></script>
 </body>
 </html>

@@ -68,3 +68,7 @@ SELECT tablename, indexname, indexdef FROM pg_indexes WHERE schemaname='public' 
 ```
 
 Development DBeaver connection: `jdbc:postgresql://127.0.0.1:5432/portfolio`, user `portfolio`, password `POSTGRES_PASSWORD` from local `.env`. Do not query or export `pass_hash` or `secret_envelope`. Production does not publish the database port.
+
+## Private workspace migration
+
+`schema_releases` records 0.7.0. The migration adds nullable unique `login_email` and `google_subject` to members. Existing profile emails are unverified. Legacy family flags remain for data compatibility only. The `family_access` primary key is (owner_id, recipient_id). Both reference members. An invitation holds a section list, digest and expiry. Redemption clears digest and expiry. Revocation deletes that pair. See [upgrade steps](Deployment-README.md#private-workspace-upgrade).

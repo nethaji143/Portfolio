@@ -93,10 +93,10 @@ public class FinanceService {
  public String encode(Object d){try{return json.writeValueAsString(d);}catch(Exception e){throw new IllegalStateException(e);}}
  Map<String,Object> decode(Object d){try{return json.readValue(d.toString(),new TypeReference<Map<String,Object>>(){});}catch(Exception e){throw new IllegalStateException(e);}}
  public List<Map<String,Object>> list(Accounts.Member m,String scope,String module){
-  if(!Set.of("mine","family").contains(scope))throw ApiErrors.bad("Invalid scope");boolean family=scope.equals("family")&&accounts.canFamily(m);
+  if(!Set.of("mine","family").contains(scope))throw ApiErrors.bad("Invalid scope");
   if(module!=null)spec(module);
-  return db.query("SELECT f.id,f.owner_id,f.module,f.currency,f.label,f.provider,f.data::text AS payload,f.source,f.updated_at,m.display_name AS owner_name FROM financial_items f JOIN members m ON m.id=f.owner_id WHERE (? OR f.owner_id=?) AND (CAST(? AS varchar) IS NULL OR f.module=?) ORDER BY f.updated_at DESC,f.id DESC",
-   (rs,n)->{Map<String,Object> row=new LinkedHashMap<>();for(String key:List.of("id","owner_id","module","currency","label","provider","source","updated_at","owner_name"))row.put(key,rs.getObject(key));Map<String,Object> d=decode(rs.getString("payload"));row.put("data",d);row.put("calculated",calculate(rs.getString("module"),d,LocalDate.now(ZoneOffset.UTC)));return row;},family,m.id(),module,module);
+  return db.query("SELECT f.id,f.owner_id,f.module,f.currency,f.label,f.provider,f.data::text AS payload,f.source,f.updated_at,m.display_name AS owner_name FROM financial_items f JOIN members m ON m.id=f.owner_id WHERE f.owner_id=? AND (CAST(? AS varchar) IS NULL OR f.module=?) ORDER BY f.updated_at DESC,f.id DESC",
+   (rs,n)->{Map<String,Object> row=new LinkedHashMap<>();for(String key:List.of("id","owner_id","module","currency","label","provider","source","updated_at","owner_name"))row.put(key,rs.getObject(key));Map<String,Object> d=decode(rs.getString("payload"));row.put("data",d);row.put("calculated",calculate(rs.getString("module"),d,LocalDate.now(ZoneOffset.UTC)));return row;},m.id(),module,module);
  }
  public long add(long owner,Input raw){Input i=validate(raw);return db.queryForObject("INSERT INTO financial_items(owner_id,module,currency,label,provider,data) VALUES(?,?,?,?,?,?::jsonb) RETURNING id",Long.class,owner,i.module(),accounts.currency(owner),i.label(),i.provider(),encode(i.data()));}
  public void update(long owner,long id,Input raw){Input i=validate(raw);if(db.update("UPDATE financial_items SET label=?,provider=?,data=?::jsonb,updated_at=now() WHERE id=? AND owner_id=? AND module=?",i.label(),i.provider(),encode(i.data()),id,owner,i.module())==0)throw new ResponseStatusException(HttpStatus.NOT_FOUND);}

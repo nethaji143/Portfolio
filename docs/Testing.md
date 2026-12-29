@@ -6,6 +6,15 @@ This document consolidates executed verification evidence, reproducible test ins
 
 **Status:** release candidate. Automated checks listed below have passed in earlier local/QA runs, but final hosted CI, live provider, native platform/device and independent security/vault review gates remain. Never treat an unexecuted or blocked check as passed.
 
+### Phone header, fonts and finance card verification — 29 December 2026
+
+Checked in Chromium against a stand-in API with sample data, not the Java backend or a physical phone:
+
+- All web routes opened at desktop width and at 390px (light and dark) without page errors, console errors or horizontal overflow, and the self-hosted fonts loaded.
+- The phone `⚙` menu (dark mode, language, settings, sign out, outside tap, Escape) passed at 320px and 390px; the desktop header passed at 1440px.
+- `node --check` on static and test scripts, `test/vault-unit.cjs` and relative documentation links passed.
+- Not run: Maven build and tests, Docker, Flutter, `test/ui.cjs`, `bash test/run-qa.sh` and real-device checks.
+
 ### Folder-structure migration verification — 28 December 2026
 
 Executed locally on macOS (Apple Silicon, Flutter 3.50.1 / Dart 3.14.0, Xcode 27.3, Docker Desktop) against a working tree based on `0344ffeb3667a73531b1e9872e0f32cd743ae198`:

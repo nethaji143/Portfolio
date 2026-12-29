@@ -49,6 +49,11 @@ See [Life-Planner.md](Life-Planner.md) for endpoint contracts, notification limi
 
 ## Release history
 
+### Web UI fixes — 29 December 2026 (unreleased increment on 0.5.0 source)
+- Web fonts are served by the app, because the Content Security Policy blocks outside stylesheets.
+- On phones, Language, Dark mode, Settings and Sign out are in one `⚙` header menu; all bottom-navigation destinations fit.
+- Finance records show money, dates and source in readable form.
+
 ### 0.5.0 — 26 December 2026
 - Expanded Life Planner with responsive web UI, Today, Calendar, Tasks, Topics, Goals, Habits, Learning, Reports and Notes navigation.
 - Added scheduled task fields, calendar range API, supported recurrence generation on completion, goal milestones, habit updates/streaks and reminder queries.

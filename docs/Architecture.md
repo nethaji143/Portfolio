@@ -10,9 +10,9 @@ The backend package root is `com.family.portfolio` with `PortfolioApplication` a
 
 | Module | Key classes | Responsibility |
 |---|---|---|
-| Core/accounts | `Accounts`, `AccountApi` | `Accounts` owns authentication, in-memory bearer sessions, login rate limiting, PBKDF2 password hashing, audit/currency/family-visibility helpers and admin bootstrap; `AccountApi` exposes `/api/login`, `/api/logout`, `/api/me` and `/api/members` |
+| Core/accounts | `Accounts`, `AccountApi`, `RegistrationApi` | Session checks, bootstrap, verified identities, login and logout |
 | Legacy entries | `LegacyEntriesApi` | Preserves `/api/entries` CRUD and validation; delegates sessions, currency and owner/family scope checks to `Accounts` |
-| Profile/admin | `ProfileApi` | Profile country/currency settings, family visibility/block permissions with `session_epoch`, audit listing, `/api/version` (`0.5.0`) |
+| Profile and access | `ProfileApi`, `FamilyApi` | Owner profile, invitations, section projections and aggregate administration |
 | Finance | `FinanceApi`, `FinanceService`, `FinanceMath` | Module field metadata and validation, BigDecimal calculations, currency-separated dashboard, reminders, CRUD for `financial_items` |
 | Workbook | `WorkbookApi` | Apache POI XLSX template/custom own-data export, validated multipart preview with 10-minute one-time confirmation, import limits |
 | Integrations | `IntegrationApi` | Fixed Zerodha/Binance/CoinGecko adapters, AES-256-GCM credential envelopes, throttling, provider snapshots/prices, no trades/withdrawals |
@@ -40,7 +40,7 @@ The backend package root is `com.family.portfolio` with `PortfolioApplication` a
 ## Security and deployment boundaries
 
 - Sessions are random bearer tokens held in server memory for 8 hours and invalidated by restart; blocking a member increments `session_epoch` so all old tokens fail. Login is rate-limited by IP and username (10 attempts per 5-minute window).
-- Admin can view other members' finance records when family visibility permits, but cannot edit them or access their Notes, planner state, connections or vault. Legacy `shared` flag is retained for backward compatibility; admin family access is controlled by the viewing member's `family_view`/admin role.
+- See [Business Rules](Business-Rules.md) for private workspace boundaries. `Accounts.identity` accepts both roles. `Accounts.auth` requires a personal session. Shared projections use a separate recipient check.
 - The operator/database owner can access non-vault data and can serve modified client code; there is no claim of protection from a compromised server.
 - Docker Compose runs app + PostgreSQL on an internal network. The app publishes only `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}:8080`. Development adds a loopback database port (`127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`); production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL unpublished and disables Swagger. Put a trusted HTTPS reverse proxy in front of the app for remote/LAN access.
 

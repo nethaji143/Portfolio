@@ -4,6 +4,10 @@ This document consolidates executed verification evidence, reproducible test ins
 
 ## Current verification summary
 
+29 December 2026, unreleased private workspace changes. Maven ran 16 tests. Chromium ran 29 UI checks plus the separate registration and sharing scenario against a temporary PostgreSQL 17 database and loopback SMTP. The migration smoke and extended API checks passed. Dart analysis was clean and the Flutter sign-in widget test passed. This run did not exercise Google credentials, an external mailbox, production upgrades, native device builds or store signing.
+
+## Historical verification before the access changes
+
 **Status:** release candidate. Automated checks listed below have passed in earlier local/QA runs, but final hosted CI, live provider, native platform/device and independent security/vault review gates remain. Never treat an unexecuted or blocked check as passed.
 
 ### iOS simulator smoke verification — 29 December 2026
@@ -161,3 +165,7 @@ The evidence from commit `c0aee36` recorded 16 PASS stages, 1 FAIL and 3 BLOCKED
 - Test live services (CoinGecko, Zerodha, Binance) with dedicated read-only credentials and expiry/revocation behavior in a separate QA deployment.
 - Production HTTPS reverse-proxy deployment, production backup/restore drill, CVE/SBOM scan of the final image and dependencies, independent security/vault cryptography review, and Safari rapid scope/permission-change regression checks.
 - Record new results here and in [Portfolio-PRD.md](Portfolio-PRD.md); never claim unexecuted checks as passed.
+
+## Unreleased private workspace checks
+
+For this revision run Maven tests, JavaScript syntax checks and Flutter analysis. Run `python test/private-workspaces.py` with Python Playwright against a fresh disposable localhost app on port 8080, admin username admin, PORTFOLIO_TEST_ADMIN_PASSWORD matching the disposable bootstrap password, and a test sender configured. The script hosts a loopback-only test SMTP receiver on 55222. Disable SMTP auth and STARTTLS only for that isolated test instance. The optional CHROME variable selects a Chromium binary. Verify live Google redirects, mobile client IDs, real SMTP and signed native builds separately. See [Business Rules](Business-Rules.md).

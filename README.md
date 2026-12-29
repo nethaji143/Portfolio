@@ -6,6 +6,8 @@ Self-hosted personal/family finance manager and Life Planner with a unified, ins
 
 **Status:** release candidate source package. Implemented features, partial/experimental features and release gates are distinguished below and in the linked documents. It is not a certified secure production release, payment platform or signed native app. No payment execution, trading or automatic bank login is performed.
 
+**Unreleased access changes.** Existing administrator accounts now open only the system summary. Before upgrading, check for personal data held under administrator IDs and configure at least one registration provider for new users. See [deployment](docs/Deployment-README.md#private-workspace-upgrade).
+
 ---
 
 ## Features and implementation status
@@ -18,12 +20,12 @@ Self-hosted personal/family finance manager and Life Planner with a unified, ins
 - **Wellbeing:** Fitness, Self-care, Groceries.
 - **Money:** monthly Money, Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds, Loans, legacy investments, money to receive/repay, other assets.
 - **Notebook:** merged Notes with pin, search, auto-save, delete, planner task/topic/goal links and Password vault access.
-- **Workspace:** Family & admin, Profile, Import / export, API connections, Study & reports (legacy planner tools).
+- **Workspace:** Family sharing, Profile, Import / export, API connections, Study & reports (legacy planner tools).
 - Plan and Wellbeing data is saved per member through `GET/PUT /api/planner/state` with optimistic version checks and a 4 MB document limit.
 - `/life.html` redirects to `/#today` for old bookmarks; PWA manifest, icons, service worker and install button are included.
 
 ### Finance & accounts — implemented
-- Country and currency profile; family administration with member-level read/block permissions and `My portfolio` / `Family portfolio` scope.
+- Private workspaces with optional verified registration, one-way family sharing and a separate system summary. See [access rules](docs/Business-Rules.md) and [upgrade requirements](docs/Deployment-README.md#private-workspace-upgrade).
 - Bank balances, stocks, crypto, crypto staking, mutual funds and loans with server validation and calculated summaries.
 - Currency-separated recorded net worth, upcoming/overdue reminders and preserved legacy investment/receivable/payable/asset entries.
 - Excel template download, customizable own-data export, validated preview, 10-minute one-time confirmation import and 5 MB XLSX limit.

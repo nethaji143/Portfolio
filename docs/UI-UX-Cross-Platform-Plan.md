@@ -94,7 +94,7 @@ Five destinations everywhere, same order and labels:
 2. **Plan** — Today, Calendar, Work, Goals, Vision Board, Assistant; Wellbeing (Fitness, Self-care, Groceries) becomes a section inside Plan.
 3. **Money** — net worth first, then accounts, stocks, crypto/staking, mutual funds, loans, receivables/payables, other assets, import/export, API connections.
 4. **Notes** — Notebook with search, pin, auto-save, planner links, password vault entry.
-5. **More** — Workspace: family & admin, profile, language, theme, settings, Study & reports (legacy planner), sign out.
+5. **More** — Workspace: family sharing, profile, language, theme, settings, Study & reports (legacy planner), sign out.
 
 Rules:
 

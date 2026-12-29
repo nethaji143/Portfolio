@@ -18,10 +18,7 @@ async function modules() {
 }
 Life.resetFinance = () => { modulesCache = null; };
 
-const scopeToggle = () => h('div', {className: 'scopeToggle', role: 'group', 'aria-label': 'Portfolio scope'},
-  [['mine', 'My portfolio'], ['family', 'Family portfolio']].map(([value, label]) =>
-    btn(label, () => { if (Life.scope !== value) { Life.scope = value; Life.render(); } }, Life.scope === value ? 'on' : '')));
-
+const scopeToggle = () => btn('Family sharing', () => { location.hash = 'family'; });
 const pretty = name => name.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
 const currencyFormat = (value, currency) => value === null || value === undefined ? 'Not recorded' : moneyC(value, currency);
 const fieldText = (field, value, currency) => {
@@ -799,13 +796,12 @@ function entryDialog(definition, entry = null) {
   const investedInput = h('input', {name: 'invested', type: 'number', step: '.01', min: 0, value: entry?.invested ?? ''});
   const dueInput = h('input', {name: 'dueDate', type: 'date', value: entry?.due_date || ''});
   const notesInput = h('textarea', {name: 'notes', maxLength: 2000, value: entry?.notes || ''});
-  const sharedInput = h('input', {name: 'shared', type: 'checkbox', checked: !!entry?.shared});
   const error = h('p', {className: 'formError', role: 'alert'});
   const form = h('form', {onsubmit: async e => {
     e.preventDefault();
     error.textContent = '';
     const data = formValues(form);
-    data.shared = sharedInput.checked;
+    data.shared = false;
     data.invested = data.invested || null;
     data.dueDate = data.dueDate || null;
     try {
@@ -823,7 +819,6 @@ function entryDialog(definition, entry = null) {
     labelled('Original investment', investedInput)),
   labelled('Due date (optional)', dueInput),
   labelled('Notes', notesInput),
-  h('label', {className: 'check'}, sharedInput, h('span', {}, 'Legacy sharing marker (admin permissions control access)')),
   error,
   h('div', {className: 'form'},
     entry?.id ? btn('Delete', async () => {
@@ -877,61 +872,6 @@ Object.entries(LEGACY).forEach(([route, definition]) => {
     return out;
   };
 });
-
-V.family = async () => {
-  const members = await api('/members');
-  const isAdmin = !!Life.profile?.admin;
-  const membersBox = h('div', {id: 'members'}, members.map(m => {
-    const row = h('div', {className: 'memberRow'});
-    row.append(h('div', {className: 'head'},
-      h('strong', {}, m.display_name + ' · ' + m.username),
-      m.admin ? h('span', {className: 'tag'}, 'Admin') : null));
-    if (isAdmin && !m.admin) {
-      const viewCb = h('input', {type: 'checkbox', checked: !!m.family_view});
-      const blockCb = h('input', {type: 'checkbox', checked: !!m.blocked});
-      const status = h('p', {className: 'muted', role: 'status'});
-      const save = btn('Save permissions', async () => {
-        save.disabled = viewCb.disabled = blockCb.disabled = true;
-        status.textContent = 'Saving…';
-        try {
-          await api('/members/' + m.id + '/permissions', 'PUT', {familyView: viewCb.checked, blocked: blockCb.checked});
-          status.textContent = 'Permissions saved.';
-        } catch (e) { status.textContent = e.message; }
-        finally { save.disabled = viewCb.disabled = blockCb.disabled = false; }
-      });
-      viewCb.onchange = blockCb.onchange = () => { status.textContent = ''; };
-      row.append(
-        h('label', {className: 'check'}, viewCb, h('span', {}, 'Can view family finances')),
-        h('label', {className: 'check'}, blockCb, h('span', {}, 'Block login')),
-        save, status);
-    }
-    return row;
-  }));
-  const out = [
-    h('div', {className: 'head'}, h('div', {}, h('h1', {}, 'Family & admin'), muted('Manage members and who can view family finances.')))
-  ];
-  out.push(card(h('div', {className: 'head'}, h('h2', {}, 'Family members')), membersBox));
-  if (!isAdmin) out.push(card(muted('Only a family administrator can create members or change permissions.')));
-  if (isAdmin) {
-    const form = h('form', {id: 'memberForm', onsubmit: async e => {
-      e.preventDefault();
-      const err = e.target.querySelector('.formError');
-      err.textContent = '';
-      try {
-        await api('/members', 'POST', Object.fromEntries(new FormData(e.target)));
-        await Life.render();
-      } catch (x) { err.textContent = x.message; }
-    }},
-    h('h3', {}, 'Add family member'),
-    labelled('Display name', h('input', {name: 'name', required: true, maxLength: 100}), true),
-    labelled('Username', h('input', {name: 'username', required: true, autocomplete: 'off', pattern: '[A-Za-z0-9_.-]{3,64}'}), true),
-    labelled('Temporary password', h('input', {name: 'password', type: 'password', minLength: 12, maxLength: 128, required: true, autocomplete: 'new-password'}), true),
-    h('p', {className: 'formError', role: 'alert'}),
-    h('div', {className: 'form'}, h('button', {className: 'primary'}, 'Create member')));
-    out.push(card(form));
-  }
-  return out;
-};
 
 V.profile = async () => {
   const profile = await api('/profile');

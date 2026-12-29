@@ -71,7 +71,6 @@ class _FinanceWorkspaceState extends State<FinanceWorkspace>{
   floatingActionButton:modules.isEmpty?null:FloatingActionButton.extended(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('Add record')),
   body:busy?const Center(child:CircularProgressIndicator()):RefreshIndicator(onRefresh:load,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,16,16,100),children:[
    if(error!=null)Text(error!,style:const TextStyle(color:PortfolioTokens.bad)),
-   SegmentedButton<String>(segments:const [ButtonSegment(value:'mine',label:Text('Mine')),ButtonSegment(value:'family',label:Text('Family'))],selected:{scope},onSelectionChanged:(s){scope=s.first;load();}),
    for(final e in (dashboard['currencies'] as Map? ?? {}).entries)Card(child:ListTile(title:Text('${e.key} net worth: ${e.value['netWorth']}'),subtitle:Text('Assets ${e.value['assets']} · Liabilities ${e.value['liabilities']}'))),
    Text('${dashboard['unvaluedItems']??0} items without confirmed value',style:Theme.of(context).textTheme.bodySmall),
    const SizedBox(height:12),

@@ -24,7 +24,18 @@ erDiagram
     PERSONAL_NOTES }o--o| PLANNER_TOPICS : links
     PERSONAL_NOTES }o--o| PLANNER_GOALS : links
 
+    MEMBERS ||--o{ FAMILY_ACCESS : grants
+    MEMBERS ||--o{ FAMILY_ACCESS : receives
+    FAMILY_ACCESS {
+        bigint owner_id PK,FK
+        bigint recipient_id PK,FK
+        text sections
+        text digest
+        timestamptz expires_at
+    }
     MEMBERS {
+        varchar login_email UK
+        varchar google_subject UK
         bigserial id PK
         text username UK
         text pass_hash

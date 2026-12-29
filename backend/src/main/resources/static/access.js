@@ -1,0 +1,143 @@
+'use strict';
+(() => {
+const sections = {TODAY:'Today', PLAN:'Daily plan', PORTFOLIO:'Portfolio', LOANS:'Loans', NOTES:'Notes', WELLBEING:'Wellbeing'};
+const grid = (...items) => h('div', {className:'accessGrid'}, ...items);
+const title = (label, text) => h('div', {}, h('p',{className:'eyebrow'},label), h('h1',{},text));
+const error = () => h('p',{className:'formError',role:'alert'});
+const action = (label, fn, status, cls) => btn(label, async e => {
+  const button=e.currentTarget;
+  button.disabled=true;
+  status.textContent='';
+  try { await fn(); } catch (err) { status.textContent=err.message; }
+  finally { button.disabled=false; }
+},cls);
+
+Life.admin = async () => {
+  const session=token;
+  const summary=await api('/admin/summary');
+  if(session!==token)return;
+  const labels={users:'Registered users', finance:'Financial records', notes:'Notes', planners:'Planner documents', tasks:'Study tasks', shares:'Active shares'};
+  const status=error();
+  $('view').replaceChildren(
+    h('div',{className:'head'},title('Portfolio / Administration','System overview'),
+      btn('Sign out',()=>$('logout').click())),
+    card(h('div',{className:'head'},h('h2',{},'Database connected'),
+      h('span',{className:'tag'},summary.primary_server?'Primary':'Recovery mode')),
+      muted((summary.bytes/1048576).toFixed(1)+' MB used · Checked '+new Date().toLocaleTimeString()),
+      muted(summary.invalid_indexes+' invalid indexes · '+summary.unchecked_constraints+' unvalidated constraints'),
+      status,action('Refresh',Life.admin,status)),
+    grid(...Object.entries(labels).map(([key,label])=>card(muted(label),h('strong',{className:'metric'},summary[key].toLocaleString())))),
+    muted('System totals only. Personal workspaces are private.'));
+};
+
+function details(value) {
+  if (value===null || value===undefined) return '—';
+  if (typeof value!=='object')return String(value);
+  if (Array.isArray(value))return value.length ? value.map(v=>h('div',{className:'shareItem'},details(v))) : muted('No records');
+  return h('dl',{},Object.entries(value).filter(([key])=>key!=='id').map(([key,v])=>{
+    if(key==='details' && typeof v==='string'){try{v=JSON.parse(v);}catch{}}
+    return h('div',{},h('dt',{},key.replaceAll('_',' ')),h('dd',{},details(v)));
+  }));
+}
+
+Life.views.family = async () => {
+  const grants=await api('/sharing'), status=error(), claimStatus=error(), output=h('div',{role:'status'});
+  const recipient=h('input',{placeholder:'Recipient username','aria-label':'Recipient username',autocomplete:'off'});
+  const code=h('input',{placeholder:'8-digit code',inputMode:'numeric',maxLength:8,'aria-label':'Invitation code'});
+  const choices=Object.keys(sections).map(key=>h('input',{type:'checkbox',value:key}));
+  const incoming=h('div',{}), outgoing=h('div',{});
+  async function refresh(){
+    const current=await api('/sharing');
+    incoming.replaceChildren(); outgoing.replaceChildren();
+    render(current);
+  }
+  function render(rows){
+    for(const item of rows){
+      const keys=item.sections.split(','), body=h('div',{className:'shareBody'}), local=error();
+      const controls=item.outgoing ? action(item.expires_at?'Cancel invitation':'Revoke access',async()=>{
+        await api('/sharing/'+item.id,'DELETE');output.replaceChildren();await refresh();
+      },local) : keys.map(key=>action(sections[key],async()=>{
+        body.replaceChildren();
+        const records=await api('/sharing/'+item.id+'/'+key);
+        body.replaceChildren(h('h3',{},sections[key]),Object.keys(records).length?details(records):muted('No records yet'),
+          btn('Close',()=>body.replaceChildren()));
+      },local));
+      (item.outgoing?outgoing:incoming).append(card(h('div',{className:'head'},h('h3',{},item.username),
+        h('span',{className:'tag'},item.expires_at?'Pending':'Read only')),
+        item.outgoing?muted(keys.map(k=>sections[k]).join(' · ')):null,
+        h('div',{className:'form'},controls),local,body));
+    }
+    if(!incoming.childElementCount)incoming.append(muted('No one has shared with you yet.'));
+    if(!outgoing.childElementCount)outgoing.append(muted('Only you have access.'));
+  }
+  render(grants);
+  return [title('My username · '+Life.profile.username,'Family sharing'),
+    grid(card(h('h2',{},'Share my data'), muted('Give one person read-only access to selected sections and future updates.'),
+      recipient,grid(...choices.map(c=>h('label',{className:'check'},c,sections[c.value]))),
+      btn('Select all',()=>choices.forEach(c=>c.checked=true)),
+      muted('Vault and connection secrets are excluded. A new invitation replaces any access for this recipient.'),
+      action('Generate code',async()=>{
+        const selected=choices.filter(c=>c.checked).map(c=>c.value);
+        if(!selected.length||!recipient.value.trim())throw Error('Enter a username and choose sections.');
+        const res=await api('/sharing','POST',{username:recipient.value.trim(),sections:selected});
+        output.replaceChildren(h('strong',{className:'metric'},res.code),muted('Single use · Valid for 10 minutes'));
+        await refresh();
+      },status,'primary'),output,status),
+    card(h('h2',{},'Accept invitation'),muted('Enter the code from the owner. Your own data stays private.'),code,
+      action('Add to my workspace',async()=>{
+        if(!/^[0-9]{8}$/.test(code.value))throw Error('Enter eight digits.');
+        await api('/sharing/claim','POST',{code:code.value});code.value='';await refresh();
+      },claimStatus,'primary'),claimStatus)),
+    h('h2',{},'Shared with me'),incoming,h('div',{className:'head'},h('h2',{},'My invitations and access'),action('Refresh access',async()=>{output.replaceChildren();await refresh();},status)),outgoing];
+};
+
+Life.setupSignIn = async () => {
+  const form=$('register'), status=$('verification');
+  const toggle=show=>{form.hidden=!show;$('loginForm').hidden=show;};
+  const finish=data=>{
+    sessionStorage.setItem('portfolio_token',data.token);
+    location.replace('/#overview'); location.reload();
+  };
+  const send=async(path,body)=>{
+    const r=await fetch('/api/signup/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw Error(r.status===409?'Account already exists. Use your original sign-in method.':r.status===429?'Too many attempts. Try later.':'Could not verify. Check your details and try again.');
+    return r.json();
+  };
+  $('newAccount').onclick=()=>toggle(true);
+  $('backLogin').onclick=()=>{form.reset();status.textContent='';toggle(false);};
+  $('sendCode').onclick=async()=>{
+    if(!form.elements.email.reportValidity())return;
+    $('sendCode').disabled=true;
+    try{await send('send',{email:form.elements.email.value});status.textContent='Check your email. The code expires in 10 minutes.';}
+    catch(e){status.textContent=e.message;}finally{$('sendCode').disabled=false;}
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const fields=Object.fromEntries(new FormData(form));
+    try{finish(await send('verify',{...fields,name:fields.display}));}catch(err){status.textContent=err.message;}
+  };
+  const params=new URLSearchParams(location.search);
+  if(params.has('state'))history.replaceState({},'', '/');
+  try{
+    const options=await (await fetch('/api/signup')).json();
+    $('newAccount').hidden=!options.email;
+    $('googleSign').hidden=!options.client;
+    const encode=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+    $('googleSign').onclick=async()=>{
+      const verifier=encode(crypto.getRandomValues(new Uint8Array(32)));
+      const state=crypto.randomUUID();
+      sessionStorage.setItem('googleFlow',JSON.stringify({state,verifier}));
+      const challenge=encode(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+      location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({
+        client_id:options.client,redirect_uri:options.redirect,response_type:'code',scope:'openid email profile',
+        code_challenge:challenge,code_challenge_method:'S256',state,prompt:'select_account'}));
+    };
+    if(params.has('state')){
+      const flow=JSON.parse(sessionStorage.getItem('googleFlow')||'null');
+      sessionStorage.removeItem('googleFlow');
+      if(!flow||flow.state!==params.get('state')||!params.has('code'))throw Error('Google sign-in cancelled or expired.');
+      finish(await send('google',{code:params.get('code'),verifier:flow.verifier}));
+    }
+  }catch(e){$('loginError').textContent=e.message;}
+};
+})();

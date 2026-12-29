@@ -20,7 +20,7 @@ const GROUPS = [
     ['notebook', 'Notebook']
   ]},
   {id: 'workspace', label: 'Workspace', tabs: [
-    ['family', 'Family & admin'], ['profile', 'Profile'], ['workbooks', 'Import / export'], ['connections', 'API connections'], ['study', 'Study & reports']
+    ['family', 'Family sharing'], ['profile', 'Profile'], ['workbooks', 'Import / export'], ['connections', 'API connections'], ['study', 'Study & reports']
   ]}
 ];
 const TAB_LABELS = Object.fromEntries(GROUPS.flatMap(g => g.tabs));
@@ -151,6 +151,7 @@ function resetSession() {
   $('subNav').replaceChildren();
   $('banner').replaceChildren();
   $('banner').hidden = true;
+  $('register').hidden = true; $('loginForm').hidden = false; $('register').reset();
   $('loginForm').reset();
   $('loginError').textContent = '';
   document.title = 'Portfolio | Plans, notes and family finance';
@@ -164,6 +165,9 @@ function showLogin(message) {
 Life.onUnauthorized = () => { resetSession(); };
 
 async function startApp() {
+  const identity = await api('/me');
+  $('menuBtn').hidden = $('brand').hidden = identity.admin;
+  if (identity.admin) return Life.admin();
   const [saved, me] = await Promise.all([api('/planner/state'), api('/profile')]);
   Life.profile = me;
   store.version = saved.version;
@@ -383,6 +387,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Lif
 window.addEventListener('beforeunload', e => { if (store.dirty || store.busy || Life.book.pending) e.preventDefault(); });
 window.addEventListener('pagehide', () => { if (Life.book.pending) Life.book.flush(); });
 
+Life.setupSignIn();
 if (token) {
   loadSession();
 } else {

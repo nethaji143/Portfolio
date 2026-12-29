@@ -27,13 +27,13 @@ openapi=req('/v3/api-docs')
 assert any(tag.get('name')=='Life Planner' for tag in openapi.get('tags',[]))
 assert '/api/planner/calendar' in openapi.get('paths',{}) and '/api/notes/{id}/links' in openapi.get('paths',{})
 req('/api/finance/items',expected=401)
-admin=login(os.environ.get('PORTFOLIO_TEST_ADMIN_USER','admin'),PASSWORD)
+admin=login('ownerqa',PASSWORD)  # ordinary owner in the disposable migration fixture
 if os.environ.get('PORTFOLIO_TEST_LEGACY_SEED')=='true':
     assert any(i['title']=='Legacy asset test' and i['amount']==99.5 for i in req('/api/entries',admin))
     assert any(i['title']=='Legacy note test' for i in req('/api/notes',admin))
     print('PASS: v0.2 login, entry, and note survived additive schema upgrade.')
-suffix=uuid.uuid4().hex[:6]; user='test-'+suffix; pw='dummy-test-member-123'
-post('/api/members',admin,{'username':user,'name':'Test member','password':pw})
+user='memberqa';pw=PASSWORD
+suffix=uuid.uuid4().hex[:6]
 member=login(user,pw)
 uid=req('/api/me',member)['id']
 adminid=req('/api/me',admin)['id']
@@ -61,7 +61,7 @@ reminder=post('/api/planner/tasks',admin,{'title':'Reminder test','dueDate':__im
 assert any(r['id']==reminder for r in req('/api/planner/reminders?days=1',admin))
 req('/api/planner/tasks/'+str(planner_task),member,'DELETE',expected=404)
 req('/api/planner/tasks',admin,'POST',{'title':'Bad priority','priority':'CRITICAL','status':'OPEN'},400)
-assert len(req('/api/members',member))==1
+req('/api/admin/summary',member,expected=403)
 stock=post('/api/finance/items',admin,item('STOCK','TEST STOCK',{'quantity':'2','average':'100','price':'150'}))['id']
 loan=post('/api/finance/items',admin,item('LOAN','TEST LOAN',{'type':'GOLD','principal':'12000','rate':'12','period':'ANNUAL','method':'SIMPLE','start':'2026-01-01','maturity':'2027-01-01','months':'12','outstanding':'10000','status':'ACTIVE'}))['id']
 calc=req('/api/finance/items?module=STOCK',admin)[0]['calculated'];assert calc['currentValue']==300 and calc['profitLoss']==100 and calc['profitLossPercent']==50
@@ -80,9 +80,9 @@ post('/api/finance/items',member,item('BANK','TEST BANK',{'balance':'1000'}))
 assert not req('/api/finance/items?scope=family&module=STOCK',member)
 req('/api/finance/items/'+str(stock),member,'PUT',item('STOCK','BAD',{'quantity':'2','average':'100'}),404)
 req('/api/finance/items/'+str(stock),member,'DELETE',expected=404)
-req('/api/members/'+str(uid)+'/permissions',admin,'PUT',{'familyView':True,'blocked':False})
-assert req('/api/finance/items?scope=family&module=STOCK',member)[0]['id']==stock
-req('/api/members/'+str(uid)+'/permissions',admin,'PUT',{'familyView':False,'blocked':False})
+code=post('/api/sharing',admin,{'username':user,'sections':['PORTFOLIO']})['code']
+post('/api/sharing/claim',member,{'code':code}); assert any(r['label']=='TEST STOCK' for r in req(f'/api/sharing/{adminid}/PORTFOLIO',member)['Accounts'])
+req(f'/api/sharing/{uid}',admin,'DELETE');req(f'/api/sharing/{adminid}/PORTFOLIO',member,expected=403)
 assert not req('/api/finance/items?scope=family&module=STOCK',member)
 note=post('/api/notes',admin,{'title':'private test','body':'dummy','pinned':True},201)['id']
 req('/api/notes/'+str(note)+'/links',admin,'PUT',{'taskId':planner_task,'topicId':planner_topic,'goalId':planner_goal})
@@ -130,9 +130,9 @@ assert 'TEST-NOT-REAL' not in json.dumps(req('/api/connections',member))
 assert req('/api/connections',admin)==[]
 req('/api/connections/'+str(conn),admin,'DELETE',expected=404)
 req('/api/connections/'+str(conn),member,'DELETE')
-req('/api/members/'+str(uid)+'/permissions',admin,'PUT',{'familyView':False,'blocked':True})
+post('/api/logout',member,{})
 req('/api/me',member,expected=401)
-print('PASS: profile/currencies, financial formulas, family access and blocking, private notes, workbook preview/commit, vault envelope isolation, masked connection metadata (no external provider calls).')
+print('PASS: profile/currencies, financial formulas, family access and logout, private notes, workbook preview/commit, vault envelope isolation, masked connection metadata (no external provider calls).')
 # Test all REST operations are in generated Swagger document when enabled.
 doc=req('/v3/api-docs'); assert '/api/finance/items' in doc['paths'] and '/api/vault' in doc['paths']
 print('PASS: generated OpenAPI includes finance and vault routes.')

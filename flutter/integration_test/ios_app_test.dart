@@ -38,7 +38,7 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    expect(find.text('Family & members'), findsOneWidget);
+    expect(find.text('Family sharing'), findsOneWidget);
     expect(find.text('Sign out'), findsOneWidget);
     await tester.tap(find.text('Sign out'));
     final signedOut = await _waitFor(tester, find.text('Sign in'), const Duration(seconds: 15));

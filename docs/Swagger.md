@@ -10,7 +10,10 @@ All `/api/*` routes except `POST /api/login` and `GET /api/version` require `Aut
 
 | Area | Endpoints |
 |---|---|
-| Core/auth | `POST /api/login`, `POST /api/logout`; `GET /api/me`, `GET /api/version`, `GET /api/members`; `POST /api/members`; `PUT /api/members/{id}/permissions`; `GET /api/profile`, `PUT /api/profile`; `GET /api/audit` (admin) |
+| Core/auth | POST `/api/login`, `/api/logout`, GET `/api/me`, `/api/version`, GET/PUT `/api/profile` |
+| Registration | GET `/api/signup` for enabled methods. POST under that path to `/send` (email), `/verify` (email, username, name, password, code), `/google` (code, verifier) or `/native` (idToken). |
+| Family | GET `/api/sharing` lists active grants and outgoing invitations. POST there with username and sections (TODAY, PLAN, PORTFOLIO, LOANS, NOTES, WELLBEING). POST `/api/sharing/claim` with code. GET `/api/sharing/{owner}/{section}`. DELETE `/api/sharing/{recipient}`. |
+| Operations | GET `/api/admin/summary`. Member directory, permissions and audit-list endpoints retired. Legacy family scope resolves to the owner only. |
 | Legacy entries | `GET /api/entries?scope=mine\|family`; `POST /api/entries`; `PUT /api/entries/{id}`; `DELETE /api/entries/{id}` |
 | Finance | `GET /api/finance/modules`; `GET /api/finance/items?scope=&module=`; `POST /api/finance/items`; `PUT /api/finance/items/{id}`; `DELETE /api/finance/items/{id}`; `POST /api/finance/calculate`; `GET /api/finance/dashboard?scope=` |
 | Notes | `GET /api/notes`; `POST /api/notes`; `PUT /api/notes/{id}`; `PUT /api/notes/{id}/links`; `DELETE /api/notes/{id}` |

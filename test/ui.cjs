@@ -129,7 +129,7 @@ try{
   await text(member,'QA admin '+uid).waitFor({state:'detached'});
  });
  await test('Merged Notebook UI auto-save, edit, search and delete',member,async()=>{
-  await goto(member,'Notebook','Notebook');
+  await goto(member,'Notebook');
   const created=member.waitForResponse(r=>new URL(r.url()).pathname==='/api/notes'&&r.request().method()==='POST'&&r.ok());
   await button(member,'New note').click();
   await member.locator('.notes .title').fill('Dummy QA note');
@@ -357,7 +357,7 @@ try{
  await test('Responsive phone viewport and navigation',member,async()=>{
   await member.setViewportSize({width:390,height:844});await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
   const dimensions=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(dimensions.scroll<=dimensions.width+2,'horizontal overflow');
-  await goto(member,'Notebook','Notebook');await member.locator('.notes').waitFor();const n=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(n.scroll<=n.width+2,'notebook horizontal overflow');
+  await goto(member,'Notebook');await member.locator('.notes').waitFor();const n=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(n.scroll<=n.width+2,'notebook horizontal overflow');
   await member.screenshot({path:path.join(output,engine+'-mobile.png'),fullPage:true});
  });
  await test('No unhandled JS errors',member,async()=>assert.deepEqual(errors,[]));

@@ -74,7 +74,7 @@ function drawChrome(view) {
     type: 'button', className: g === group ? 'on' : '', 'aria-current': g === group ? 'page' : null,
     onclick: () => { if (g === group) Life.render(); else Life.go(g.tabs[0][0]); }
   }, g.label)));
-  const hideSubNav = group.id === 'overview';
+  const hideSubNav = group.tabs.length < 2;
   $('subNav').hidden = hideSubNav;
   $('subNav').replaceChildren(...(hideSubNav ? [] : group.tabs.map(([id, label]) => h('button', {
     type: 'button', className: id === view ? 'on' : '', 'aria-current': id === view ? 'page' : null,

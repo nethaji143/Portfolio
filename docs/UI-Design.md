@@ -253,6 +253,8 @@ Minimum touch height 36–40px.
 - Old `style.css`, `app.js`, `modules.js`, `planner.js` retired
 
 ## 11. Sample mockup
+**Layout follows the mock:** quiet header controls; on Today, one card holds the day label, date, score and week strip, with schedule and trackers side by side on wide screens. A group with one view has no secondary pills. On phones, Calendar navigation is one row and Money shows Income and Spent side by side.
+
 [`docs/mockups/life-ui-sample.html`](mockups/life-ui-sample.html) is a standalone visual preview (no backend) of the top tabs, Today view and Notebook view.
 
 ## 12. Related diagrams

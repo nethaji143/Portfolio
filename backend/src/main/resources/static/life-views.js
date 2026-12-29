@@ -45,12 +45,12 @@ V.today = () => {
   const week = weekOf(date);
   return [
     card(h('div', {className: 'hero'}, h('div', {},
-        h('input', {value: day.label || '', placeholder: fmtDay(date, {weekday: 'long'}) + ' plan', 'aria-label': 'Day label', maxLength: 60,
+        h('input', {className: 'dayLabel', value: day.label || '', placeholder: fmtDay(date, {weekday: 'long'}) + ' plan', 'aria-label': 'Day label', maxLength: 60,
           onchange: e => { writeDay(date).label = e.target.value; store.queue(); }}),
         h('h1', {}, fmtDay(date, {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}))),
-      h('div', {}, h('div', {className: 'big'}, dayScore(date) + '%'), muted('done')))),
-    card(h('div', {className: 'head'}, muted('Your day at a glance'), h('div', {className: 'chips'}, weekNav())), strip()),
-    card(head(fmtDay(date, {weekday: 'long'}) + ' schedule', btn('Add block', () => editor('Add block', [['title', 'What'], ['time', 'Time', 'time']],
+      h('div', {className: 'score'}, h('div', {className: 'big'}, dayScore(date) + '%'), muted('done'))),
+      strip(), h('div', {className: 'weekNav'}, weekNav())),
+    h('div', {className: 'cols2'}, card(head(fmtDay(date, {weekday: 'long'}) + ' schedule', btn('Add block', () => editor('Add block', [['title', 'What'], ['time', 'Time', 'time']],
           f => { writeDay(date).blocks.push({id: uid(), ...f, done: false}); })),
         btn('Use for new days', () => { D().template = blocks.map(b => ({id: uid(), title: b.title, time: b.time})); changed(); Life.error('New days will start with this schedule.'); })),
       muted(blocks.filter(b => b.done).length + '/' + blocks.length + ' blocks done'),
@@ -60,7 +60,7 @@ V.today = () => {
       h('div', {className: 'chips'}, btn('−', () => { writeDay(date).water = Math.max(0, water - 1); changed(); }, '', 'Less water'),
         Array.from({length: goal}, (_, i) => btn('', () => { writeDay(date).water = i + 1; changed(); }, 'drop' + (i < water ? ' on' : ''), 'Glass ' + (i + 1))),
         btn('+', () => { writeDay(date).water = water + 1; changed(); }, '', 'More water')),
-      h('p', {}, t('Supplements')), supplementRows(false), h('div', {className: 'cols2'}, scale('Mood', 'mood'), scale('Energy', 'energy'))),
+      h('p', {}, t('Supplements')), supplementRows(false), h('div', {className: 'scales'}, scale('Mood', 'mood'), scale('Energy', 'energy')))),
     h('div', {className: 'cols3'},
       summary('Work', 'work', tasks.filter(k => k.cat === 'work').map(k => [k.title, k.done])),
       summary('Fitness', 'fitness', D().workouts.filter(w => w.date === date).map(w => [w.type + ' · ' + w.min + ' min', w.done])),
@@ -140,8 +140,8 @@ V.calendar = () => {
   const month = D().events.filter(e => e.date.startsWith(Life.date.slice(0, 7))).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   return [
     card(head('Calendar', btn(t('Month'), () => { Life.calView = 'month'; Life.render(); }, weekly ? '' : 'on'), btn(t('Week'), () => { Life.calView = 'week'; Life.render(); }, weekly ? 'on' : '')),
-      h('div', {className: 'head'}, btn('‹ ' + t('Previous'), () => move(-1)), h('h3', {}, weekly ? fmtDay(monday(Life.date)) + ' – ' + fmtDay(addDays(monday(Life.date), 6)) : base.toLocaleDateString(locale(), {month: 'long', year: 'numeric'})),
-        h('div', {className: 'chips'}, btn(t('Next') + ' ›', () => move(1)), btn(t('Today'), () => { Life.date = today(); Life.render(); }))), grid),
+      h('div', {className: 'calNav'}, btn('‹', () => move(-1), '', t('Previous')), h('h3', {}, weekly ? fmtDay(monday(Life.date)) + ' – ' + fmtDay(addDays(monday(Life.date), 6)) : base.toLocaleDateString(locale(), {month: 'long', year: 'numeric'})),
+        btn('›', () => move(1), '', t('Next')), btn(t('Today'), () => { Life.date = today(); Life.render(); })), grid),
     card(head('Add event'), adder([input('title', 'Title', {required: true}), input('date', 'Date', {type: 'date', value: Life.date, required: true}), input('time', 'Time', {type: 'time'}), catSelect()],
       f => { D().events.push({id: uid(), ...f}); Life.date = f.date; changed(); }, 'Add')),
     card(head('Events this month'), month.length ? month.map(e => row(false, grow(e.title), h('small', {className: 'muted'}, fmtDay(e.date) + (e.time ? ' · ' + fmtTime(e.time) : '')), catTag(e.cat), x(() => drop(D().events, e), 'Delete event'))) : muted('No events yet.'))
@@ -359,7 +359,7 @@ V.money = () => {
   return [h('div', {className: 'head'}, h('div', {}, h('h1', {}, t('Money')), muted('Spent counts your expenses plus any bill you mark as paid.')),
       select('currency', currencies.map(c => [c, c]), D().currency, {onchange: e => { D().currency = e.target.value; changed(); }})),
     h('div', {className: 'head'}, btn('‹', () => shift(-1), '', 'Previous month'), h('h2', {}, base.toLocaleDateString(locale(), {month: 'long', year: 'numeric'})), btn('›', () => shift(1), '', 'Next month')),
-    h('div', {className: 'cols3'}, stat('Left this month', income - spent), stat('Income', income), stat('Spent', spent)),
+    h('div', {className: 'cols3 stats'}, stat('Left this month', income - spent), stat('Income', income), stat('Spent', spent)),
     card(h('div', {className: 'head'}, muted(budget ? pct(spent, budget) + '% of your ' + money(budget) + ' budget used' : 'No budget set.'),
       btn('Edit income & budget', () => editor('Income & budget', [['income', 'Income for this month', 'number', income], ['budget', 'Monthly budget', 'number', budget]],
         f => { D().income[month] = Number(f.income); D().budget = Number(f.budget); }))), bar(pct(spent, budget))),

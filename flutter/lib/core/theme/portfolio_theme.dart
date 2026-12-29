@@ -81,8 +81,8 @@ ThemeData portfolioTheme(Brightness brightness) {
       headlineMedium: display(28),
       titleLarge: display(21),
       titleMedium: display(16),
-      bodyLarge: const TextStyle(fontSize: 15, height: 1.5),
-      bodyMedium: const TextStyle(fontSize: 14, height: 1.45),
+      bodyLarge: TextStyle(fontSize: 15, height: 1.5, color: scheme.onSurface),
+      bodyMedium: TextStyle(fontSize: 14, height: 1.45, color: scheme.onSurface),
       bodySmall: TextStyle(
         fontSize: 13,
         height: 1.4,

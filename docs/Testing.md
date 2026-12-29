@@ -6,6 +6,17 @@ This document consolidates executed verification evidence, reproducible test ins
 
 **Status:** release candidate. Automated checks listed below have passed in earlier local/QA runs, but final hosted CI, live provider, native platform/device and independent security/vault review gates remain. Never treat an unexecuted or blocked check as passed.
 
+### iOS simulator smoke verification — 29 December 2026
+
+Executed locally against the running development backend through its temporary HTTPS Cloudflare tunnel, using the existing local admin account (not synthetic QA data; no records were edited and the session was signed out at the end):
+
+- Environment: macOS, Flutter 3.50.1 / Dart 3.14.0, Xcode 27.3 (27C47), iPhone 18 Pro simulator (iOS 27.3).
+- `flutter analyze` passed with no issues; `flutter test` passed 1/1.
+- `flutter test integration_test/ios_app_test.dart -d <simulator-id>` passed 1/1. It verified the branding/login screen, HTTPS sign-in against the backend, the home screen (`NET WORTH` and `Quick add`), opening and returning from Plan, Money and Notes, the More sheet showing `Family & members` and `Sign out`, and sign-out returning to the login screen.
+- The integration test accepts `TEST_SERVER_URL`, `TEST_USER` and `TEST_PASSWORD` via `--dart-define`; pass the server URL **without** `/api`.
+- `flutter build ios --simulator` also succeeded and produced `flutter/build/ios/iphonesimulator/Runner.app`.
+- Not run: physical iPhone install, signed IPA/TestFlight/App Store build, or offline/network-failure scenarios on iOS. A physical device still requires Apple code signing.
+
 ### Phone header, fonts and finance card verification — 29 December 2026
 
 Checked in Chromium against a stand-in API with sample data, not the Java backend or a physical phone:
@@ -68,6 +79,16 @@ cd backend && mvn -B test
 
 # Vault crypto/CSV checks
 QA_SOURCE="$PWD" node test/vault-unit.cjs
+
+# Flutter static analysis, widget tests and iOS simulator smoke test
+# (set TEST_SERVER_URL to the HTTPS server root without /api)
+cd flutter
+flutter analyze
+flutter test
+flutter test integration_test/ios_app_test.dart -d <simulator-id> \
+  --dart-define=TEST_SERVER_URL="$TEST_SERVER_URL" \
+  --dart-define=TEST_USER="$TEST_USER" \
+  --dart-define=TEST_PASSWORD="$TEST_PASSWORD"
 
 # Isolated end-to-end QA runner (from repo root or test/)
 bash test/run-qa.sh "$PWD"
@@ -136,7 +157,7 @@ The evidence from commit `c0aee36` recorded 16 PASS stages, 1 FAIL and 3 BLOCKED
 ## Pending release gates and manual checks
 
 - Run/complete the full hosted advanced QA workflow on the final release commit, including passing the Trivy HIGH/CRITICAL gate and GPG backup round-trip stage; the local isolated runner on 28 December 2026 already passed Chromium/WebKit UI, extended API, storage, restart, backup/restore and OSV stages.
-- Flutter `flutter pub get`, `flutter analyze`, `flutter test`, web release, macOS release and unsigned iOS release builds passed locally on 28 December 2026; complete Android APK/AAB build (blocked here by Gradle wrapper download timeout), Windows/Linux builds, signed store/native artifacts and physical/device testing remain pending. WebKit does not certify Safari or iOS.
+- Flutter `flutter pub get`, `flutter analyze`, `flutter test`, web release, macOS release and unsigned iOS release builds passed locally on 28 December 2026; the iOS simulator smoke suite passed and `scripts/run-client.sh build all` produced the web build, Android release APK and unsigned iOS release app on 29 December 2026. Android App Bundle (AAB), Windows/Linux builds, signed store/native artifacts and physical iPhone/device testing remain pending. WebKit does not certify Safari or iOS.
 - Test live services (CoinGecko, Zerodha, Binance) with dedicated read-only credentials and expiry/revocation behavior in a separate QA deployment.
 - Production HTTPS reverse-proxy deployment, production backup/restore drill, CVE/SBOM scan of the final image and dependencies, independent security/vault cryptography review, and Safari rapid scope/permission-change regression checks.
 - Record new results here and in [Portfolio-PRD.md](Portfolio-PRD.md); never claim unexecuted checks as passed.

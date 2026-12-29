@@ -138,6 +138,8 @@ Additional runtime options live in `backend/src/main/resources/application.prope
 | Restart app only | `docker compose restart app` |
 | Encrypted DB backup | `PORTFOLIO_BACKUP_KEY_FILE=/path/key bash scripts/backup.sh` |
 | Restore into validation DB | `PORTFOLIO_BACKUP_KEY_FILE=/path/key bash scripts/restore.sh backups/<file>.dump.gpg` |
+| Run Flutter client | `bash scripts/run-client.sh web --url https://portfolio.example.net` (or `ios` / `android`) |
+| Build Flutter clients | `bash scripts/run-client.sh build all --url https://portfolio.example.net` |
 | Compose config check | `docker compose -f compose.yaml -f compose.prod.yaml config -q` |
 
 - App restarts invalidate in-memory login sessions.
@@ -198,6 +200,7 @@ Portfolio/
 │   ├── stop.sh                Stop stack (preserves containers/volumes)
 │   ├── backup.sh              Encrypted pg_dump backup
 │   ├── restore.sh             Restore into separate validation database
+│   ├── run-client.sh          Run/build Flutter client (web, iOS, Android)
 │   ├── build-windows.ps1      Windows packaging script
 │   └── README.md              Script usage and overrides
 ├── docs/                      Documentation index, guides, diagrams and mockup

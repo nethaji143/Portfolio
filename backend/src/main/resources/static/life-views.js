@@ -36,6 +36,25 @@ function supplementRows(removable) {
 const addSupplement = () => editor('Add supplement', [['name', 'Name'], ['dose', 'Dose'], ['time', 'Time', 'time']], f => { D().supplements.push({id: uid(), ...f}); });
 const upcoming = () => D().events.filter(e => e.date >= Life.date).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
+// This list deliberately ignores the selected day and the Work category.
+function allTasks() {
+  const tasks = [...D().tasks].sort((a,b) => (a.date || '').localeCompare(b.date || '') || byTime(a,b));
+  const filter = Life.taskFilter || 'All';
+  const visible = tasks.filter(task => filter === 'All' || !!task.done === (filter === 'Done'));
+  return h('section', {className: 'card planTasks'},
+    head('All tasks', ['All', 'Open', 'Done'].map(key => h('button', {type: 'button',
+      className: key === filter ? 'on' : '', 'aria-pressed': String(key === filter),
+      onclick: () => { Life.taskFilter = key; Life.render(); }}, t(key)))),
+    muted(t('All dates and categories') + ' · ' + visible.length + ' / ' + tasks.length),
+    visible.length ? h('div', {className: 'taskList'}, visible.map(task => {
+      const project = D().projects.find(p => p.id === task.projectId);
+      return row(task.done, h('label', {className: 'taskCheck'},
+        check(task.done, () => { task.done = !task.done; changed(); }, task.title), grow(task.title)),
+        h('small', {className: 'muted'}, [task.date, fmtTime(task.time), task.priority, project?.name].filter(Boolean).join(' · ')),
+        catTag(task.cat));
+    })) : muted(t('No matching tasks.')));
+}
+
 V.today = () => {
   const date = Life.date, day = readDay(date), blocks = [...(day.blocks || [])].sort(byTime);
   const water = day.water || 0, goal = D().waterGoal;
@@ -69,8 +88,9 @@ V.today = () => {
       upcoming().length ? upcoming().slice(0, 7).map(e => row(false, grow(e.title), h('small', {className: 'muted'}, fmtDay(e.date) + (e.time ? ' · ' + fmtTime(e.time) : '')))) : muted('No upcoming events.')),
     card(head('Tasks & reminders', btn('Enable reminders', () => Life.reminders(), 'ghost')),
       adder([input('title', 'Add a task…', {required: true}), catSelect(), input('time', 'Time', {type: 'time'})],
-        f => { D().tasks.push({id: uid(), ...f, date, done: false, priority: 'Medium', projectId: ''}); changed(); }),
+        f => addTask(f, date)),
       tasks.map(k => taskRow(k))),
+    allTasks(),
     card(head('Habits', btn('Add habit', () => editor('Add habit', [['name', 'Habit']], f => { D().habits.push({id: uid(), name: f.name, log: {}}); }))),
       D().habits.length ? h('div', {className: 'scroll'}, h('table', {},
         h('tr', {}, h('th', {}, ''), week.map(s => h('th', {}, fmtDay(s, {weekday: 'narrow'}))), h('th', {}, ''), h('th', {}, '')),
@@ -173,8 +193,8 @@ V.selfcare = () => {
   return [h('div', {}, h('h1', {}, t('Self-care')), muted(pct(count(all), all.length) + '% complete · ' + count(all) + ' of ' + all.length + ' steps on ' + fmtDay(Life.date))),
     card(strip()), h('div', {className: 'cols2'}, routine('Morning routine', 'morning'), routine('Evening routine', 'evening'),
       card(head('Supplements', btn(t('Add'), addSupplement)), supplementRows(true)),
-      card(head('Mood & energy'), scale('Mood', 'mood'), scale('Energy', 'energy'), h('table', {}, h('tr', {}, ['Day', 'Mood', 'Energy'].map(c => h('th', {}, t(c)))),
-        weekOf(Life.date).map(s => h('tr', {}, h('td', {}, fmtDay(s, {weekday: 'short'})), h('td', {}, String(readDay(s).mood || '–')), h('td', {}, String(readDay(s).energy || '–')))))))];
+      card(head('Mood & energy'), scale('Mood', 'mood'), scale('Energy', 'energy'), h('table', {}, h('tr', {}, ['Day', 'Mood', 'Energy', 'Water'].map(c => h('th', {}, t(c)))),
+        weekOf(Life.date).map(s => h('tr', {}, h('td', {}, fmtDay(s, {weekday: 'short'})), h('td', {}, String(readDay(s).mood || '–')), h('td', {}, String(readDay(s).energy || '–')), h('td', {}, (readDay(s).water || 0) + '/' + D().waterGoal))))))];
 };
 
 V.fitness = () => {
@@ -205,6 +225,7 @@ book.load = async () => {
   if ((!book.id || !notes.includes(book.id)) && book.selectedId !== null) book.id = notes.find(n => n.id === book.selectedId) || null;
 };
 book.reset = () => {
+  book.newRequested = false;
   book.gen++;
   clearTimeout(book.timer); book.timer = null;
   book.notes = null; book.links = null; book.id = null; book.selectedId = null;
@@ -264,6 +285,24 @@ book.saveLinks = async note => {
     Life.error(e.message);
   }
 };
+function newNote() {
+  book.dropBlank();
+  book.flush();
+  const n = {id: null, title: '', body: '', pinned: false, task_id: null, topic_id: null, goal_id: null, updated_at: null};
+  book.notes.unshift(n);
+  book.id = n;
+  book.selectedId = null;
+  book.query = '';
+  book.setStatus('');
+  setTimeout(() => document.querySelector('.notes .title')?.focus(), 0);
+}
+Life.openNote = id => {
+  book.newRequested = id === undefined;
+  book.selectedId = id ?? null;
+  book.id = null;
+  book.query = '';
+  Life.go('notebook');
+};
 V.notebook = async () => {
   if (!book.notes) {
     try { await book.load(); }
@@ -271,6 +310,7 @@ V.notebook = async () => {
       return [card(h('h2', {}, t('Notebook')), muted(e.message), btn('Try again', () => { book.notes = null; Life.render(); }))];
     }
   }
+  if (book.newRequested) { book.newRequested = false; newNote(); }
   const note = (book.id && book.notes.includes(book.id)) ? book.id : (book.notes.find(n => n.id === book.selectedId) || book.notes[0] || null);
   book.id = note;
   if (!note) book.selectedId = null;
@@ -319,14 +359,7 @@ V.notebook = async () => {
       btn('Password vault', () => window.openVault ? window.openVault() : Life.error('Vault is unavailable.'), 'ghost')),
     h('div', {className: 'notes'},
       card(h('div', {className: 'list'},
-        btn('New note', () => {
-          book.dropBlank();
-          book.flush();
-          const n = {id: null, title: '', body: '', pinned: false, task_id: null, topic_id: null, goal_id: null, updated_at: null};
-          book.notes.unshift(n); book.id = n; book.selectedId = null; book.query = ''; book.setStatus('');
-          Life.render();
-          setTimeout(() => document.querySelector('.notes .title')?.focus(), 0);
-        }, 'primary'),
+        btn('New note', () => { newNote(); Life.render(); }, 'primary'),
         h('input', {type: 'search', placeholder: 'Search notes', 'aria-label': 'Search notes', value: book.query,
           oninput: e => { book.query = e.target.value; fillList(); }}),
         list)),
@@ -343,6 +376,34 @@ V.notebook = async () => {
 };
 
 const SPEND = ['Food', 'Transport', 'Shopping', 'Home', 'Health', 'Fun', 'Other'];
+// Reuse the same record shapes and save queue for inline and quick entry.
+function addTask(fields, date) {
+  D().tasks.push({id: uid(), ...fields, date, done: false, priority: 'Medium', projectId: ''});
+  changed();
+}
+function addExpense(fields) {
+  D().expenses.push({id: uid(), ...fields, amount: Number(fields.amount)});
+  changed();
+}
+Life.quickAdd = kind => {
+  const task = kind === 'task';
+  const name = input(task ? 'title' : 'what', '', {required: true, pattern: '.*\\S.*'});
+  const date = input('date', '', {type: 'date', required: true, value: today()});
+  const title = task ? t('Add task') : t('Add expense');
+  const form = h('form', {className: 'quickForm', onsubmit: e => {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(form));
+    closeDialog();
+    if (task) addTask(fields, fields.date);
+    else addExpense(fields);
+  }}, dialogHead(title), labelled(task ? t('Task') : t('Expense'), name, true),
+    task ? labelled(t('Time'), input('time', '', {type: 'time'}))
+      : labelled(t('Amount') + ' (' + D().currency + ')', input('amount', '', {type: 'number', required: true, step: 'any', min: 0.01}), true),
+    labelled(t('Category'), task ? catSelect() : select('cat', SPEND.map(c => [c,c]))),
+    labelled(t('Date'), date, true), h('button', {className: 'primary', type: 'submit'}, title));
+  showDialog(form);
+  name.focus();
+};
 V.money = () => {
   const month = Life.date.slice(0, 7), base = parseDay(month + '-01');
   const shift = n => { Life.date = iso(new Date(base.getFullYear(), base.getMonth() + n, 1, 12)); Life.render(); };
@@ -365,12 +426,12 @@ V.money = () => {
         f => { D().income[month] = Number(f.income); D().budget = Number(f.budget); }))), bar(pct(spent, budget))),
     h('div', {className: 'cols2'},
       card(head('Expenses'), adder([input('what', 'What was it?', {required: true}), input('amount', 'Amount', {type: 'number', min: 0.01, step: 'any', required: true}), select('cat', SPEND.map(c => [c, c])), input('date', 'Date', {type: 'date', value: Life.date, required: true})],
-          f => { D().expenses.push({id: uid(), ...f, amount: Number(f.amount)}); changed(); }, 'Add expense'),
+          addExpense, 'Add expense'),
         expenses.map(e => row(false, h('small', {className: 'muted'}, fmtDay(e.date, {month: 'short', day: 'numeric'})), grow(e.what), h('span', {className: 'tag'}, e.cat), h('strong', {}, money(e.amount)), x(() => drop(D().expenses, e), 'Delete expense')))),
       h('div', {className: 'cols1'},
         card(head('Where it went'), spent ? Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', {}, muted(k + ' — ' + money(v) + ' · ' + pct(v, spent) + '%'), bar(pct(v, spent)))) : muted('Nothing spent yet.')),
         card(head('Bills & subscriptions', btn('Add bill', () => bill())), [...D().bills].sort((a, b) => a.day - b.day).map(b => row(false,
-          check(b.paid?.[month], () => { b.paid ||= {}; b.paid[month] = !b.paid[month]; changed(); }, b.name + ' paid'), grow(b.name, ' ', h('small', {className: 'muted'}, 'due day ' + b.day)), h('strong', {}, money(b.amount)), btn('✎', () => bill(b), 'ghost', 'Edit bill'))))))];
+          check(b.paid?.[month], () => { b.paid ||= {}; b.paid[month] = !b.paid[month]; changed(); }, b.name + ' paid'), grow(b.name, ' ', h('small', {className: 'muted'}, 'due day ' + b.day + ' · Paid months: ' + (Object.keys(b.paid || {}).filter(m => b.paid[m]).sort().join(', ') || 'none'))), h('strong', {}, money(b.amount)), btn('✎', () => bill(b), 'ghost', 'Edit bill'))))))];
 };
 
 V.goals = () => {

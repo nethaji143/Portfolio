@@ -18,7 +18,7 @@ async function modules() {
 }
 Life.resetFinance = () => { modulesCache = null; };
 
-const scopeToggle = () => btn('Family sharing', () => { location.hash = 'family'; });
+const familyLink = () => btn('Family sharing', () => Life.go('family'));
 const pretty = name => name.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
 const currencyFormat = (value, currency) => value === null || value === undefined ? 'Not recorded' : moneyC(value, currency);
 const fieldText = (field, value, currency) => {
@@ -148,38 +148,26 @@ async function moduleView(key) {
           ? 'Due dates appear on each record. Estimates are separate from confirmed balances.'
           : Life.scope === 'mine' ? 'Your private records' : 'Family records visible under your permissions')),
       btn('Add ' + m.title.toLowerCase().replace(/s$/, ''), () => editFinance(m), 'primary')),
-    scopeToggle()
+    familyLink()
   ];
   if (!rows.length) out.push(card(muted('No records yet.')));
   else out.push(h('div', {className: 'cols1'}, rows.map(item => financeCard(m, item))));
   return out;
 }
 
-/* ---------- Overview: all Plan, Wellbeing and Money details ---------- */
-let overviewMonth = null, overviewCurrency = null, overviewTaskFilter = 'all', overviewSearch = '', overviewGauge = 'overall';
+/* ---------- Overview ---------- */
+let overviewMonth = null, overviewCurrency = null, overviewGauge = 'overall', overviewGroup = null;
 Life.resetOverview = () => {
-  overviewMonth = null;
-  overviewCurrency = null;
-  overviewTaskFilter = 'all';
-  overviewSearch = '';
+  overviewMonth = overviewCurrency = overviewGroup = null;
+  Life.taskFilter = 'All';
   overviewGauge = 'overall';
 };
 
-const ovRow = (done, ...kids) => h('div', {className: 'row' + (done ? ' done' : '')}, ...kids);
 const ovGrow = (...kids) => h('span', {className: 'grow'}, ...kids);
 const ovMeta = (...parts) => {
   const text = parts.filter(v => v !== undefined && v !== null && v !== '').join(' · ');
   return text ? h('small', {className: 'meta muted'}, text) : null;
 };
-const ovCard = (id, ...kids) => {
-  const el = card(...kids);
-  el.id = id;
-  el.classList.add('ovDetailCard');
-  return el;
-};
-const ovFold = (title, count, ...kids) => h('details', {className: 'overviewFold', open: true},
-  h('summary', {}, h('strong', {}, title), count !== undefined && count !== null ? h('span', {className: 'muted'}, ' · ' + count) : null),
-  h('div', {className: 'overviewFoldBody'}, ...kids));
 const ovEmpty = text => muted(text);
 const ovDate = value => {
   const s = String(value || '');
@@ -193,14 +181,9 @@ const ovCategory = (d, id) => {
 const ovClamp = value => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
 const ovMonthKey = (month, delta) => {
   const base = parseDay(month + '-01');
-  return iso(new Date(base.getFullYear(), base.getMonth() + delta, 1, 12));
+  return iso(new Date(base.getFullYear(), base.getMonth() + delta, 1, 12)).slice(0,7);
 };
 const ovMonthName = month => parseDay(month + '-01').toLocaleDateString(locale(), {month: 'long', year: 'numeric'});
-const ovJump = id => {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
-};
-
 const ovSvgEl = (tag, attrs = {}) => {
   const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -240,8 +223,9 @@ const ovDonut = (slices, opts) => {
   let offset = 0;
   const circles = [];
   const wrap = h('div', {className: 'donutWrap'});
+  const centerText = value => h('strong', {className: String(value).length > 9 ? 'wideValue' : ''}, value);
   const center = h('div', {className: 'donutCenter', 'aria-live': 'polite'},
-    h('strong', {}, opts.centerValue), h('small', {}, opts.centerLabel));
+    centerText(opts.centerValue), h('small', {}, opts.centerLabel));
   const legendButtons = [];
   const focus = index => {
     const current = wrap.dataset.active === undefined || wrap.dataset.active === '' ? -1 : Number(wrap.dataset.active);
@@ -251,7 +235,7 @@ const ovDonut = (slices, opts) => {
     circles.forEach((circle, i) => circle.classList.toggle('active', i === next));
     legendButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === next ? 'true' : 'false'));
     const slice = next >= 0 ? slices[next] : null;
-    center.replaceChildren(h('strong', {}, slice ? opts.format(slice.value) : opts.centerValue),
+    center.replaceChildren(centerText(slice ? opts.format(slice.value) : opts.centerValue),
       h('small', {}, slice ? slice.label : opts.centerLabel));
   };
   slices.forEach((slice, i) => {
@@ -317,78 +301,165 @@ const ovGauge = (score, color, ariaLabel, label) => {
 };
 
 const ovFact = (label, value) => h('div', {className: 'ovFact'}, h('small', {}, label), h('strong', {}, value));
-const ovMeter = (label, value, total, text) => h('div', {className: 'ovMeter'},
-  h('div', {className: 'ovMeterTop'}, h('span', {}, label), h('strong', {}, text || (value + '/' + total))),
-  bar(pct(value, total)));
 
-const ovApplySearch = (root, query) => {
-  const q = String(query || '').trim().toLowerCase();
-  let visibleCards = 0, visibleSections = 0;
-  root.querySelectorAll('.ovDetailCard').forEach(cardEl => {
-    const folds = [...cardEl.querySelectorAll('.overviewFold')];
-    if (!q) {
-      cardEl.hidden = false;
-      folds.forEach(fold => { fold.hidden = false; });
-      return;
-    }
-    const title = (cardEl.querySelector('.head h2')?.textContent || '').toLowerCase();
-    const titleMatches = title.includes(q);
-    const cardMatches = titleMatches || cardEl.textContent.toLowerCase().includes(q);
-    cardEl.hidden = !cardMatches;
-    if (!cardMatches) return;
-    visibleCards++;
-    if (!folds.length) { visibleSections++; return; }
-    let matchedFold = false;
-    folds.forEach(fold => {
-      const foldMatches = titleMatches || fold.textContent.toLowerCase().includes(q);
-      fold.hidden = !foldMatches;
-      if (foldMatches) { fold.open = true; visibleSections++; matchedFold = true; }
-    });
-    if (!matchedFold) visibleSections++;
-  });
-  const status = root.querySelector('[data-ov-search-status]');
-  if (status) status.textContent = !q ? '' : visibleSections ? `${visibleSections} matching section${visibleSections === 1 ? '' : 's'}` : 'No matching details.';
-  const empty = root.querySelector('.ovSearchEmpty');
-  if (empty) empty.hidden = !q || visibleCards > 0;
+const ovWidget = (id, ...children) => h('section', {id, className: 'card ovWidget'}, ...children);
+const ovOpen = (view, date) => {
+  if (date) Life.date = date;
+  if (view === 'today') Life.taskFilter = 'All';
+  if (view.startsWith('legacy-')) Life.entryQuery = '';
+  Life.go(view);
 };
 
-V.overview = async () => {
-  const d = Life.data, todayDate = today(), week = weekOf(todayDate), currentMonth = todayDate.slice(0, 7);
-  const month = overviewMonth || currentMonth;
-  const [data, specs, items, legacy] = await Promise.all([
-    api('/finance/dashboard?scope=' + Life.scope),
-    modules(),
-    api('/finance/items?scope=' + Life.scope),
-    api('/entries?scope=' + Life.scope)
-  ]);
-  const out = [h('div', {className: 'head ovHero'},
-    h('div', {}, h('p', {className: 'eyebrow'}, 'Overview'), h('h1', {}, 'Portfolio overview'),
-      muted('Plan, wellbeing and money in one calm place')),
-    h('div', {className: 'chips ovQuickNav', role: 'group', 'aria-label': 'Jump to overview section'},
-      btn('Plan', () => ovJump('ov-plan'), 'ghost'),
-      btn('Wellbeing', () => ovJump('ov-wellbeing'), 'ghost'),
-      btn('Money', () => ovJump('ov-money'), 'ghost'),
-      btn('Budget', () => ovJump('ov-budget'), 'ghost'),
-      btn('Assistant', () => ovJump('ov-assistant'), 'ghost')))];
+function ovSearch(d, items, legacy) {
+  const results = h('div', {className: 'ovResults', hidden: true});
+  const status = h('small', {role: 'status', className: 'muted'});
+  const search = input('overview', t('Search tasks, events, goals or money'), {type: 'search', autocomplete: 'off'});
+  search.oninput = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    results.replaceChildren();
+    status.textContent = '';
+    results.hidden = !query;
+    if (!query) return;
+    let count = 0;
+    const match = (title, kind, page, date, ...extra) => {
+      if (!page || ![title, kind, date, ...extra].join(' ').toLocaleLowerCase().includes(query)) return;
+      count++;
+      results.append(btn(h('span', {}, h('strong', {}, title || kind), ovMeta(kind, date)),
+        () => ovOpen(page, date), 'ovLink'));
+    };
+    d.tasks.forEach(k => match(k.title, t('Task'), 'today', k.date, ovCategory(d,k.cat), k.priority));
+    d.events.forEach(e => match(e.title, t('Calendar'), 'calendar', e.date, ovCategory(d,e.cat)));
+    d.goals.forEach(g => match(g.title, t('Goals'), 'goals', null, ...(g.milestones || []).map(m => m.title)));
+    d.expenses.forEach(e => match(e.what, t('Expense'), 'money', e.date, e.cat, e.amount));
+    d.bills.forEach(b => match(b.name, t('Bill'), 'money', today(), b.amount));
+    Object.entries(d.income || {}).forEach(([month, amount]) => match(t('Income'), t('Money'), 'money', month + '-01', amount));
+    items?.forEach(i => match(i.label, i.module, Object.keys(MODULE_ROUTES).find(k => MODULE_ROUTES[k] === i.module),
+      null, i.currency, i.provider, i.owner_name));
+    legacy?.forEach(e => match(e.title, KINDS[e.kind], Object.keys(LEGACY).find(k => LEGACY[k].kind === e.kind),
+      null, e.platform, e.currency, e.amount));
+    status.textContent = (count ? String(count) + ' ' + t('matches') : t('No matches')) +
+      (!items || !legacy ? ' · ' + t('Some records unavailable') : '');
+  };
+  return h('div', {className: 'ovSearch'}, search, status, results);
+}
 
-  /* ----- Shared overview data ----- */
+function ovToday(d, date) {
+  const day = readDay(date);
+  const ordered = list => [...list].sort((a,b) => (a.time || '99').localeCompare(b.time || '99'));
+  const groups = [
+    ['Tasks', ordered(d.tasks.filter(k => k.date === date)), k => k.done, k => { k.done = !k.done; }],
+    ['Schedule', ordered(day.blocks || []), b => b.done, b => {
+      const entry = writeDay(date).blocks.find(x => x.id === b.id);
+      if (entry) entry.done = !entry.done;
+    }],
+    ['Habits', d.habits, k => k.log?.[date], k => {
+      k.log ||= {};
+      if (k.log[date]) delete k.log[date]; else k.log[date] = true;
+    }],
+    ['Routines', [...d.routines.morning, ...d.routines.evening], k => day.routine?.[k.id], k => {
+      const log = writeDay(date).routine;
+      log[k.id] = !log[k.id];
+    }]
+  ];
+  const selected = groups.find(g => g[0] === overviewGroup) ||
+    groups.find(g => g[1].some(item => !g[2](item))) || groups[0];
+  const [key, list, done, toggle] = selected;
+  const controls = groups.map(([name, entries, complete]) => h('button', {type:'button',
+    'aria-pressed': String(name === key), className: name === key ? 'on' : '',
+    onclick: () => { overviewGroup = name; Life.render(); }},
+    h('span', {}, t(name)), h('strong', {}, entries.filter(complete).length + '/' + entries.length)));
+  const rows = [...list].sort((a,b) => Number(!!done(a)) - Number(!!done(b))).map(k => {
+    const label = k.title || k.name;
+    return h('label', {className: 'taskCheck' + (done(k) ? ' checked' : '')},
+      check(done(k), () => { overviewGroup = key; toggle(k); Life.changed(); },
+        (done(k) ? 'Mark not done: ' : 'Mark done: ') + label),
+      ovGrow(label), ovMeta(fmtTime(k.time), k.cat && ovCategory(d,k.cat)));
+  });
+  return ovWidget('ov-today', head('Today', btn(t('Open plan'), () => ovOpen('today', date), 'ghost')),
+    h('div', {className: 'ovGroups', role: 'group', 'aria-label': t('Today')}, controls),
+    h('div', {className: 'ovList'}, rows.length ? rows : muted(t(key) + ' · ' + t('Nothing planned today'))));
+}
+
+function ovDue(d, dashboard, date) {
+  const entries = [], end = addDays(date, 30);
+  const add = (due, label, kind, route, extra) => {
+    if (due && due <= end) entries.push({due, label, kind, route, extra});
+  };
+  for (const r of dashboard?.reminders || []) {
+    const staking = r.kind === 'stakingMaturity';
+    add(addDays(date, Number(r.days)), r.label, t(staking ? 'Staking maturity' :
+      r.kind === 'daysToPayment' ? 'Loan payment' : 'Loan maturity'), staking ? 'staking' : 'loans', r.owner);
+  }
+  // Bills have no creation date. Do not invent missed payments in past months.
+  const current = date.slice(0,7);
+  const months = new Set([current, ovMonthKey(current, 1), end.slice(0,7)]);
+  for (const bill of d.bills) {
+    for (const month of months) {
+      if (bill.paid?.[month]) continue;
+      const last = addDays(ovMonthKey(month, 1) + '-01', -1);
+      const due = month + '-' + String(Math.min(Number(last.slice(-2)), bill.day)).padStart(2, '0');
+      add(due, bill.name, t('Bill'), 'money', moneyC(bill.amount, d.currency));
+    }
+  }
+  d.events.filter(e => e.date >= date).forEach(e => add(e.date, e.title, t('Calendar'), 'calendar', fmtTime(e.time)));
+  entries.sort((a,b) => a.due.localeCompare(b.due));
+  return ovWidget('ov-due', head('Due soon', muted(t('Next 30 days'))),
+    !dashboard && muted(t('Finance reminders unavailable')),
+    entries.length ? h('div', {className:'ovList'}, entries.map(e =>
+      btn([h('span', {}, h('strong', {}, e.label), ovMeta(e.kind, e.extra)),
+        h('time', {dateTime:e.due, className:e.due < date ? 'ovLate' : ''},
+          e.due === date ? t('Today') : (e.due < date ? t('Overdue') + ' · ' : '') + fmtDay(e.due, {month:'short',day:'numeric'}))],
+        () => ovOpen(e.route, ['money','calendar'].includes(e.route) ? e.due : null), 'ovLink'))) : muted(t('Nothing due in the next 30 days.')));
+}
+
+function ovGoals(goals) {
+  const active = goals.filter(g => Number(g.progress || 0) < 100)
+    .sort((a,b) => (a.deadline || '9999').localeCompare(b.deadline || '9999')).slice(0,3);
+  return ovWidget('ov-goals', head('Goals', btn(t('All goals'), () => Life.go('goals'), 'ghost')),
+    active.length ? active.map(g => btn([h('span', {className:'ovSplit'}, h('strong', {}, g.title),
+      h('span', {}, (g.progress || 0) + '%')), bar(g.progress), ovMeta(ovDate(g.deadline))],
+      () => Life.go('goals'), 'ovGoal')) : muted(t('No active goals.')));
+}
+
+function ovNotes(notes) {
+  const recent = [...(notes || [])].sort((a,b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+  const pinned = recent.filter(n => n.pinned);
+  const shown = [...new Set([...pinned.slice(0,1), ...recent.slice(0,2)])].slice(0, 2);
+  return ovWidget('ov-notes', head('Notes', btn(t('Notebook'), () => Life.go('notebook'), 'ghost')),
+    !notes ? muted(t('Notes unavailable')) : !notes.length ? muted(t('No notes yet.')) :
+      [muted(pinned.length + ' ' + t('pinned') + ' · ' + t('Recent')),
+        ...shown.map(n => btn((n.pinned ? '★ ' : '') + (n.title || t('Untitled note')), () => Life.openNote(n.id), 'ovLink'))]);
+}
+
+function ovLearning(topics, report) {
+  const minutes = report?.learning?.minutes;
+  return ovWidget('ov-learning', head('Learning', btn(t('Study & reports'), () => Life.go('study'), 'ghost')),
+    h('div', {className:'ovFacts'}, ovFact(t('Topics'), topics?.length ?? '—'),
+      ovFact(t('Last 30 days'), minutes == null ? '—' : minutes + ' min')),
+    (!topics || minutes == null) && muted(t('Some records unavailable')),
+    topics?.length ? muted(topics.slice(0,2).map(topic => topic.name).join(' · ')) :
+      topics && muted(t('No study topics yet.')));
+}
+
+V.overview = async () => {
+  const d = Life.data, todayDate = today(), currentMonth = todayDate.slice(0,7);
+  const month = overviewMonth || currentMonth;
+  // Independent sources may fail separately. Never display a failed request as a zero balance.
+  const read = async path => {
+    try { return await api(path); }
+    catch (e) { if (e.status === 401) throw e; return null; }
+  };
+  const [dashboard, items, legacy, topics, report, notes] = await Promise.all([
+    read('/finance/dashboard?scope=' + Life.scope), read('/finance/items?scope=' + Life.scope),
+    read('/entries?scope=' + Life.scope), read('/planner/topics'),
+    read('/planner/reports/summary?days=30'), read('/notes')
+  ]);
+  if (Life.data !== d) return [];
+  const data = dashboard || {};
   const todayDay = readDay(todayDate);
-  const projects = d.projects || [], tasks = d.tasks || [], events = d.events || [], goals = d.goals || [], vision = d.vision || [];
-  const byTime = (a, b) => (a.time || '99').localeCompare(b.time || '99');
-  const projectName = id => (projects.find(p => p.id === id) || {}).name || '';
-  const todayBlocks = [...(todayDay.blocks || [])].sort(byTime);
-  const todayTasks = tasks.filter(t => t.date === todayDate).sort(byTime);
-  const sortedTasks = [...tasks].sort((a, b) => ((a.date || '') + (a.time || '99')).localeCompare((b.date || '') + (b.time || '99')));
-  const sortedEvents = [...events].sort((a, b) => ((a.date || '') + (a.time || '99')).localeCompare((b.date || '') + (b.time || '99')));
   const water = todayDay.water || 0, waterGoal = Number(d.waterGoal || 0);
   const routines = [...(d.routines?.morning || []), ...(d.routines?.evening || [])];
   const routinesDone = routines.filter(s => todayDay.routine?.[s.id]).length;
-  const supplements = d.supplements || [];
-  const workouts = d.workouts || [], weekWorkouts = workouts.filter(w => week.includes(w.date));
-  const workoutsDone = weekWorkouts.filter(w => w.done).length;
-  const groceries = d.groceries || [], groceriesDone = groceries.filter(i => i.done).length;
-  const habits = d.habits || [];
-  const habitsToday = habits.filter(hb => hb.log?.[todayDate]).length;
   const plannerCurrency = d.currency || Life.profile?.currency || 'INR';
   const budgetLimit = Number(d.budget || 0), income = Number(d.income?.[month] || 0);
   const expenses = d.expenses || [], bills = d.bills || [];
@@ -397,8 +468,6 @@ V.overview = async () => {
   const spent = monthExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0) + paidBills.reduce((sum, b) => sum + Number(b.amount || 0), 0);
   const monthName = ovMonthName(month);
   const currencyTotals = Object.entries(data.currencies || {});
-  const stat = (label, value) => h('div', {className: 'miniMetric'}, h('small', {}, label), h('strong', {}, value));
-
   /* ----- Wellbeing gauge widget ----- */
   const scaleScore = value => {
     const n = Number(value);
@@ -440,7 +509,7 @@ V.overview = async () => {
   });
   const gaugeWidget = h('section', {className: 'card ovWidget ovGaugeWidget', id: 'ov-wellbeing'},
     h('div', {className: 'head ovWidgetHead'},
-      h('div', {}, h('h2', {}, 'Wellbeing gauge'), muted('Today’s balance across mood, energy, water and routines')),
+      h('div', {}, h('h2', {}, t('Wellbeing gauge')), muted('Today’s balance across mood, energy, water and routines')),
       h('button', {type: 'button', className: overviewGauge === 'overall' ? 'on' : 'ghost', 'aria-pressed': overviewGauge === 'overall' ? 'true' : 'false',
         onclick: () => { overviewGauge = 'overall'; Life.render(); }}, 'Overall')),
     h('div', {className: 'ovGaugeBody'},
@@ -451,8 +520,8 @@ V.overview = async () => {
         focusedMetric.key === 'overall' ? 'today’s balance' : focusedMetric.label),
       h('div', {className: 'ovGaugeMetrics'}, metricButtons)),
     h('div', {className: 'ovWidgetFoot'},
-      muted('Select a metric to focus the wedge; select it again for overall balance.'),
-      btn('Open Wellbeing', () => Life.go('fitness'), 'ghost')));
+      muted(!water && !routinesDone && !moodScore && !energyScore ? t('No check-ins today.') : t('Select a metric for details.')),
+      btn(t('Self-care'), () => ovOpen('selfcare', todayDate), 'ghost')));
 
   /* ----- Assistant chat widget ----- */
   const assistant = Life.assistant;
@@ -468,7 +537,7 @@ V.overview = async () => {
   };
   const chatWidget = h('section', {className: 'card ovWidget ovChatWidget', id: 'ov-assistant'},
     h('div', {className: 'head ovWidgetHead'},
-      h('div', {}, h('h2', {}, 'Assistant'), muted('On-device helper · no outside AI service')),
+      h('div', {}, h('h2', {}, t('Assistant')), muted('On-device helper · no outside AI service')),
       h('div', {className: 'chips'},
         assistant && assistant.chat.length > 1 ? btn('Clear', () => {
           assistant.chat.splice(1);
@@ -491,34 +560,7 @@ V.overview = async () => {
         input('message', 'Type a message', {type: 'text', autocomplete: 'off', 'aria-label': 'Message the assistant'}),
         h('button', {className: 'primary'}, 'Send'))
       : muted('Assistant is unavailable.'),
-    h('p', {className: 'muted ovChatNote'}, 'Chat lives only in this browser session; created tasks and groceries still save to your planner.'));
-
-  /* ----- Today pulse widget ----- */
-  const planTotal = todayBlocks.length + todayTasks.length;
-  const planDone = todayBlocks.filter(b => b.done).length + todayTasks.filter(t => t.done).length;
-  const upcomingItems = [
-    ...sortedEvents.filter(e => (e.date || '') >= todayDate).map(e => ({date: e.date, time: e.time, label: e.title || 'Event'})),
-    ...sortedTasks.filter(t => !t.done && (t.date || '') >= todayDate).map(t => ({date: t.date, time: t.time, label: t.title || 'Task'}))
-  ].sort((a, b) => ((a.date || '') + (a.time || '99')).localeCompare((b.date || '') + (b.time || '99'))).slice(0, 3);
-  const pulseWidget = h('section', {className: 'card ovWidget ovPulseWidget', id: 'ov-today'},
-    h('div', {className: 'head ovWidgetHead'},
-      h('div', {}, h('h2', {}, 'Today'), muted(fmtDay(todayDate, {weekday: 'long', month: 'long', day: 'numeric'}))),
-      h('div', {className: 'chips'}, btn('Open Plan', () => Life.go('today'), 'ghost'), btn('Open Wellbeing', () => Life.go('fitness'), 'ghost'))),
-    h('div', {className: 'ovPulseGrid'},
-      h('div', {className: 'ovPulseBlock'},
-        h('div', {className: 'ovPulseHead'}, h('h3', {}, 'Plan'), h('strong', {}, planTotal ? pct(planDone, planTotal) + '%' : '—')),
-        muted(planTotal ? planDone + ' of ' + planTotal + ' blocks and tasks done' : 'Nothing scheduled for today'),
-        bar(pct(planDone, planTotal))),
-      h('div', {className: 'ovPulseBlock'},
-        h('div', {className: 'ovPulseHead'}, h('h3', {}, 'Wellbeing'), h('strong', {}, waterGoal ? water + '/' + waterGoal : String(water))),
-        ovMeter('Water', water, waterGoal, water + '/' + waterGoal + ' glasses'),
-        ovMeter('Routines', routinesDone, routines.length, routinesDone + '/' + routines.length),
-        ovMeter('Habits', habitsToday, habits.length, habitsToday + '/' + habits.length)),
-      h('div', {className: 'ovPulseBlock'},
-        h('div', {className: 'ovPulseHead'}, h('h3', {}, 'Coming up'), h('strong', {}, String(upcomingItems.length))),
-        upcomingItems.length ? h('ul', {className: 'ovNextList'}, upcomingItems.map(item => h('li', {},
-          h('time', {}, [item.date ? fmtDay(item.date, {month: 'short', day: 'numeric'}) : '', item.time ? fmtTime(item.time) : ''].filter(Boolean).join(' ')),
-          h('span', {}, h('strong', {}, item.label))))) : muted('No upcoming events or open tasks.'))));
+    h('p', {className: 'muted ovChatNote'}, 'Session chat · Tasks and groceries save to your planner.'));
 
   /* ----- Budget widget ----- */
   const budgetCats = {};
@@ -534,9 +576,9 @@ V.overview = async () => {
     ariaLabel: `Budget spending by category for ${monthName}. Spent ${ovAmount(spent, plannerCurrency)}.`,
     empty: 'Set a budget or add an expense to see the breakdown.'
   });
-  const budgetWidget = h('section', {className: 'card ovWidget ovBudgetWidget'},
+  const budgetWidget = h('section', {className: 'card ovWidget ovBudgetWidget', id:'ov-budget'},
     h('div', {className: 'head ovWidgetHead'},
-      h('div', {}, h('h2', {}, 'Budget'), muted('Private planner budget')),
+      h('div', {}, h('h2', {}, t('Budget')), muted('Private planner budget')),
       h('div', {className: 'ovMonthNav'},
         btn('‹', () => { overviewMonth = ovMonthKey(month, -1); Life.render(); }, '', 'Previous month'),
         h('span', {className: 'ovMonthText', 'aria-live': 'polite'}, monthName),
@@ -544,12 +586,12 @@ V.overview = async () => {
         month !== currentMonth ? btn('This month', () => { overviewMonth = currentMonth; Life.render(); }, 'ghost') : null)),
     budgetChart,
     h('div', {className: 'ovFacts'},
-      ovFact('Left this month', ovAmount(income - spent, plannerCurrency)),
-      ovFact('Income', ovAmount(income, plannerCurrency)),
-      ovFact('Monthly budget', budgetLimit ? ovAmount(budgetLimit, plannerCurrency) : 'Not set')),
+      ovFact(t('Budget left'), budgetLimit ? ovAmount(budgetLimit - spent, plannerCurrency) : '—'),
+      ovFact(t('Income'), ovAmount(income, plannerCurrency)),
+      ovFact(t('Monthly budget'), budgetLimit ? ovAmount(budgetLimit, plannerCurrency) : 'Not set')),
     h('div', {className: 'ovWidgetFoot'},
       muted(budgetLimit ? pct(spent, budgetLimit) + '% of budget used' : 'No monthly budget set'),
-      btn('Open Budget', () => Life.go('money'), 'ghost')));
+      btn(t('Open budget'), () => ovOpen('money', month + '-01'), 'ghost')));
 
   /* ----- Recorded assets widget ----- */
   let selectedCurrency = overviewCurrency;
@@ -572,7 +614,7 @@ V.overview = async () => {
   const assetsChart = selectedCurrency
     ? ovDonut(assetSlices, {
         format: value => ovAmount(value, selectedCurrency),
-        centerValue: currencyFormat(selectedTotals.assets, selectedCurrency),
+        centerValue: selectedCurrency,
         centerLabel: 'recorded assets',
         ariaLabel: `Recorded assets in ${selectedCurrency} by account type. Total ${currencyFormat(selectedTotals.assets, selectedCurrency)}.`,
         empty: 'No recorded assets in this currency yet.'
@@ -580,212 +622,50 @@ V.overview = async () => {
     : ovEmpty('No financial records yet.');
   const currencyTabs = currencyTotals.length > 1
     ? h('div', {className: 'ovSegment', role: 'group', 'aria-label': 'Currency'}, currencyTotals.map(([currency]) =>
-        btn(currency, () => { overviewCurrency = currency; Life.render(); }, currency === selectedCurrency ? 'on' : '', 'Show ' + currency)))
+        h('button', {type:'button', 'aria-label': 'Show ' + currency, 'aria-pressed': String(currency === selectedCurrency),
+          className: currency === selectedCurrency ? 'on' : '', onclick: () => { overviewCurrency = currency; Life.render(); }}, currency)))
     : null;
-  const assetsWidget = h('section', {className: 'card ovWidget ovAssetsWidget'},
+  const assetsWidget = h('section', {className: 'card ovWidget ovAssetsWidget', id:'ov-money'},
     h('div', {className: 'head ovWidgetHead'},
-      h('div', {}, h('h2', {}, 'Recorded assets'), muted((Life.scope === 'family' ? 'Family portfolio' : 'My portfolio') + ' · ' + (selectedCurrency || 'No currency'))),
+      h('div', {}, h('h2', {}, t('Money')), muted((Life.scope === 'family' ? 'Family portfolio' : 'My portfolio') + ' · ' + (selectedCurrency || 'No currency'))),
       currencyTabs),
-    assetsChart,
+    dashboard ? assetsChart : muted(t('Balances unavailable')),
     selectedCurrency ? h('div', {className: 'ovFacts'},
-      ovFact('Assets', currencyFormat(selectedTotals.assets, selectedCurrency)),
-      ovFact('Liabilities', currencyFormat(selectedTotals.liabilities, selectedCurrency)),
-      ovFact('Net worth', currencyFormat(selectedTotals.netWorth, selectedCurrency))) : null,
+      ovFact(t('Assets'), currencyFormat(selectedTotals.assets, selectedCurrency)),
+      ovFact(t('Liabilities'), currencyFormat(selectedTotals.liabilities, selectedCurrency)),
+      ovFact(t('Net worth'), currencyFormat(selectedTotals.netWorth, selectedCurrency))) : null,
     h('div', {className: 'ovWidgetFoot'},
-      muted('Recorded values only; legacy entries are included and may overlap with accounts.'),
-      btn('Open Accounts', () => Life.go('bank'), 'ghost')));
+      selectedCurrency && h('details', {className:'ovBreakdown'},
+        h('summary', {}, t('Recorded assets') + ' · ' + selectedCurrency),
+        !Object.values(MODULE_ROUTES).some(key => selectedTotals[key] !== undefined) && muted('Only legacy records in this currency.'),
+        Object.entries(MODULE_ROUTES).map(([route, module]) => selectedTotals[module] !== undefined &&
+          btn(module + ' · ' + currencyFormat(selectedTotals[module], selectedCurrency), () => Life.go(route), 'ovLink'))),
+      familyLink()),
+    dashboard && muted((data.unvaluedItems || 0) + ' ' + t('unvalued') + ' · ' + (data.notice || '')));
 
-  out.push(h('div', {className: 'ovDashboard'}, gaugeWidget, chatWidget, pulseWidget, budgetWidget, assetsWidget));
-
-  /* ----- Detail interactions ----- */
-  const setFolds = open => { detailsRoot.querySelectorAll('.overviewFold').forEach(el => { if (!el.hidden) el.open = open; }); };
-  const searchInput = h('input', {type: 'search', placeholder: 'Search all details', 'aria-label': 'Search all details', value: overviewSearch,
-    oninput: e => { overviewSearch = e.target.value; ovApplySearch(detailsRoot, overviewSearch); }});
-
-  /* ----- Plan ----- */
-  const toggleTask = task => { task.done = !task.done; Life.changed(); };
-  const toggleTodayBlock = id => {
-    const day = writeDay(todayDate), block = (day.blocks || []).find(b => b.id === id);
-    if (block) { block.done = !block.done; Life.changed(); }
-  };
-  const planTaskRow = task => ovRow(task.done,
-    check(!!task.done, () => toggleTask(task), (task.done ? 'Mark open: ' : 'Mark done: ') + (task.title || 'task')),
-    h('span', {className: 'tag'}, task.done ? 'Done' : 'Open'), ovGrow(task.title || 'Untitled task'),
-    ovMeta(ovDate(task.date), task.time, ovCategory(d, task.cat), task.priority, projectName(task.projectId)));
-  const planEvent = event => ovRow(false,
-    ovGrow(event.title || 'Untitled event'),
-    ovMeta(ovDate(event.date), event.time, ovCategory(d, event.cat)));
-  const filterTasks = [['all', 'All'], ['open', 'Open'], ['done', 'Done']];
-  const visibleTasks = sortedTasks.filter(t => overviewTaskFilter === 'open' ? !t.done : overviewTaskFilter === 'done' ? t.done : true);
-  const planCard = ovCard('ov-plan',
-    h('div', {className: 'head'}, h('div', {}, h('h2', {}, 'Plan'), muted('Private planner: today, schedule, tasks, projects, events, goals and vision board')),
-      btn('Open Plan', () => Life.go('today'), 'ghost')),
-    ovFold('Today — ' + ovDate(todayDate), todayBlocks.length + todayTasks.length + ' items',
-      todayBlocks.length || todayTasks.length ? h('div', {},
-        todayBlocks.map(b => ovRow(b.done,
-          check(!!b.done, () => toggleTodayBlock(b.id), (b.done ? 'Mark open: ' : 'Mark done: ') + (b.title || 'schedule block')),
-          h('span', {className: 'tag'}, b.done ? 'Done' : 'Planned'), ovGrow(b.title || 'Schedule block'), ovMeta(b.time))),
-        todayTasks.map(planTaskRow)
-      ) : ovEmpty('Nothing scheduled for today.')),
-    ovFold('All tasks', tasks.length,
-      h('div', {className: 'ovFilterBar', role: 'group', 'aria-label': 'Filter tasks'},
-        filterTasks.map(([key, label]) => btn(label, () => { overviewTaskFilter = key; Life.render(); }, overviewTaskFilter === key ? 'on' : ''))),
-      visibleTasks.length ? visibleTasks.map(planTaskRow) : ovEmpty(overviewTaskFilter === 'open' ? 'No open tasks.' : overviewTaskFilter === 'done' ? 'No completed tasks yet.' : 'No tasks yet.')),
-    ovFold('Projects', projects.length, projects.length ? projects.map(p => {
-      const list = tasks.filter(t => t.projectId === p.id);
-      return ovRow(false, ovGrow(p.name || 'Untitled project'), h('small', {className: 'muted'}, list.filter(t => t.done).length + '/' + list.length + ' tasks done'));
-    }) : ovEmpty('No projects yet.')),
-    ovFold('Calendar events', events.length, sortedEvents.length ? sortedEvents.map(planEvent) : ovEmpty('No events yet.')),
-    ovFold('Goals', goals.length, goals.length ? goals.map(g => h('div', {className: 'overviewItem'},
-      h('div', {className: 'row'}, ovGrow(g.title || 'Untitled goal'), h('span', {className: 'tag'}, (g.progress || 0) + '%')),
-      muted(g.deadline ? 'Deadline ' + ovDate(g.deadline) : 'No deadline'), bar(g.progress || 0),
-      h('input', {className: 'goalRange', type: 'range', min: 0, max: 100, value: g.progress || 0,
-        'aria-label': (g.title || 'Goal') + ' progress',
-        onchange: e => { g.progress = Math.max(0, Math.min(100, Number(e.target.value) || 0)); Life.changed(); }}),
-      (g.milestones || []).map(m => ovRow(m.done,
-        check(!!m.done, () => {
-          m.done = !m.done;
-          if ((g.milestones || []).length) g.progress = pct(g.milestones.filter(x => x.done).length, g.milestones.length);
-          Life.changed();
-        }, (m.done ? 'Mark open: ' : 'Mark done: ') + (m.title || 'milestone')),
-        ovGrow(m.title || 'Milestone')))
-    )) : ovEmpty('No goals yet.')),
-    ovFold('Vision board', vision.length, vision.length ? vision.map(v => h('div', {className: 'row'},
-      v.emoji ? h('span', {}, v.emoji) : null, ovGrow(v.text || 'Untitled card'), ovMeta(v.size || 'normal', v.image ? 'Image attached' : 'Text only')
-    )) : ovEmpty('No vision cards yet.')),
-    muted('Assistant chat lives only in this browser session; created tasks and groceries still save to your planner.')
-  );
-
-  /* ----- Wellbeing ----- */
-  const toggleRoutine = id => { const day = writeDay(todayDate); day.routine ||= {}; day.routine[id] = !day.routine[id]; Life.changed(); };
-  const toggleSupp = id => { const day = writeDay(todayDate); day.supp ||= {}; day.supp[id] = !day.supp[id]; Life.changed(); };
-  const toggleHabit = hb => { hb.log ||= {}; hb.log[todayDate] = !hb.log[todayDate]; Life.changed(); };
-  const wellbeingCard = ovCard('ov-wellbeing-details',
-    h('div', {className: 'head'}, h('div', {}, h('h2', {}, 'Wellbeing'), muted('Fitness, self-care, routines, habits, groceries and meals')),
-      btn('Open Wellbeing', () => Life.go('fitness'), 'ghost')),
-    h('div', {className: 'calcGrid'},
-      stat('Water today', water + '/' + waterGoal),
-      stat('Mood / energy', (todayDay.mood || '–') + ' / ' + (todayDay.energy || '–')),
-      stat('Routines today', routinesDone + '/' + routines.length),
-      stat('Habits today', habitsToday + '/' + habits.length),
-      stat('Workouts this week', workoutsDone + '/' + weekWorkouts.length),
-      stat('Groceries checked', groceriesDone + '/' + groceries.length)),
-    ovFold('Today routines', routines.length, routines.length ? routines.map(s => ovRow(todayDay.routine?.[s.id],
-      check(!!todayDay.routine?.[s.id], () => toggleRoutine(s.id), (todayDay.routine?.[s.id] ? 'Mark not done: ' : 'Mark done: ') + (s.title || 'routine step')),
-      ovGrow(s.title || 'Step'), ovMeta(s.time))) : ovEmpty('No routine steps yet.')),
-    ovFold('Supplements', supplements.length, supplements.length ? supplements.map(s => ovRow(todayDay.supp?.[s.id],
-      check(!!todayDay.supp?.[s.id], () => toggleSupp(s.id), (todayDay.supp?.[s.id] ? 'Mark not taken: ' : 'Mark taken: ') + (s.name || 'supplement')),
-      ovGrow(s.name || 'Supplement'), ovMeta(s.dose, s.time))) : ovEmpty('No supplements yet.')),
-    ovFold('Habits', habits.length, habits.length ? habits.map(hb => ovRow(false,
-      check(!!hb.log?.[todayDate], () => toggleHabit(hb), (hb.log?.[todayDate] ? 'Unlog habit: ' : 'Log habit: ') + (hb.name || 'habit') + ' today'),
-      ovGrow(hb.name || 'Habit'), ovMeta(week.map(s => hb.log?.[s] ? '✓' : '·').join(' '), week.filter(s => hb.log?.[s]).length + '/7 this week'))) : ovEmpty('No habits yet.')),
-    ovFold('Workouts', workouts.length, workouts.length ? [...workouts].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(w => ovRow(w.done,
-      check(!!w.done, () => { w.done = !w.done; Life.changed(); }, (w.done ? 'Mark planned: ' : 'Mark done: ') + (w.type || 'workout')),
-      h('span', {className: 'tag'}, w.done ? 'Done' : 'Planned'), ovGrow(w.type || 'Workout'), ovMeta(ovDate(w.date), w.min + ' min'))) : ovEmpty('No workouts yet.')),
-    ovFold('Grocery list', groceries.length, groceries.length ? groceries.map(i => ovRow(i.done,
-      check(!!i.done, () => { i.done = !i.done; Life.changed(); }, (i.done ? 'Mark unpicked: ' : 'Mark picked up: ') + (i.name || 'grocery item')),
-      ovGrow(i.name || 'Item'), ovMeta(i.qty, i.cat))) : ovEmpty('No groceries yet.')),
-    ovFold('Meal plan', Object.keys(d.meals || {}).length, Object.keys(d.meals || {}).length ? Object.entries(d.meals || {}).sort(([a], [b]) => a.localeCompare(b)).map(([date, m]) => ovRow(false,
-      h('span', {className: 'tag'}, ovDate(date)), ovGrow('Breakfast: ' + (m?.breakfast || '—')), ovMeta('Lunch: ' + (m?.lunch || '—'), 'Dinner: ' + (m?.dinner || '—'))
-    )) : ovEmpty('No meal plan entries yet.')),
-    ovFold('Mood, energy and water this week', week.length, week.map(s => {
-      const day = readDay(s);
-      return ovRow(false, ovGrow(fmtDay(s, {weekday: 'short', month: 'short', day: 'numeric'})),
-        ovMeta('Water ' + (day.water || 0) + '/' + waterGoal, 'Mood ' + (day.mood || '–'), 'Energy ' + (day.energy || '–')));
-    }))
-  );
-
-  /* ----- Money ----- */
-  const metricKeys = [['netWorth', 'Recorded net worth'], ['assets', 'Assets'], ['liabilities', 'Liabilities'], ['BANK', 'Banks'], ['STOCK', 'Stocks'], ['CRYPTO', 'Crypto'], ['STAKING', 'Staking'], ['FUND', 'Mutual funds'], ['LOAN', 'Loans']];
-  const moneyCards = [ovCard('ov-money',
-    h('div', {className: 'head'},
-      h('div', {}, h('h2', {}, 'Money'), muted('Accounts, budget, legacy records and recorded values by currency')),
-      h('div', {className: 'chips'}, btn('Open Accounts', () => Life.go('bank'), 'ghost'), scopeToggle())),
-    currencyTotals.length ? currencyTotals.map(([currency, totals]) => h('div', {className: 'overviewItem'},
-      h('h3', {}, currency),
-      h('div', {className: 'calcGrid'}, metricKeys.filter(([k]) => totals[k] !== undefined).map(([k, label]) =>
-        h('div', {className: 'miniMetric' + (k === 'netWorth' ? ' heroMetric' : '')}, h('small', {}, label), h('strong', {}, currencyFormat(totals[k], currency))))))
-    ) : ovEmpty('No financial records yet. Bank accounts and holdings appear in their own sections.'),
-    muted(data.unvaluedItems + ' item(s) lack a current value. ' + data.notice))];
-  if (data.reminders?.length) {
-    moneyCards.push(ovCard('ov-reminders', h('div', {className: 'head'}, h('h2', {}, 'Upcoming and overdue')),
-      data.reminders.map(r => h('p', {className: 'detailsLine'}, r.label + ' · ' + r.owner + ' · ' + r.kind.replace(/([A-Z])/g, ' $1') + ' · ' + (r.days < 0 ? Math.abs(r.days) + ' days overdue' : r.days + ' days remaining')))));
-  }
-
-  /* ----- Budget details ----- */
-  const budgetCard = ovCard('ov-budget',
-    h('div', {className: 'head'}, h('div', {}, h('h2', {}, 'Budget'), muted('Private planner budget · ' + monthName + ' · separate from Money scope')),
-      btn('Open Budget', () => Life.go('money'), 'ghost')),
-    h('div', {className: 'calcGrid'},
-      stat('Left this month', ovAmount(income - spent, plannerCurrency)),
-      stat('Monthly income', ovAmount(income, plannerCurrency)),
-      stat('Spent', ovAmount(spent, plannerCurrency)),
-      stat('Monthly budget', ovAmount(budgetLimit, plannerCurrency))),
-    budgetLimit ? h('div', {}, muted(pct(spent, budgetLimit) + '% of budget used'), bar(pct(spent, budgetLimit))) : muted('No monthly budget set.'),
-    ovFold('Expenses', expenses.length, expenses.length ? [...expenses].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(e => ovRow(false,
-      ovGrow(e.what || 'Expense'), h('span', {className: 'tag'}, e.cat || 'Other'), h('strong', {}, ovAmount(e.amount, plannerCurrency)), ovMeta(ovDate(e.date))
-    )) : ovEmpty('No expenses recorded.')),
-    ovFold('Bills & subscriptions', bills.length, bills.length ? [...bills].sort((a, b) => Number(a.day || 0) - Number(b.day || 0)).map(b => {
-      const paidMonths = Object.keys(b.paid || {}).filter(k => b.paid[k]).sort();
-      return ovRow(false, ovGrow(b.name || 'Bill'), h('strong', {}, ovAmount(b.amount, plannerCurrency)),
-        ovMeta('Due day ' + (b.day || '—'), paidMonths.length ? 'Paid: ' + paidMonths.join(', ') : 'Not marked paid'));
-    }) : ovEmpty('No bills recorded.')),
-    ovFold('Monthly income & budget', Object.keys(d.income || {}).length + 1, [
-      h('div', {className: 'row'}, ovGrow('Monthly budget'), h('strong', {}, ovAmount(budgetLimit, plannerCurrency))),
-      ...Object.entries(d.income || {}).sort(([a], [b]) => a.localeCompare(b)).map(([m, value]) => ovRow(false, ovGrow(m), h('strong', {}, ovAmount(value, plannerCurrency))))
-    ])
-  );
-
-  /* ----- Accounts: all financial_items ----- */
-  const byModule = {};
-  items.forEach(item => { (byModule[item.module] ||= []).push(item); });
-  const accountsCard = ovCard('ov-accounts',
-    h('div', {className: 'head'}, h('div', {}, h('h2', {}, 'Accounts'), muted(items.length + ' record(s) · Bank accounts, stocks, crypto, staking, mutual funds and loans')),
-      btn('Open Accounts', () => Life.go('bank'), 'ghost')),
-    specs.map(m => ovFold(m.title, (byModule[m.key] || []).length,
-      (byModule[m.key] || []).length ? h('div', {className: 'cols1'}, byModule[m.key].map(item => financeCard(m, item))) : ovEmpty('No records yet.')))
-  );
-
-  /* ----- Legacy records ----- */
-  const legacyCard = ovCard('ov-legacy',
-    h('div', {className: 'head'}, h('div', {}, h('h2', {}, 'Legacy records'), muted(legacy.length + ' record(s) · investments, receivable, payable and other assets')),
-      btn('Open Legacy records', () => Life.go('legacy-investments'), 'ghost')),
-    muted(data.notice),
-    ovFold('All legacy records', legacy.length, legacy.length ? legacy.map(e => h('div', {className: 'overviewItem'},
-      h('div', {className: 'head'}, h('strong', {}, e.title || 'Untitled record'), h('span', {className: 'tag'}, KINDS[e.kind] || e.kind)),
-      h('div', {className: 'detailsLine'}, [
-        e.platform, e.owner_name, e.currency,
-        e.due_date ? 'Due ' + ovDate(e.due_date) : '',
-        e.shared ? 'Legacy shared marker' : '',
-        'Amount ' + ovAmount(e.amount, e.currency || 'INR'),
-        e.invested !== null && e.invested !== undefined ? 'Invested ' + ovAmount(e.invested, e.currency || 'INR') : ''
-      ].filter(Boolean).map(part => h('span', {}, part))),
-      e.notes ? muted(e.notes) : null
-    )) : ovEmpty('No legacy records yet.'))
-  );
-
-  const detailsRoot = h('div', {className: 'ovDetails', id: 'ovDetails'},
-    h('div', {className: 'card ovControls'},
-      h('div', {className: 'head'},
-        h('div', {}, h('h2', {}, 'All details'), muted('Plan, wellbeing, budget, accounts and legacy records')),
-        h('div', {className: 'chips'}, btn('Expand all', () => setFolds(true), 'ghost'), btn('Collapse all', () => setFolds(false), 'ghost'))),
-      h('div', {className: 'ovSearchBar'},
-        searchInput,
-        h('span', {className: 'muted ovSearchStatus', role: 'status', 'aria-live': 'polite', 'data-ov-search-status': ''}, ''))),
-    planCard, wellbeingCard, ...moneyCards, budgetCard, accountsCard, legacyCard,
-    h('p', {className: 'muted ovSearchEmpty', hidden: true}, 'No matching details.')
-  );
-  ovApplySearch(detailsRoot, overviewSearch);
-  out.push(detailsRoot);
+  const jump = btn(t('Assistant') + ' ↓', () => {
+    const el = $('ov-assistant');
+    el.scrollIntoView({block: 'start'});
+    el.querySelector('input')?.focus({preventScroll:true});
+  }, 'ovJump');
+  const title = h('div', {className: 'ovTitle'},
+    h('div', {}, h('p', {className:'eyebrow'}, fmtDay(todayDate, {weekday:'long',month:'long',day:'numeric'})),
+      h('h1', {}, t('Portfolio overview'))), jump);
+  const quick = ovWidget('ov-quick', head('Quick add'),
+    h('div', {className:'ovActions'},
+      btn('+ ' + t('Task'), () => Life.quickAdd('task')),
+      btn('+ ' + t('Expense'), () => Life.quickAdd('expense')),
+      btn('+ ' + t('Note'), () => Life.openNote())),
+    ovSearch(d, items, legacy));
+  const grid = h('div', {className: 'ovDashboard'},
+    quick, ovToday(d, todayDate), ovDue(d, dashboard, todayDate), assetsWidget, budgetWidget,
+    gaugeWidget, ovGoals(d.goals), h('div', {className:'ovPair'}, ovLearning(topics, report), ovNotes(notes)), chatWidget);
   setTimeout(() => {
-    const log = document.querySelector('.ovChatLog');
+    const log = chatWidget.querySelector('.ovChatLog');
     if (log) log.scrollTop = log.scrollHeight;
-  }, 250);
-  return out;
+  }, 0);
+  return [title, grid];
 };
-
-
-Object.entries(MODULE_ROUTES).forEach(([route, key]) => { V[route] = () => moduleView(key); });
 
 function entryDialog(definition, entry = null) {
   const kindSelect = h('select', {name: 'kind', required: true}, Object.entries(KINDS).map(([k, label]) => h('option', {value: k}, label)));
@@ -845,7 +725,9 @@ Object.entries(LEGACY).forEach(([route, definition]) => {
       const meta = [e.platform, e.owner_name, e.shared ? 'Legacy shared marker' : '', e.due_date ? 'Due ' + e.due_date : ''].filter(Boolean).join(' · ');
       return h('div', {className: 'row'},
         h('span', {className: 'tag'}, KINDS[e.kind]),
-        h('span', {className: 'grow'}, h('strong', {}, e.title), meta ? h('small', {className: 'meta muted'}, meta) : null),
+        h('span', {className: 'grow'}, h('strong', {}, e.title), meta ? h('small', {className: 'meta muted'}, meta) : null,
+          e.invested != null && h('small', {className: 'meta muted'}, 'Invested ' + moneyC(e.invested, e.currency || 'INR')),
+          e.notes && muted(e.notes)),
         h('strong', {}, moneyC(e.amount, e.currency || 'INR')),
         owner ? btn('Edit', () => entryDialog(definition, e), 'ghost') : null);
     };
@@ -862,7 +744,7 @@ Object.entries(LEGACY).forEach(([route, definition]) => {
       h('div', {className: 'head'},
         h('div', {}, h('h1', {}, definition.title), count),
         btn('Add record', () => entryDialog(definition), 'primary')),
-      scopeToggle()
+      familyLink()
     ];
     if (Object.keys(totals).length) {
       out.push(card(h('h3', {}, 'Total'), h('div', {className: 'calcGrid'}, Object.entries(totals).map(([currency, value]) =>

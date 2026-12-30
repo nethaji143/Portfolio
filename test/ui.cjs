@@ -190,13 +190,14 @@ try{
   assert.equal(await sb.getAttribute('aria-current'),'page');
   await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
   assert.ok(await button(member.locator('#view'),'Family sharing').count()>=1);
-  const overview=await member.locator('#view').innerText();
-  for(const section of ['Plan','Wellbeing','Money','Budget','Accounts','Legacy records']){
-   assert.ok(overview.includes(section),'Overview missing '+section+' details');
-  }
-  assert.ok(overview.includes('QA own '+uid),'Overview missing financial record details');
+  for (const id of ['quick','today','due','money','budget','wellbeing','goals','learning','notes','assistant'])
+   await member.locator('#ov-'+id).waitFor();
+  assert.equal(await member.locator('#ovDetails').count(),0);
+  await member.locator('#ov-quick input[type=search]').fill('QA own '+uid);
+  await member.locator('.ovResults button').filter({hasText:'QA own '+uid}).click();
+  await member.locator('.financeCard').filter({hasText:'QA own '+uid}).waitFor();
  });
- await test('Overview gauge, quick toggles, filters, search, collapse and quick jump links',member,async()=>{
+ await test('Overview gauge, quick toggles, search navigation and Plan filters',member,async()=>{
   await goto(member,'Overview');await member.locator('#ov-wellbeing').waitFor();
   await member.locator('#settingsBtn').click();
   const settings=dialog(member);await settings.getByRole('button',{name:'Reset demo data',exact:true}).waitFor();
@@ -218,40 +219,30 @@ try{
   assert.equal(await gauge.locator('.ovMetric').filter({hasText:'Mood'}).getAttribute('aria-pressed'),'true');
   await gauge.locator('.ovMetric').filter({hasText:'Mood'}).click();
   await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter strong')?.textContent.trim()==='52%'&&document.querySelector('.ovGaugeCenter small')?.textContent.includes('balance'));
+  await member.locator('.ovGroups button').filter({hasText:'Routines'}).click();
   await member.getByRole('checkbox',{name:'Mark done: Drink a glass of water',exact:true}).click();
   await member.getByRole('checkbox',{name:'Mark not done: Drink a glass of water',exact:true}).waitFor();
   await member.waitForFunction(()=>document.querySelector('.ovGaugeCenter strong')?.textContent.trim()==='56%');
   assert.ok((await gauge.locator('.ovMetric').filter({hasText:'Routines'}).innerText()).includes('17%'));
-  const filterBar=member.locator('#ov-plan .ovFilterBar');
-  const allTasksFold=member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'All tasks'})});
+  const search=member.locator('#ov-quick input[type=search]');
+  await search.fill('Outline content plan');
+  await member.locator('.ovResults button').filter({hasText:'Outline content plan'}).click();
+  const allTasksPanel=member.locator('.planTasks');
+  const filterBar=allTasksPanel.locator('.head');
   await filterBar.getByRole('button',{name:'Open',exact:true}).click();
-  await member.waitForFunction(()=>document.querySelector('#ov-plan .ovFilterBar button.on')?.textContent==='Open');
-  assert.equal(await allTasksFold.getByText('Reply to client feedback',{exact:true}).count(),0);
-  assert.ok(await allTasksFold.getByText('Outline content plan',{exact:true}).count()>0);
+  await member.waitForFunction(()=>document.querySelector('.planTasks button.on')?.textContent==='Open');
+  assert.equal(await allTasksPanel.getByText('Reply to client feedback',{exact:true}).count(),0);
+  assert.ok(await allTasksPanel.getByText('Outline content plan',{exact:true}).count()>0);
   await filterBar.getByRole('button',{name:'Done',exact:true}).click();
-  await member.waitForFunction(()=>document.querySelector('#ov-plan .ovFilterBar button.on')?.textContent==='Done');
-  assert.ok(await allTasksFold.getByText('Reply to client feedback',{exact:true}).count()>0);
-  assert.equal(await allTasksFold.getByText('Outline content plan',{exact:true}).count(),0);
+  await member.waitForFunction(()=>document.querySelector('.planTasks button.on')?.textContent==='Done');
+  assert.ok(await allTasksPanel.getByText('Reply to client feedback',{exact:true}).count()>0);
+  assert.equal(await allTasksPanel.getByText('Outline content plan',{exact:true}).count(),0);
   await filterBar.getByRole('button',{name:'All',exact:true}).click();
-  await member.waitForFunction(()=>document.querySelector('#ov-plan .ovFilterBar button.on')?.textContent==='All');
-  await member.getByRole('button',{name:'Collapse all',exact:true}).click();
-  assert.equal(await member.locator('.overviewFold[open]').count(),0);
-  await member.getByRole('button',{name:'Expand all',exact:true}).click();
-  assert.ok(await member.locator('.overviewFold[open]').count()>0);
-  const search=member.locator('#ovDetails input[type=search]');
-  await search.fill('Vision board');
-  assert.equal(await member.locator('#ov-budget').isVisible(),false);
-  assert.ok(await member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'Vision board'})}).isVisible());
-  assert.ok(await member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'Projects'})}).isVisible()===false);
-  assert.ok((await member.locator('[data-ov-search-status]').innerText()).includes('1 matching section'));
-  await search.fill('');
-  assert.equal(await member.locator('[data-ov-search-status]').innerText(),'');
-  assert.ok(await member.locator('#ov-budget').isVisible());
-  assert.ok(await member.locator('#ov-plan .overviewFold').filter({has:member.locator('summary',{hasText:'Projects'})}).isVisible());
-  assert.deepEqual((await member.locator('.ovQuickNav button').allInnerTexts()).map(s=>s.trim()),['Plan','Wellbeing','Money','Budget','Assistant']);
-  await member.evaluate(()=>window.scrollTo(0,0));
-  await member.locator('.ovQuickNav').getByRole('button',{name:'Budget',exact:true}).click();
-  await member.waitForFunction(()=>{const r=document.getElementById('ov-budget').getBoundingClientRect();return r.top>=0&&r.top<innerHeight-100;});
+  await member.waitForFunction(()=>document.querySelector('.planTasks button.on')?.textContent==='All');
+  await goto(member,'Overview');
+  await member.locator('#ov-today').waitFor();
+  const bounds=await member.evaluate(()=>['ov-today','ov-assistant'].map(id=>document.getElementById(id).offsetTop));
+  assert.equal(bounds[0],bounds[1]);
  });
  await test('Overview budget month navigation and chart interaction',member,async()=>{
   await goto(member,'Overview');const widget=member.locator('.ovBudgetWidget');await widget.waitFor();
@@ -281,7 +272,9 @@ try{
   await widget.getByRole('button',{name:'Send',exact:true}).click();
   await widget.locator('.ovChatLog').getByText('Added QA milk to groceries.',{exact:true}).waitFor();
   assert.ok((await widget.locator('.ovChatLog').innerText()).includes('Add QA milk to groceries'));
-  await member.locator('#ov-wellbeing-details').getByText('QA milk',{exact:true}).waitFor();
+  await goto(member,'Wellbeing','Groceries');
+  await member.locator('#view').getByText('QA milk',{exact:true}).waitFor();
+  await goto(member,'Overview');
   await widget.getByRole('button',{name:'Open Assistant',exact:true}).click();
   await member.waitForFunction(()=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent==='Plan'&&document.querySelector('#subNav button[aria-current="page"]')?.textContent==='Assistant');
   await member.locator('#view').getByRole('heading',{name:'Assistant',exact:true}).waitFor();
@@ -330,6 +323,9 @@ try{
  });
  await test('Responsive phone viewport and navigation',member,async()=>{
   await member.setViewportSize({width:390,height:844});await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
+  await member.locator('.ovJump').click();
+  await member.waitForFunction(()=>document.activeElement?.name==='message');
+  assert.ok(await member.evaluate(()=>document.getElementById('ov-assistant').offsetTop>document.getElementById('ov-notes').offsetTop));
   const dimensions=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(dimensions.scroll<=dimensions.width+2,'horizontal overflow');
   await goto(member,'Notebook');await member.locator('.notes').waitFor();const n=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(n.scroll<=n.width+2,'notebook horizontal overflow');
   await member.screenshot({path:path.join(output,engine+'-mobile.png'),fullPage:true});

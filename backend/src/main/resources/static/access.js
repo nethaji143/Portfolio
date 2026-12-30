@@ -112,11 +112,11 @@ Life.setupSignIn = async () => {
     try{await send('send',{email:form.elements.email.value});status.textContent='Check your email. The code expires in 10 minutes.';}
     catch(e){status.textContent=e.message;}finally{$('sendCode').disabled=false;}
   };
-  form.onsubmit=async e=>{
+  form.onsubmit=guardedSubmit(async e=>{
     e.preventDefault();
     const fields=Object.fromEntries(new FormData(form));
     try{finish(await send('verify',{...fields,name:fields.display}));}catch(err){status.textContent=err.message;}
-  };
+  });
   const params=new URLSearchParams(location.search);
   if(params.has('state'))history.replaceState({},'', '/');
   try{

@@ -20,7 +20,7 @@ class Element {
 }
 let target;
 const ctx = vm.createContext({
-  setInterval() {}, setTimeout() {},
+  setInterval() {}, setTimeout() {}, clearTimeout() {},
   sessionStorage: {getItem: () => null},
   document: {
     createElement: () => new Element(), createElementNS: () => new Element(),
@@ -30,6 +30,7 @@ const ctx = vm.createContext({
 for (const file of ['life-core.js', 'life-views.js', 'portfolio-views.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, {filename:file});
 }
+const originalApi=vm.runInContext('api',ctx);
 const {Life, blank, sample, today} = vm.runInContext(`
   api = async url => url.includes('dashboard') ? {currencies:{},notice:'',unvaluedItems:0} : [];
   ({Life, blank, sample, today})`, ctx);
@@ -168,5 +169,28 @@ Life.changed = Life.render = () => {};
   assert.ok(byId(limited,'ov-today'));
   Life.resetOverview();
   assert.equal(Life.taskFilter,'All');
+  // A response lost after a create must not lead to another POST.
+  ctx.api=originalApi;
+  let posts=0;
+  ctx.fetch=async () => {posts++;throw Error('response lost');};
+  await assert.rejects(ctx.api('/notes','POST',{title:'QA'}),e=>e.uncertain===true);
+  await assert.rejects(ctx.api('/notes','POST',{title:'QA'}),e=>e.uncertain===true);
+  assert.equal(posts,1);
+  Life.resetRequests();
+  ctx.fetch=async()=>{posts++;return {ok:true,status:200,json:async()=>({id:7})};};
+  assert.equal((await ctx.api('/notes','POST',{title:'QA'})).id,7);
+  assert.equal(posts,2);
+  const plannerStore=vm.runInContext('store',ctx);
+  plannerStore.reset();Life.data=blank();let confirmSave;
+  ctx.api=()=>new Promise(resolve=>{confirmSave=resolve;});
+  plannerStore.queue();
+  const write=plannerStore.flush();
+  assert.equal(plannerStore.statusText,'Saving…');
+  plannerStore.queue();
+  confirmSave({version:1});await write;
+  assert.equal(plannerStore.statusText,'Saving…');
+  const finalWrite=plannerStore.flush();confirmSave({version:2});await finalWrite;
+  assert.equal(plannerStore.statusText,'Saved ✓');
+  plannerStore.reset();
   console.log('Overview unit checks passed');
 })().catch(e => { console.error(e); process.exitCode = 1; });

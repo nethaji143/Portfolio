@@ -103,7 +103,7 @@ function editFinance(m, item = null) {
   }, 'danger'));
   footer.append(btn('Cancel', closeDialog), h('button', {className: 'primary'}, 'Save'));
   form.append(h('div', {className: 'form'}, calcBtn), preview, error, footer);
-  form.onsubmit = async e => {
+  form.onsubmit = guardedSubmit(async e => {
     e.preventDefault();
     error.textContent = '';
     if (!form.reportValidity()) return;
@@ -117,7 +117,7 @@ function editFinance(m, item = null) {
       error.textContent = err.message;
       if (saveBtn) saveBtn.disabled = false;
     }
-  };
+  });
   showDialog(form);
 }
 

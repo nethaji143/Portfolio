@@ -51,7 +51,7 @@ function editor(title, values, fields, save, remove) {
   }, 'danger'));
   footer.append(btn('Cancel', closeDialog), h('button', {className: 'primary'}, 'Save'));
   form.append(footer);
-  form.onsubmit = async e => {
+  form.onsubmit = guardedSubmit(async e => {
     e.preventDefault();
     error.textContent = '';
     const submit = form.querySelector('button.primary');
@@ -64,7 +64,7 @@ function editor(title, values, fields, save, remove) {
       error.textContent = err.message;
       if (submit) submit.disabled = false;
     }
-  };
+  });
   showDialog(form);
 }
 

@@ -224,9 +224,9 @@ V.fitness = () => {
 };
 
 /* Notebook merges Portfolio Notes and the Life Planner Notebook: both use the same private notes API/table. */
-const book = {notes: null, links: null, id: null, selectedId: null, query: '', timer: null, pending: null, saving: Promise.resolve(), statusText: '', gen: 0};
+const book = {notes: null, links: null, id: null, selectedId: null, query: '', timer: null, pending: null, saving: Promise.resolve(), statusText: '', writes: 0, gen: 0};
 Life.book = book;
-book.setStatus = text => { book.statusText = text; store.status(text); const el = $('noteState'); if (el) el.textContent = text; };
+book.setStatus = text => { book.statusText = text; const el = $('noteState'); if (el) el.textContent = t(text); };
 book.load = async () => {
   const [notes, tasks, topics, goals] = await Promise.all([api('/notes'), api('/planner/tasks'), api('/planner/topics'), api('/planner/goals')]);
   book.notes = notes;
@@ -238,7 +238,7 @@ book.reset = () => {
   book.gen++;
   clearTimeout(book.timer); book.timer = null;
   book.notes = null; book.links = null; book.id = null; book.selectedId = null;
-  book.query = ''; book.pending = null; book.saving = Promise.resolve(); book.statusText = '';
+  book.query = ''; book.pending = null; book.saving = Promise.resolve(); book.statusText = ''; book.writes = 0;
 };
 book.isBlank = n => !String(n.title || '').trim() && !String(n.body || '').trim();
 book.dropBlank = () => {
@@ -255,23 +255,27 @@ book.flush = () => {
   const note = book.pending;
   book.pending = null;
   if (!note) return book.saving;
-  if (book.isBlank(note)) return book.saving;
+  if (book.isBlank(note) || note.creationUncertain) return book.saving;
   const gen = book.gen;
-  book.setStatus('…');
+  book.setStatus('Saving…');
+  book.writes++;
   book.saving = book.saving.then(async () => {
-    if (gen !== book.gen || !book.notes || !book.notes.includes(note)) return;
+    if (gen !== book.gen || !book.notes || !book.notes.includes(note) || note.creationUncertain) return;
     const body = {title: note.title || '', body: note.body || '', pinned: !!note.pinned};
     if (note.id) await api('/notes/' + note.id, 'PUT', body);
-    else note.id = (await api('/notes', 'POST', body)).id;
+    else {
+      try { note.id = (await api('/notes', 'POST', body)).id; }
+      catch (e) { if (e.uncertain) note.creationUncertain = true; throw e; }
+    }
     if (gen !== book.gen) return;
     note.updated_at = new Date().toISOString();
-    book.setStatus('Saved ✓');
+    book.setStatus(book.pending || book.writes > 1 ? 'Saving…' : 'Saved ✓');
   }).catch(e => {
     if (gen !== book.gen) return;
-    if (book.notes && book.notes.includes(note)) book.pending ||= note;
+    if (!note.creationUncertain && book.notes && book.notes.includes(note)) book.pending ||= note;
     book.setStatus('Not saved');
     Life.error(e.message);
-  });
+  }).finally(() => { if (gen === book.gen) book.writes--; });
   return book.saving;
 };
 book.saveLinks = async note => {
@@ -283,11 +287,11 @@ book.saveLinks = async note => {
   if (gen !== book.gen || !note.id || !book.notes || !book.notes.includes(note)) return;
   const link = value => value === null || value === undefined || value === '' ? null : Number(value);
   try {
-    book.setStatus('…');
+    book.setStatus('Saving…');
     await api('/notes/' + note.id + '/links', 'PUT', {taskId: link(note.task_id), topicId: link(note.topic_id), goalId: link(note.goal_id)});
     if (gen !== book.gen) return;
     note.updated_at = new Date().toISOString();
-    book.setStatus('Saved ✓');
+    book.setStatus(book.pending ? 'Saving…' : 'Saved ✓');
   } catch (e) {
     if (gen !== book.gen) return;
     book.setStatus('Not saved');
@@ -335,7 +339,7 @@ V.notebook = async () => {
   }
   fillList();
   const edit = (key, value) => {
-    note[key] = value; book.pending = note; book.setStatus('…');
+    note[key] = value; if (note.creationUncertain) { book.setStatus('Not saved'); return; } book.pending = note; book.setStatus('Saving…');
     if (key === 'title' || key === 'body') fillList();
     clearTimeout(book.timer); book.timer = setTimeout(book.flush, 700);
   };
@@ -378,7 +382,7 @@ V.notebook = async () => {
         toolbar,
         h('div', {className: 'head'},
           muted(note.updated_at ? 'Last edited ' + new Date(note.updated_at).toLocaleString(locale()) : 'Not saved yet'),
-          h('span', {className: 'muted', id: 'noteState', role: 'status'}, book.statusText || ''))
+          h('span', {className: 'muted', id: 'noteState', role: 'status'}, t(book.statusText || '')))
       ] : muted('Create your first note.'))
     )
   ];

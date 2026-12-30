@@ -45,11 +45,11 @@ Life.go = view => {
   if (Life.route() === view) Life.render();
   else location.hash = view;
 };
-Life.error = text => {
+Life.error = (text, options = {}) => {
   clearTimeout(noticeTimer);
-  Life.notice = text;
+  Life.notice = text; Life.noticeRetry = options.retry || null; Life.noticeRole = options.success ? 'status' : 'alert';
   drawBanner();
-  noticeTimer = setTimeout(() => { Life.notice = ''; drawBanner(); }, 8000);
+  if (!options.retry && !store.blocked) noticeTimer = setTimeout(() => { Life.notice = ''; Life.noticeRetry = null; drawBanner(); }, 8000);
 };
 Life.changed = () => { store.queue(); Life.render(); };
 
@@ -61,7 +61,7 @@ function normaliseHash() {
 
 function drawBanner() {
   const items = [];
-  if (Life.notice) items.push(h('div', {className: 'note', role: 'alert'}, Life.notice, store.blocked ? btn('Reload', () => location.reload()) : null));
+  if (Life.notice) items.push(h('div', {className: 'note', role: Life.noticeRole || 'alert'}, t(Life.notice), store.blocked ? btn('Reload', () => location.reload()) : Life.noticeRetry ? btn('Try again', () => Life.noticeRetry()) : null));
   if (Life.data?.sample) items.push(h('div', {className: 'note'}, 'You’re looking at sample data.', btn('Start my own', () => {
     if (confirm('Clear the sample data and start with a blank planner?')) replace({...blank(Life.data.name, Life.data.currency), onboarded: true});
   })));
@@ -86,23 +86,27 @@ function drawChrome(view) {
 /* Render waits for async views and ignores stale responses after a newer navigation. */
 Life.render = async () => {
   if (!Life.data) return;
-  const view = Life.route(), y = view === shown ? window.scrollY : 0;
+  const view = Life.route(), freshView = view !== shown, y = freshView ? 0 : window.scrollY;
   shown = view;
   const seq = ++renderSeq;
   document.documentElement.classList.toggle('dark', Life.data.dark);
   document.documentElement.lang = Life.data.lang;
   $('lang').value = Life.data.lang;
+  store.status(store.statusText || '');
   $('plannerName').textContent = Life.data.name ? Life.data.name + '’s planner' : 'My planner';
   $('avatar').textContent = (Life.data.name || Life.profile?.name || 'M').trim().charAt(0).toUpperCase() || 'M';
   drawChrome(view);
   document.title = (TAB_LABELS[view] || 'Today') + ' · Portfolio';
   const viewEl = $('view');
+  viewEl.setAttribute('aria-busy', 'true');
+  if (freshView || !viewEl.childElementCount) viewEl.replaceChildren(card(h('p', {role:'status', className:'muted'}, t('Loading…'))));
   let nodes;
   try {
     nodes = await Life.views[view]();
   } catch (e) {
     if (seq !== renderSeq) return;
     if (e.status === 401) return;
+    viewEl.removeAttribute('aria-busy');
     viewEl.replaceChildren(card(h('h2', {}, 'Could not open this view'), muted(e.message || 'Please try again.'),
       h('div', {className: 'form'}, btn('Try again', () => Life.render(), 'primary'))));
     drawBanner();
@@ -110,6 +114,7 @@ Life.render = async () => {
     return;
   }
   if (seq !== renderSeq) return;
+  viewEl.removeAttribute('aria-busy');
   viewEl.replaceChildren(...[nodes].flat(Infinity).filter(Boolean));
   drawBanner();
   window.scrollTo(0, y);
@@ -133,10 +138,10 @@ function resetSession() {
   Life.entryQuery = '';
   Life.date = today();
   Life.calView = 'month';
-  Life.notice = '';
+  Life.notice = ''; Life.noticeRetry = null;
   clearTimeout(noticeTimer);
   noticeTimer = null;
-  store.reset();
+  store.reset(); Life.resetRequests();
   if (Life.book?.reset) Life.book.reset();
   if (Life.resetFinance) Life.resetFinance();
   if (Life.resetOverview) Life.resetOverview();

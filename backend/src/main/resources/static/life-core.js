@@ -198,7 +198,8 @@ function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === null || v === false) continue;
-    if (k === 'style') Object.assign(e.style, v);
+    if (k === 'onsubmit' && tag === 'form') e.onsubmit = guardedSubmit(v);
+    else if (k === 'style') Object.assign(e.style, v);
     else if (k in e && k !== 'list') e[k] = v;
     else e.setAttribute(k, v);
   }
@@ -211,7 +212,30 @@ function h(tag, props = {}, ...kids) {
   }
   return e;
 }
-const btn = (label, onclick, cls, aria) => h('button', {type: 'button', className: cls, onclick, 'aria-label': aria}, label);
+function guardedSubmit(fn) {
+  let running = false;
+  return async function(event) {
+    event.preventDefault();
+    if (running) return;
+    running = true;
+    try { await fn.call(this, event); } finally { running = false; }
+  };
+}
+const btn = (label, onclick, cls, aria) => {
+  let running = false;
+  return h('button', {type: 'button', className: cls, onclick: function(event) {
+    if (running) return;
+    running = true;
+    let result;
+    try { result = onclick.call(this, event); } catch (e) { running = false; throw e; }
+    if (result && typeof result.then === 'function') {
+      const control = event?.currentTarget;
+      if (control) control.disabled = true;
+      return result.finally(() => { running = false; if (control) control.disabled = false; });
+    }
+    running = false; return result;
+  }, 'aria-label': aria}, label);
+};
 const card = (...kids) => h('section', {className: 'card'}, ...kids);
 const head = (title, ...right) => h('div', {className: 'head'}, h('h2', {}, t(title)), h('div', {className: 'chips'}, ...right));
 const muted = text => h('p', {className: 'muted'}, text);
@@ -335,12 +359,27 @@ function dayScore(date) {
 }
 
 /* ---------- server ---------- */
+// Never replay a POST whose outcome is unknown. No server idempotency contract exists.
+const pendingPosts = new Set(), uncertainPosts = new Set();
+const uncertainMessage = 'The server may have saved this. Check your records before trying again. Reload to continue.';
+Life.resetRequests = () => { pendingPosts.clear(); uncertainPosts.clear(); };
 async function api(path, method = 'GET', body) {
+  const create = method === 'POST' && !path.endsWith('/calculate') && !path.endsWith('/price');
+  if (create && uncertainPosts.has(path)) { const e = new Error(uncertainMessage); e.uncertain = true; throw e; }
+  if (create && pendingPosts.has(path)) throw new Error('A request is already in progress. Please wait.');
+  if (create) pendingPosts.add(path);
+  const session = token;
+  const unknown = () => {
+    const e = new Error(uncertainMessage); e.uncertain = true;
+    if (session === token) uncertainPosts.add(path);
+    return e;
+  };
+  try {
   let r;
   try {
     r = await fetch('/api' + path, {method, cache: 'no-store', headers: {Authorization: 'Bearer ' + token, ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
   } catch (e) {
-    throw new Error('Could not reach the server. Check your connection and try again.');
+    throw create ? unknown() : new Error('Could not reach the server. Check your connection and try again.');
   }
   if (r.status === 401) {
     token = null;
@@ -349,6 +388,7 @@ async function api(path, method = 'GET', body) {
     const e = new Error('Please sign in.'); e.status = 401; throw e;
   }
   if (!r.ok) {
+    if (create && r.status >= 500) throw unknown();
     let detail = '';
     try { const data = await r.json(); detail = data?.detail || data?.message || data?.error || ''; } catch (e) { /* non-JSON error */ }
     const fallback = ({400: 'Check the information entered.', 403: 'Permission denied.', 404: 'Record not found.',
@@ -357,12 +397,14 @@ async function api(path, method = 'GET', body) {
     const e = new Error(detail || fallback);
     e.status = r.status; throw e;
   }
-  return r.status === 204 ? null : r.json();
+  try { return r.status === 204 ? null : await r.json(); }
+  catch (e) { if (create) throw unknown(); throw e; }
+  } finally { if (create && session === token) pendingPosts.delete(path); }
 }
 const store = {version: 0, gen: 0, timer: null, dirty: false, busy: false, blocked: false,
-  status(text) { const el = $('saveState'); if (el) el.textContent = text; },
+  status(text) { this.statusText = text; const el = $('saveState'); if (el) el.textContent = t(text); },
   reset() { this.gen++; clearTimeout(this.timer); this.timer = null; this.version = 0; this.dirty = false; this.busy = false; this.blocked = false; this.status(''); },
-  queue() { this.dirty = true; if (this.blocked) return; this.status('…'); clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 500); },
+  queue() { this.dirty = true; if (this.blocked) return; this.status('Saving…'); clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 500); },
   async flush() {
     if (this.busy || !this.dirty || this.blocked) return;
     const gen = this.gen, data = Life.data, version = this.version;
@@ -372,12 +414,13 @@ const store = {version: 0, gen: 0, timer: null, dirty: false, busy: false, block
       const saved = await api('/planner/state', 'PUT', {data, version});
       if (gen !== this.gen) return;
       this.version = saved.version;
-      this.status('Saved ✓');
+      this.status(this.dirty ? 'Saving…' : 'Saved ✓');
+      if (Life.noticeRetry) { Life.noticeRetry = null; Life.notice = ''; }
     } catch (e) {
       if (gen !== this.gen) return;
       failed = true; this.dirty = true; this.status('Not saved');
       if (e.status === 409) this.blocked = true;
-      Life.error(e.message);
+      Life.error(e.message, {retry: !this.blocked ? () => this.flush() : null});
     } finally {
       if (gen === this.gen) {
         this.busy = false;

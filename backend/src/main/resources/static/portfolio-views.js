@@ -155,6 +155,8 @@ async function moduleView(key) {
   return out;
 }
 
+Object.entries(MODULE_ROUTES).forEach(([route, key]) => { V[route] = () => moduleView(key); });
+
 /* ---------- Overview ---------- */
 let overviewMonth = null, overviewCurrency = null, overviewGauge = 'overall', overviewGroup = null;
 Life.resetOverview = () => {

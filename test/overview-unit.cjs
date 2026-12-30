@@ -43,6 +43,27 @@ Life.changed = Life.render = () => {};
   Life.scope = 'mine';
   Life.data = blank();
   Life.date = today();
+  // The six detailed finance hash routes must all register and invoke their own module.
+  const routeModules = {
+    bank: 'BANK', stocks: 'STOCK', crypto: 'CRYPTO',
+    staking: 'STAKING', fund: 'FUND', loans: 'LOAN'
+  };
+  const specs = Object.values(routeModules).map(key => ({key, title: key, fields: []}));
+  const requested = [];
+  ctx.api = async url => {
+    if (url === '/finance/modules') return specs;
+    if (url.startsWith('/finance/items?')) { requested.push(url); return []; }
+    return [];
+  };
+  for (const [route, key] of Object.entries(routeModules)) {
+    assert.equal(typeof Life.views[route], 'function', '#' + route + ' is not registered');
+    const view = await Life.views[route]();
+    assert.match(view.map(text).join(' '), new RegExp(key));
+    assert.match(view.map(text).join(' '), /No records yet/);
+    assert.equal(requested.at(-1), '/finance/items?scope=mine&module=' + key);
+  }
+  Life.resetFinance();
+  ctx.api = async url => url.includes('dashboard') ? {currencies:{},notice:'',unvaluedItems:0} : [];
   const [, empty] = await Life.views.overview();
   assert.match(text(empty), /No active goals/);
   assert.match(text(empty), /No notes yet/);

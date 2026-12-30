@@ -296,30 +296,53 @@ try{
    assert.ok(text.length>30,tab+' rendered empty');
   }
  });
- await test('All primary and secondary routes render without overflow',member,async()=>{
-  const groups=['Overview','Plan','Wellbeing','Money','Notebook','Workspace'];
-  for(const width of [1280,390]){
-   await member.setViewportSize({width,height:900});
-   for(const group of groups){
-    await primary(member,group).click();
-    await member.waitForFunction(g=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent===g,group);
-    const tabs=(await member.locator('#subNav button').allInnerTexts()).map(s=>s.trim());
-    const targets=tabs.length?tabs:[null];
-    for(const tab of targets){
-     if(tab){
-      const pill=secondary(member,tab);
-      if((await pill.getAttribute('aria-current'))!=='page')await pill.click();
-      await member.waitForFunction(t=>document.querySelector('#subNav button[aria-current="page"]')?.textContent===t,tab);
+ await test('Every workspace hash route opens its own view without overflow',member,async()=>{
+  // Independent inventory: a missing navigation entry or unregistered handler must fail,
+  // rather than disappearing from a dynamically discovered test list.
+  const groups={
+   Overview:[['overview','Portfolio overview']],
+   Plan:[['today',null,'Today'],['calendar','Calendar'],['work','Work'],['goals','Goals'],['vision','Vision Board'],['assistant','Assistant']],
+   Wellbeing:[['fitness','Fitness'],['selfcare','Self-care'],['groceries','Groceries']],
+   Money:[['money','Money'],['bank','Bank accounts'],['stocks','Stocks'],['crypto','Crypto'],['staking','Crypto staking'],['fund','Mutual funds'],['loans','Loans'],['legacy-investments','Legacy investments'],['legacy-receivable','Money to receive'],['legacy-payable','Money to repay'],['legacy-asset','Other assets']],
+   Notebook:[['notebook','Notebook']],
+   Workspace:[['family','Family sharing'],['profile','Profile'],['workbooks','Import / export'],['connections','API connections'],['study','Study & reports']]
+  };
+  try{
+   for(const width of [1280,390]){
+    await member.setViewportSize({width,height:900});
+    for(const [group,routes] of Object.entries(groups)){
+     for(const [route,heading,tab=heading] of routes){
+      const url=new URL(base);
+      // Force a fresh document for each deep link. A stale previous view cannot
+      // satisfy this check even if the new view fails to render asynchronously.
+      url.searchParams.set('qa-route',width+'-'+route);
+      url.hash=route;
+      await member.goto(url.href,{waitUntil:'domcontentloaded'});
+      await member.locator('#primaryNav button[aria-current="page"]').waitFor();
+      assert.equal(await member.evaluate(r=>typeof Life.views[r],route),'function','#'+route+' is not registered');
+      await member.waitForFunction(({heading,route})=>{
+       const view=document.querySelector('#view');
+       if(!view)return false;
+       return /Could not open this view|This finance module is unavailable/.test(view.innerText) ||
+        (route==='today' ? !!view.querySelector('.planTasks') :
+         Array.from(view.querySelectorAll('h1, h2')).some(el=>el.textContent.trim()===heading));
+      },{heading,route});
+      const info=await member.evaluate(()=>({
+       route:location.hash.slice(1),scroll:document.documentElement.scrollWidth,width:innerWidth,
+       text:document.querySelector('#view').innerText,
+       group:document.querySelector('#primaryNav button[aria-current="page"]')?.textContent.trim(),
+       tab:document.querySelector('#subNav button[aria-current="page"]')?.textContent.trim()
+      }));
+      assert.equal(info.route,route,'Deep link did not stay on #'+route);
+      assert.equal(info.group,group,'Wrong primary tab for #'+route);
+      if(routes.length>1)assert.equal(info.tab,tab,'Wrong secondary tab for #'+route);
+      assert.doesNotMatch(info.text,/Could not open this view|This finance module is unavailable/,'#'+route+' failed to render');
+      assert.ok(info.scroll<=info.width+2,'#'+route+' overflows at '+width+'px');
+      console.log('  route rendered: #'+route+' at '+width+'px');
      }
-     await member.waitForTimeout(300);
-     await member.locator('#view h1, #view .card').first().waitFor();
-     const info=await member.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth,text:document.getElementById('view').innerText}));
-     assert.ok(!info.text.includes('Could not open this view'),group+' > '+(tab||group)+' failed to render');
-     assert.ok(info.scroll<=info.width+2,group+' > '+(tab||group)+' overflows at '+width+'px');
     }
    }
-  }
-  await member.setViewportSize({width:1440,height:900});
+  }finally{await member.setViewportSize({width:1440,height:900})}
  });
  await test('Responsive phone viewport and navigation',member,async()=>{
   await member.setViewportSize({width:390,height:844});await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();

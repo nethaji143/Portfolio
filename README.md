@@ -223,6 +223,7 @@ Start at the full index: [`docs/README.md`](docs/README.md).
 | [Business Rules](docs/Business-Rules.md) | Single source of truth for cross-cutting rules; read before implementation |
 | [Development Standards](docs/Development-Standards.md) | Engineering conventions, security, validation, testing and AI-agent constraints |
 | [Feature Development Guide](docs/Feature-Development-Guide.md) | Required 15-step feature workflow and AI-agent constraints |
+| [Environment setup](docs/ENV_SETUP.md) | Gmail SMTP, OTP and Google OAuth configuration |
 | [Deployment](docs/Deployment-README.md) | Local/VM deployment, upgrades, production mode, DBeaver |
 | [Build](docs/Build-README.md) | Build workflows, Docker, platform tooling and artifacts |
 | [Backup and Recovery](docs/Backup-and-Recovery.md) | Encrypted backups, restore validation, rollback |

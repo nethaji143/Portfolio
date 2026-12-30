@@ -117,3 +117,7 @@ Registration, administrator summary, owner invitations and scoped shared views r
 - Due soon shows due dates and calendar-day overdue/remaining counts. Confirm destructive deletes and Clear checked.
 - Seven primary tabs, including standalone Assistant after Workspace, fit 320px. Preserve `#assistant`, session sharing, existing features, DB schema and API contracts.
 - Release gate: unit checks plus hosted Docker and both Playwright browser suites, with synthetic phone/desktop screenshots.
+
+### Easy UI Phase 2 (unreleased)
+
+Shared web action styles, readable text, 44px targets, keyboard focus, dialog names, acknowledgement-based save states and expanded Hindi/Spanish UI copy. No schema, API contracts, currency formulas, module layout redesign or Phase 1 feature removals. Uncertain create outcomes must not be retried automatically. Hosted Playwright and Docker QA results determine completion; see [Testing](Testing.md).

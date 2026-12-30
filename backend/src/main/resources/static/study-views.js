@@ -9,7 +9,7 @@ const TABS = [['today', 'Today'], ['calendar', 'Calendar'], ['tasks', 'Tasks'], 
 const dateISO = d => { const x = new Date(d); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const localDateTime = value => value ? String(value).replace(' ', 'T').slice(0, 16) : '';
 const section = (title, subtitle) => h('div', {className: 'head'},
-  h('div', {}, h('h2', {}, title), subtitle ? muted(subtitle) : null));
+  h('div', {}, h('h2', {}, tr(title)), subtitle ? muted(tr(subtitle)) : null));
 
 async function load() {
   const [today, tasks, topics, goals, habits] = await Promise.all([
@@ -21,10 +21,10 @@ async function load() {
 function makeControl(name, type = 'text', required = false, value = '', choices = []) {
   if (type === 'select') {
     const list = choices.slice();
-    const opts = (!required && !list.includes('')) ? h('option', {value: ''}, 'Select') : null;
+    const opts = (!required && !list.includes('')) ? h('option', {value: ''}, tr('Select')) : null;
     const s = h('select', {name, required: !!required},
       opts,
-      list.map(c => h('option', {value: c}, c === '' ? 'None' : c)));
+      list.map(c => h('option', {value: c}, c === '' ? tr('None') : tr(c))));
     s.value = String(value || list[0] || '');
     return s;
   }
@@ -44,12 +44,12 @@ function editor(title, values, fields, save, remove) {
   }
   form.append(error);
   const footer = h('div', {className: 'form'});
-  if (remove) footer.append(btn('Delete', async () => {
-    if (!confirm('Delete this item?')) return;
+  if (remove) footer.append(btn(tr('Delete'), async () => {
+    if (!confirm(tr('Delete this item?'))) return;
     try { await remove(); closeDialog(); await Life.render(); }
-    catch (e) { error.textContent = e.message; }
+    catch (e) { error.textContent = tr(e.message); }
   }, 'danger'));
-  footer.append(btn('Cancel', closeDialog), h('button', {className: 'primary'}, 'Save'));
+  footer.append(btn(tr('Cancel'), closeDialog), h('button', {className: 'primary'}, tr('Save')));
   form.append(footer);
   form.onsubmit = guardedSubmit(async e => {
     e.preventDefault();
@@ -61,7 +61,7 @@ function editor(title, values, fields, save, remove) {
       closeDialog();
       await Life.render();
     } catch (err) {
-      error.textContent = err.message;
+      error.textContent = tr(err.message);
       if (submit) submit.disabled = false;
     }
   });
@@ -135,8 +135,8 @@ async function showMilestones(g) {
           await refresh();
         } catch (e) { Life.error(e.message); }
       }),
-      btn('Delete', async () => {
-        if (!confirm('Delete milestone?')) return;
+      btn(tr('Delete'), async () => {
+        if (!confirm(tr('Delete milestone?'))) return;
         try { await api('/planner/goals/' + g.id + '/milestones/' + m.id, 'DELETE'); await refresh(); }
         catch (e) { Life.error(e.message); }
       }, 'danger'))));
@@ -162,31 +162,31 @@ function taskCard(t) {
         await api('/planner/tasks/' + t.id + '/complete', 'POST', {});
       }
     }),
-    btn('Edit', () => editTask(t)),
-    act('Delete', async () => { if (confirm('Delete this task?')) await api('/planner/tasks/' + t.id, 'DELETE'); }, 'danger'));
+    btn(tr('Edit'), () => editTask(t)),
+    act(tr('Delete'), async () => { if (confirm(tr('Delete this task?'))) await api('/planner/tasks/' + t.id, 'DELETE'); }, 'danger'));
   c.append(controls);
   return c;
 }
 
 async function renderToday() {
   const root = h('div', {className: 'plannerContent'});
-  root.append(section('Today', cache.today.date + ' · ' + cache.today.completed + ' of ' + cache.today.total + ' tasks completed'),
-    btn('Enable browser reminders', async () => {
-      if (!('Notification' in window)) return Life.error('Browser notifications are not supported.');
+  root.append(section(tr('Today'), cache.today.date + ' · ' + cache.today.completed + ' of ' + cache.today.total + ' tasks completed'),
+    btn(tr('Enable browser reminders'), async () => {
+      if (!('Notification' in window)) return Life.error(tr('Browser notifications are not supported.'));
       const p = await Notification.requestPermission();
-      if (p !== 'granted') return Life.error('Notification permission was not granted.');
+      if (p !== 'granted') return Life.error(tr('Notification permission was not granted.'));
       alert('Browser reminders enabled while Portfolio is open.');
     }),
     bar(cache.today.progress || 0), muted((cache.today.progress || 0) + '% complete'));
-  root.append(btn('+ Add task', () => editTask(), 'primary'));
+  root.append(btn(tr('+ Add task'), () => editTask(), 'primary'));
   const tasks = cache.tasks.filter(t => t.due_date?.toString().slice(0, 10) === cache.today.date || t.start_at?.toString().slice(0, 10) === cache.today.date);
   if (tasks.length) root.append(...tasks.map(taskCard));
-  else root.append(card(muted('Nothing planned yet. Add your first task.')));
-  const habits = h('section', {className: 'card plannerPanel'}, h('h3', {}, 'Daily habits'));
-  if (!cache.habits.length) habits.append(muted('No habits yet.'));
+  else root.append(card(muted(tr('Nothing planned yet. Add your first task.'))));
+  const habits = h('section', {className: 'card plannerPanel'}, h('h3', {}, tr('Daily habits')));
+  if (!cache.habits.length) habits.append(muted(tr('No habits yet.')));
   for (const hb of cache.habits) {
     habits.append(h('div', {className: 'plannerLine'},
-      h('span', {}, hb.name + ' · ' + (hb.streak || 0) + ' day streak'),
+      h('span', {}, hb.name + ' · ' + (hb.streak || 0) + ' ' + tr('day streak')),
       act(hb.done_today ? 'Done ✓' : 'Check in', async () => {
         await api('/planner/habits/' + hb.id + '/check-ins?completed=' + (!hb.done_today), 'POST');
       })));
@@ -204,11 +204,11 @@ async function renderCalendar() {
   else end.setMonth(start.getMonth() + 1, 0);
   const data = await api('/planner/calendar?from=' + dateISO(start) + '&to=' + dateISO(end));
   const root = h('div', {className: 'plannerContent'},
-    section('Calendar', dateISO(start) + ' to ' + dateISO(end)),
+    section(tr('Calendar'), dateISO(start) + ' to ' + dateISO(end)),
     h('div', {className: 'form'},
-      btn('Week', () => { range = 'week'; Life.render(); }, range === 'week' ? 'on' : ''),
-      btn('Month', () => { range = 'month'; Life.render(); }, range === 'month' ? 'on' : ''),
-      btn('+ Add task', () => editTask(), 'primary')));
+      btn(tr('Week'), () => { range = 'week'; Life.render(); }, range === 'week' ? 'on' : ''),
+      btn(tr('Month'), () => { range = 'month'; Life.render(); }, range === 'month' ? 'on' : ''),
+      btn(tr('+ Add task'), () => editTask(), 'primary')));
   const days = {};
   for (const t of data.tasks || []) {
     const day = (t.due_date || t.start_at || '').toString().slice(0, 10);
@@ -225,9 +225,9 @@ async function renderCalendar() {
 
 function renderTasks() {
   const root = h('div', {className: 'plannerContent'});
-  root.append(section('Tasks', 'Manage priorities, deadlines and recurring work'));
+  root.append(section(tr('Tasks'), 'Manage priorities, deadlines and recurring work'));
   const controls = h('div', {className: 'form'}, btn('+ New task', () => editTask(), 'primary'));
-  const search = h('input', {type: 'search', placeholder: 'Search tasks', 'aria-label': 'Search tasks'});
+  const search = h('input', {type: 'search', placeholder: tr('Search tasks'), 'aria-label': tr('Search tasks')});
   search.oninput = () => { for (const c of root.querySelectorAll('.financeCard')) c.hidden = !c.textContent.toLowerCase().includes(search.value.toLowerCase()); };
   controls.append(search);
   root.append(controls, ...cache.tasks.map(taskCard));
@@ -236,16 +236,16 @@ function renderTasks() {
 
 function renderTopics() {
   const root = h('div', {className: 'plannerContent'});
-  root.append(section('Topics & learning', 'Organise subjects and track learning progress'),
+  root.append(section(tr('Topics & learning'), 'Organise subjects and track learning progress'),
     h('div', {className: 'form'}, btn('+ New topic', () => editTopic(), 'primary'),
-      btn('Record learning session', () => editor('Learning session', {},
+      btn(tr('Record learning session'), () => editor('Learning session', {},
         [['topicId', 'Topic ID (optional)', 'integer'], ['title', 'Session title', 'text', true],
           ['startedAt', 'Started at (ISO timestamp)', 'text', true], ['endedAt', 'Ended at (ISO timestamp)', 'text', true], ['notes', 'Notes']],
         async d => api('/planner/sessions', 'POST', d)))));
-  if (!cache.topics.length) root.append(card(muted('No topics yet.')));
+  if (!cache.topics.length) root.append(card(muted(tr('No topics yet.'))));
   for (const x of cache.topics) {
     root.append(h('article', {className: 'card financeCard'},
-      h('div', {className: 'head'}, h('h3', {}, x.name), btn('Edit', () => editTopic(x), 'ghost')),
+      h('div', {className: 'head'}, h('h3', {}, x.name), btn(tr('Edit'), () => editTopic(x), 'ghost')),
       muted(`${x.category || 'General'} · ${x.status} · ${x.child_count || 0} subtopics`)));
   }
   return root;
@@ -253,14 +253,14 @@ function renderTopics() {
 
 function renderGoals() {
   const root = h('div', {className: 'plannerContent'});
-  root.append(section('Goals', 'Milestones and progress'),
+  root.append(section(tr('Goals'), 'Milestones and progress'),
     h('div', {className: 'form'}, btn('+ New goal', () => editGoal(), 'primary')));
-  if (!cache.goals.length) root.append(card(muted('No goals yet.')));
+  if (!cache.goals.length) root.append(card(muted(tr('No goals yet.'))));
   for (const g of cache.goals) {
     const c = h('article', {className: 'card financeCard'});
     c.append(h('div', {className: 'head'}, h('h3', {}, g.title),
-      h('div', {className: 'chips'}, btn('Edit', () => editGoal(g), 'ghost'),
-        btn('Milestones', () => showMilestones(g).catch(e => Life.error(e.message)), 'ghost'))),
+      h('div', {className: 'chips'}, btn(tr('Edit'), () => editGoal(g), 'ghost'),
+        btn(tr('Milestones'), () => showMilestones(g).catch(e => Life.error(e.message)), 'ghost'))),
       muted(`${g.category || 'Personal'} · ${g.status} · Target ${g.target_date || 'not set'}`),
       bar(g.progress || 0), muted((g.progress || 0) + '% complete'));
     root.append(c);
@@ -270,18 +270,18 @@ function renderGoals() {
 
 function renderHabits() {
   const root = h('div', {className: 'plannerContent'});
-  root.append(section('Habits', 'Build routines and track consistency'),
+  root.append(section(tr('Habits'), 'Build routines and track consistency'),
     h('div', {className: 'form'}, btn('+ New habit', () => editHabit(), 'primary')));
-  if (!cache.habits.length) root.append(card(muted('No habits yet.')));
+  if (!cache.habits.length) root.append(card(muted(tr('No habits yet.'))));
   for (const hb of cache.habits) {
     root.append(h('article', {className: 'card financeCard'},
-      h('div', {className: 'head'}, h('h3', {}, hb.name), btn('Edit', () => editHabit(hb), 'ghost')),
+      h('div', {className: 'head'}, h('h3', {}, hb.name), btn(tr('Edit'), () => editHabit(hb), 'ghost')),
       muted(`${hb.frequency} · ${hb.completions || 0} completions · ${hb.streak || 0} day streak`),
       h('div', {className: 'form'},
         act(hb.done_today ? 'Completed today' : 'Check in', async () => {
           await api('/planner/habits/' + hb.id + '/check-ins?completed=' + (!hb.done_today), 'POST');
         }),
-        act('Archive', async () => { if (confirm('Archive this habit?')) await api('/planner/habits/' + hb.id, 'DELETE'); }, 'danger'))));
+        act(tr('Archive'), async () => { if (confirm(tr('Archive this habit?'))) await api('/planner/habits/' + hb.id, 'DELETE'); }, 'danger'))));
   }
   return root;
 }
@@ -289,12 +289,12 @@ function renderHabits() {
 async function renderSessions() {
   const items = await api('/planner/sessions');
   const root = h('div', {className: 'plannerContent'});
-  root.append(section('Learning sessions', 'Record focused study time'),
+  root.append(section(tr('Learning sessions'), 'Record focused study time'),
     h('div', {className: 'form'}, btn('+ Record session', () => editor('Learning session', {},
       [['topicId', 'Topic ID (optional)', 'integer'], ['title', 'Session title', 'text', true],
         ['startedAt', 'Started at (ISO timestamp)', 'text', true], ['endedAt', 'Ended at (ISO timestamp)', 'text', true], ['notes', 'Notes']],
       async d => api('/planner/sessions', 'POST', d)), 'primary')));
-  if (!items.length) root.append(card(muted('No learning sessions yet.')));
+  if (!items.length) root.append(card(muted(tr('No learning sessions yet.'))));
   for (const s of items) {
     root.append(h('article', {className: 'card financeCard'},
       h('h3', {}, s.title),
@@ -308,7 +308,7 @@ async function renderReports() {
   const grid = h('div', {className: 'calcGrid'},
     [['Tasks created', r.tasks.created], ['Tasks completed', r.tasks.completed], ['Learning sessions', r.learning.sessions], ['Learning minutes', r.learning.minutes]]
       .map(([title, value]) => h('div', {className: 'miniMetric'}, h('small', {}, title), h('strong', {}, String(value)))));
-  return h('div', {className: 'plannerContent'}, section('Productivity reports', 'Last 30 days'), card(grid));
+  return h('div', {className: 'plannerContent'}, section(tr('Productivity reports'), 'Last 30 days'), card(grid));
 }
 
 V.study = async () => {
@@ -317,11 +317,11 @@ V.study = async () => {
     goals: renderGoals, habits: renderHabits, sessions: renderSessions, reports: renderReports};
   const content = await renderers[tab]();
   const tabs = h('div', {className: 'plannerTabs', role: 'group', 'aria-label':'Study & reports'}, TABS.map(([key, label]) =>
-    h('button',{type:'button',className:tab===key?'selected on':'','aria-pressed':String(tab===key),onclick:()=>{tab=key;Life.render();}},label)));
+    h('button',{type:'button',className:tab===key?'selected on':'','aria-pressed':String(tab===key),onclick:()=>{tab=key;Life.render();}},tr(label))));
   return [
     h('div', {className: 'head'},
-      h('div', {}, h('h1', {}, 'Study & reports'), muted('Legacy planner records and productivity reports.')),
-      btn('Open Notebook', () => Life.go('notebook'), 'ghost')),
+      h('div', {}, h('h1', {}, tr('Study & reports')), muted(tr('Legacy planner records and productivity reports.'))),
+      btn(tr('Open Notebook'), () => Life.go('notebook'), 'ghost')),
     tabs,
     content
   ];
@@ -336,7 +336,7 @@ async function checkReminders() {
       if (due > Date.now() + 60000 || due < Date.now() - 60000) continue;
       const key = 'portfolio-reminder-' + r.id + '-' + r.reminder_at;
       if (!sessionStorage.getItem(key)) {
-        new Notification('Portfolio reminder', {body: r.title});
+        new Notification(tr('Portfolio reminder'), {body: r.title});
         sessionStorage.setItem(key, '1');
       }
     }

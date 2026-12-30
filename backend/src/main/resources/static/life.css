@@ -555,3 +555,8 @@ button:disabled{opacity:.7}
 button.on .muted,button.on small,.heroMetric small{color:var(--bg);opacity:1}
 #primaryNav,#subNav,.strip,.month,.scroll{scroll-padding:4px}
 @media(forced-colors:active){:focus-visible{outline:3px solid Highlight}}
+main#view>*{min-width:0;max-width:100%}
+@media(max-width:700px){
+  .row .grow,.card,.ovLink>span,.ovFact,.chip,.form label{min-width:0;overflow-wrap:anywhere}
+  .form select,.form input:not([type=checkbox]){min-width:0;max-width:100%}
+}

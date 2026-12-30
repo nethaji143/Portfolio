@@ -443,6 +443,86 @@ try{
    }
   }finally{await member.setViewportSize({width:1440,height:900})}
  });
+ await test('Phase 2 sample screenshots: desktop and 320px, light and dark',member,async()=>{
+  async function open(route,lang,dark){
+   await member.evaluate(async ({route,lang,dark})=>{
+    Life.data.lang=lang;Life.data.dark=dark;Life.go(route);
+   },{route,lang,dark});
+   await member.waitForFunction(({route,lang,dark})=>document.querySelector('#view')?.dataset.renderedRoute===route &&
+     document.documentElement.lang===lang && document.documentElement.classList.contains('dark')===dark &&
+     !document.querySelector('#view').hasAttribute('aria-busy'),{route,lang,dark});
+  }
+  try {
+   for(const width of [1280,320]){
+    await member.setViewportSize({width,height:900});
+    for(const dark of [false,true]){
+     await open('overview','en',dark);
+     await member.screenshot({path:path.join(output,engine+'-phase2-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:width!==320});
+     await open('money','en',dark);
+     await member.screenshot({path:path.join(output,engine+'-phase2-money-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:width!==320});
+    }
+   }
+  }finally{await member.setViewportSize({width:1440,height:900});await open('overview','en',false)}
+ });
+ await test('Phase 2: keyboard menu and labeled dialog',member,async()=>{
+  await member.setViewportSize({width:320,height:850});
+  try{
+   await goto(member,'Overview');
+   const menu=member.locator('#menuBtn');
+   await menu.focus();await member.keyboard.press('Enter');
+   assert.equal(await menu.getAttribute('aria-expanded'),'true');
+   assert.equal(await member.evaluate(()=>document.activeElement.id),'lang');
+   await member.keyboard.press('Escape');
+   assert.equal(await menu.getAttribute('aria-expanded'),'false');
+   assert.equal(await member.evaluate(()=>document.activeElement.id),'menuBtn');
+   assert.ok(await menu.evaluate(e=>getComputedStyle(e).outlineStyle!=='none'));
+   await member.locator('#primaryNav [data-nav="group-plan"]').focus();
+   await member.keyboard.press('Enter');
+   await member.waitForFunction(()=>document.querySelector('#view')?.dataset.renderedRoute==='today');
+   const plan=member.locator('#view');
+   const add=plan.getByRole('button',{name:'Add habit',exact:true});
+   await add.focus();await member.keyboard.press('Enter');
+   const d=dialog(member);await d.waitFor();
+   assert.ok(await d.evaluate(e=>{const id=e.getAttribute('aria-labelledby');return !!id&&!!document.getElementById(id)?.textContent.trim()}));
+   for(let i=0;i<12;i++){await member.keyboard.press('Tab');assert.ok(await d.evaluate(e=>e.contains(document.activeElement)||document.activeElement===document.body))}
+   await member.keyboard.press('Escape');await d.waitFor({state:'hidden'});
+  }finally{await member.setViewportSize({width:1440,height:900})}
+ });
+ await test('Phase 2: every route at 320px in Hindi and Spanish',member,async()=>{
+  const routes=['overview','today','calendar','work','goals','vision','fitness','selfcare','groceries','money','bank','stocks','crypto','staking','fund','loans','legacy-investments','legacy-receivable','legacy-payable','legacy-asset','notebook','family','profile','workbooks','connections','study','assistant'];
+  const failures=[];
+  await member.setViewportSize({width:320,height:850});
+  try{
+   for(const lang of ['hi','es']){
+    await member.evaluate(async lang=>{Life.data.lang=lang;await Life.render()},lang);
+    assert.equal(await member.locator('html').getAttribute('lang'),lang);
+    assert.notEqual(await member.locator('#primaryNav button').first().textContent(),'Overview');
+    for(const route of routes){
+     try{
+      await member.evaluate(r=>Life.go(r),route);
+      await member.waitForFunction(r=>document.querySelector('#view')?.dataset.renderedRoute===r,route,{timeout:10000});
+      const dimensions=await member.evaluate(()=>({
+       scroll:document.documentElement.scrollWidth,width:innerWidth,
+       tabs:[...document.querySelectorAll('#primaryNav button')].map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height})),
+       content:document.querySelector('#view').innerText
+      }));
+      assert.ok(dimensions.scroll<=dimensions.width+2,'horizontal overflow '+dimensions.scroll);
+      assert.ok(dimensions.tabs.length===7&&dimensions.tabs.every(r=>r.w>=44&&r.h>=44),'navigation targets');
+      assert.ok(dimensions.content.trim().length>0,'empty render');
+      if(route==='study'){
+       for(let i=0;i<8;i++){
+        await member.locator('.plannerTabs button').nth(i).click();
+        await member.waitForFunction(()=>!document.querySelector('#view').hasAttribute('aria-busy'));
+        assert.ok(await member.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Study tab '+i+' overflows');
+       }
+      }
+      console.log('  localized route rendered: '+lang+' #'+route+' at 320px');
+     }catch(e){failures.push(lang+' #'+route+': '+e.message);console.log('  localized route FAIL: '+lang+' #'+route+': '+e.message)}
+    }
+   }
+  }finally{await member.setViewportSize({width:1440,height:900});await member.evaluate(async()=>{Life.data.lang='en';Life.data.dark=false;await Life.render()})}
+  assert.deepEqual(failures,[]);
+ });
  await test('Responsive phone viewport and navigation',member,async()=>{
   await member.setViewportSize({width:390,height:844});await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();
   await member.locator('.ovJump').click();

@@ -16,11 +16,12 @@ Self-hosted personal/family finance manager and Life Planner with a unified, ins
 - One single-page app at `/` with primary top pill tabs: **Overview · Plan · Wellbeing · Money · Notebook · Workspace**.
 - Horizontally scrollable secondary pills, responsive mobile layout, light/dark theme and partial English/Hindi/Spanish labels.
 - **Overview (home):** all details from Plan, Wellbeing and Money, including planner records, budget, finance modules and legacy records.
-- **Plan:** Today, Calendar, Work, Goals, Vision Board, Assistant.
+- **Plan:** Today, Calendar, Work, Goals, Vision Board.
 - **Wellbeing:** Fitness, Self-care, Groceries.
 - **Money:** monthly Money, Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds, Loans, legacy investments, money to receive/repay, other assets.
 - **Notebook:** merged Notes with pin, search, auto-save, delete, planner task/topic/goal links and Password vault access.
 - **Workspace:** Family sharing, Profile, Import / export, API connections, Study & reports (legacy planner tools).
+- **Assistant:** shared session chat, also available on Overview.
 - Plan and Wellbeing data is saved per member through `GET/PUT /api/planner/state` with optimistic version checks and a 4 MB document limit.
 - `/life.html` redirects to `/#today` for old bookmarks; PWA manifest, icons, service worker and install button are included.
 

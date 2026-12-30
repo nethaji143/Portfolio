@@ -146,11 +146,44 @@ Object.assign(WORDS.es, {
   "No notes yet.": "Aún no hay notas.",
   "Notes unavailable": "Notas no disponibles"
 });
+// Phase 1: localized navigation, confirmed balances, countdowns and destructive actions.
+Object.assign(WORDS.hi, {
+  'Overview':'सारांश','Plan':'योजना','Wellbeing':'स्वास्थ्य','Workspace':'कार्यक्षेत्र',
+  'Recorded balances':'दर्ज शेष राशि','Confirmed loans':'पुष्ट ऋण','Loans in liabilities':'देनदारियों में ऋण',
+  'Loans':'ऋण','Not recorded':'दर्ज नहीं','No financial records yet.':'अभी कोई वित्तीय रिकॉर्ड नहीं है।',
+  'Loan balances are included in liabilities.':'ऋण शेष देनदारियों में शामिल हैं।',
+  'Only confirmed balances are shown.':'केवल पुष्ट शेष राशि दिखाई गई है।',
+  'Try again':'फिर कोशिश करें','Due today':'आज देय',
+  '%d day overdue':'%d दिन अतिदेय','%d days overdue':'%d दिन अतिदेय',
+  '%d day remaining':'%d दिन बाकी','%d days remaining':'%d दिन बाकी',
+  'Delete this item?':'यह रिकॉर्ड हटाएँ?',
+  'Delete this project? Its tasks stay in your planner, without a project.':'यह प्रोजेक्ट हटाएँ? इसके कार्य बिना प्रोजेक्ट के योजना में रहेंगे।',
+  'Clear checked':'चुने हुए हटाएँ','Delete checked groceries? Unchecked items will stay.':'चुने हुए किराने के सामान हटाएँ? बाकी सामान रहेगा।',
+  'Remove picture':'चित्र हटाएँ','Remove this picture?':'यह चित्र हटाएँ?',
+  'Clear this conversation? Planner items will stay.':'यह बातचीत हटाएँ? योजना के रिकॉर्ड बने रहेंगे।',
+  'Cancel this invitation?':'यह निमंत्रण रद्द करें?','Revoke this access?':'यह पहुँच रद्द करें?'
+});
+Object.assign(WORDS.es, {
+  'Overview':'Resumen','Plan':'Plan','Wellbeing':'Bienestar','Workspace':'Espacio',
+  'Recorded balances':'Saldos registrados','Confirmed loans':'Préstamos confirmados','Loans in liabilities':'Préstamos en pasivos',
+  'Loans':'Préstamos','Not recorded':'Sin registrar','No financial records yet.':'Aún no hay registros financieros.',
+  'Loan balances are included in liabilities.':'Los préstamos están incluidos en los pasivos.',
+  'Only confirmed balances are shown.':'Solo se muestran saldos confirmados.',
+  'Try again':'Reintentar','Due today':'Vence hoy',
+  '%d day overdue':'%d día de atraso','%d days overdue':'%d días de atraso',
+  '%d day remaining':'Queda %d día','%d days remaining':'Quedan %d días',
+  'Delete this item?':'¿Eliminar este registro?',
+  'Delete this project? Its tasks stay in your planner, without a project.':'¿Eliminar este proyecto? Sus tareas seguirán en el planificador sin proyecto.',
+  'Clear checked':'Eliminar marcados','Delete checked groceries? Unchecked items will stay.':'¿Eliminar las compras marcadas? Las demás se conservarán.',
+  'Remove picture':'Eliminar imagen','Remove this picture?':'¿Eliminar esta imagen?',
+  'Clear this conversation? Planner items will stay.':'¿Borrar esta conversación? Los registros del planificador se conservarán.',
+  'Cancel this invitation?':'¿Cancelar esta invitación?','Revoke this access?':'¿Revocar este acceso?'
+});
 const t = word => (WORDS[Life.data?.lang] || {})[word] || word;
 const locale = () => ({hi: 'hi-IN', es: 'es-ES'})[Life.data?.lang] || 'en-IN';
 const fmtDay = (s, o = {weekday: 'short', month: 'short', day: 'numeric'}) => parseDay(s).toLocaleDateString(locale(), o);
 const fmtTime = v => v ? new Date('2000-01-01T' + v).toLocaleTimeString(locale(), {hour: 'numeric', minute: '2-digit'}) : '';
-const money = n => new Intl.NumberFormat(locale(), {style: 'currency', currency: Life.data.currency, maximumFractionDigits: 0}).format(n);
+const money = n => new Intl.NumberFormat(locale(), {style: 'currency', currency: Life.data.currency, minimumFractionDigits: 0, maximumFractionDigits: 0}).format(n);
 const moneyC = (n, currency = Life.data?.currency || 'INR') => {
   if (n === null || n === undefined || n === '') return '—';
   try {
@@ -230,7 +263,7 @@ function editor(title, fields, save, remove, extra = []) {
     if (await save(Object.fromEntries(new FormData(e.target))) === false) return;
     d.close(); Life.changed();
   }}, dialogHead(title), ...controls, ...extra, h('div', {className: 'head'},
-    remove ? btn(t('Delete'), () => { if (confirm('Delete this item?')) { remove(); d.close(); Life.changed(); } }, 'danger') : h('span'),
+    remove ? btn(t('Delete'), () => { if (confirm(t('Delete this item?'))) { remove(); d.close(); Life.changed(); } }, 'danger') : h('span'),
     h('div', {className: 'chips'}, btn(t('Cancel'), () => d.close()), h('button', {className: 'primary'}, t('Save'))))));
   d.showModal();
 }

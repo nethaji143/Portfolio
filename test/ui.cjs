@@ -67,11 +67,11 @@ try{
  admin=await context.newPage();admin.setDefaultTimeout(12000);admin.on('pageerror',e=>errors.push(e.message));
  const a=await test('Owner UI login and unified pill tabs',admin,async()=>{
   await login(admin,'ownerqa',process.env.PORTFOLIO_TEST_ADMIN_PASSWORD);
-  for(const g of ['Overview','Plan','Wellbeing','Money','Notebook','Workspace'])assert.equal(await primary(admin,g).count(),1);
+  assert.deepEqual(await admin.locator('#primaryNav button').allInnerTexts(),['Overview','Plan','Wellbeing','Money','Notebook','Workspace','Assistant']);
   assert.equal(await admin.locator('#view h1').innerText(),'Portfolio overview');
   await primary(admin,'Plan').click();
   await admin.waitForFunction(()=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent==='Plan');
-  assert.deepEqual((await admin.locator('#subNav button').allInnerTexts()).map(s=>s.trim()),['Today','Calendar','Work','Goals','Vision Board','Assistant']);
+  assert.deepEqual((await admin.locator('#subNav button').allInnerTexts()).map(s=>s.trim()),['Today','Calendar','Work','Goals','Vision Board']);
  });
  if(!a)throw Error('Cannot continue without admin login');
  const b=await test('Bank create and calculation through UI',admin,()=>addBank(admin,'QA admin '+uid,20000));
@@ -97,6 +97,10 @@ try{
   await member.getByRole('button',{name:'Portfolio',exact:true}).click();
   await member.locator('.shareBody').getByText('QA admin '+uid,{exact:true}).waitFor();
   await button(admin,'Refresh access').click();
+  admin.once('dialog',d=>d.dismiss());
+  await button(admin,'Revoke access').click();
+  assert.equal(await button(admin,'Revoke access').count(),1);
+  admin.once('dialog',d=>d.accept());
   await button(admin,'Revoke access').click();
   await admin.getByText('Only you have access.',{exact:true}).waitFor();
   await button(member,'Refresh access').click();
@@ -244,6 +248,96 @@ try{
   const bounds=await member.evaluate(()=>['ov-today','ov-assistant'].map(id=>document.getElementById(id).offsetTop));
   assert.equal(bounds[0],bounds[1]);
  });
+ await test('Phase 1: project counts include all dates and categories; destructive actions confirm',member,async()=>{
+  const saved=member.waitForResponse(r=>new URL(r.url()).pathname==='/api/planner/state'&&r.request().method()==='PUT'&&r.ok());
+  await member.evaluate(()=>{
+   Life.data.tasks.push({id:'phase1-mixed-project',title:'QA personal project task',cat:'personal',date:'2024-01-01',done:true,priority:'Medium',projectId:Life.data.projects[0].id});
+   Life.changed();
+  });
+  await saved;
+  await goto(member,'Plan','Work');
+  const project=member.locator('.card').filter({has:member.getByRole('heading',{name:'Client work',exact:true})});
+  await project.getByText('2/3 tasks done',{exact:true}).waitFor();
+  await project.getByText('QA personal project task',{exact:true}).waitFor();
+  const remove=project.locator('.row').filter({hasText:'QA personal project task'}).getByRole('button',{name:'Delete task',exact:true});
+  member.once('dialog',d=>d.dismiss());await remove.click();
+  await project.getByText('2/3 tasks done',{exact:true}).waitFor();
+  member.once('dialog',d=>d.accept());await remove.click();
+  await project.getByText('1/2 tasks done',{exact:true}).waitFor();
+  await goto(member,'Wellbeing','Groceries');
+  await member.getByRole('checkbox',{name:'Bananas',exact:true}).check();
+  const clear=button(member,'Clear checked');await clear.waitFor();
+  member.once('dialog',d=>d.dismiss());await clear.click();
+  assert.equal(await member.getByText('Bananas',{exact:true}).count(),1);
+  member.once('dialog',d=>d.accept());await clear.click();
+  await member.getByText('Bananas',{exact:true}).waitFor({state:'detached'});
+  await member.getByText('Paneer',{exact:true}).waitFor();
+  await member.locator('#saveState').filter({hasText:'Saved ✓'}).waitFor();
+ });
+ await test('Phase 1: separate loan totals and dated countdowns; sample screenshots',member,async()=>{
+  const profile=(await api(member,'/profile')).data;
+  const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+  const addLoan=async (currency,country,label,outstanding,due)=>{
+   const p=await api(member,'/profile','PUT',{...profile,currency,country});assert.equal(p.status,200);
+   const r=await api(member,'/finance/items','POST',{module:'LOAN',label,provider:'QA lender',data:{
+    type:'PERSONAL',principal:10000,rate:8,period:'ANNUAL',method:'REDUCING',start:day(-60),maturity:day(90),months:12,outstanding,due,status:'ACTIVE'
+   }});assert.equal(r.status,200);
+  };
+  const before=(await api(member,'/finance/dashboard')).data.currencies;
+  try{
+   await addLoan('INR','IN','QA overdue loan '+uid,400,day(-2));
+   await addLoan('AED','AE','QA upcoming loan '+uid,175,day(5));
+  }finally{assert.equal((await api(member,'/profile','PUT',profile)).status,200);}
+  const totals=(await api(member,'/finance/dashboard')).data.currencies;
+  await goto(member,'Money','Money');
+  const dashboard=member.locator('#money-recorded');await dashboard.waitFor();
+  for(const [code,amount] of [['INR',400],['AED',175]]){
+   const v=totals[code],old=before[code]||{};
+   assert.equal(v.LOAN,(old.LOAN||0)+amount);
+   assert.equal(v.liabilities,(old.liabilities||0)+amount);
+   assert.equal(v.netWorth,v.assets-v.liabilities);
+   const row=dashboard.locator('[data-currency="'+code+'"]');
+   for (const [label,value] of [['Assets',v.assets],['Liabilities',v.liabilities],['Confirmed loans',v.LOAN],['Net worth',v.netWorth]]){
+    const formatted=await member.evaluate(([n,c])=>moneyC(n,c),[value,code]);
+    assert.equal(await row.locator('.ovFact').filter({has:member.getByText(label,{exact:true})}).locator('strong').innerText(),formatted);
+   }
+  }
+  await member.setViewportSize({width:1280,height:900});
+  await member.screenshot({path:path.join(output,engine+'-phase1-money-desktop.png'),fullPage:true});
+  await goto(member,'Overview');const due=member.locator('#ov-due');await due.waitFor();
+  for(const [label,date,countdown] of [['QA overdue loan '+uid,day(-2),'2 days overdue'],['QA upcoming loan '+uid,day(5),'5 days remaining']]){
+   const row=due.locator('.ovLink').filter({hasText:label});await row.waitFor();
+   assert.equal(await row.locator('time').getAttribute('datetime'),date);
+   assert.ok((await row.innerText()).includes(countdown));
+  }
+  assert.ok((await due.innerText()).indexOf('QA overdue loan')<(await due.innerText()).indexOf('QA upcoming loan'));
+  await member.screenshot({path:path.join(output,engine+'-phase1-desktop.png'),fullPage:true});
+  await member.setViewportSize({width:320,height:850});
+  await member.screenshot({path:path.join(output,engine+'-phase1-phone.png')});
+  await goto(member,'Money','Money');await dashboard.waitFor();
+  await member.screenshot({path:path.join(output,engine+'-phase1-money-phone.png')});
+  await member.setViewportSize({width:1440,height:900});
+ });
+ await test('Phase 1: all seven main tabs fit and navigate at 320px',member,async()=>{
+  try{
+   await member.setViewportSize({width:320,height:850});
+   const groups=['Overview','Plan','Wellbeing','Money','Notebook','Workspace','Assistant'];
+   const nav=member.locator('#primaryNav');await nav.waitFor();
+   assert.deepEqual(await nav.locator('button').allInnerTexts(),groups);
+   const rects=await nav.locator('button').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height}}));
+   for(const [i,r] of rects.entries()){
+    assert.ok(r.w>=44&&r.h>=44&&r.x>=0&&r.right<=320&&r.y>=0&&r.bottom<=850,groups[i]+' target outside viewport or too small');
+    for(const b of rects.slice(i+1))assert.ok(r.right<=b.x||b.right<=r.x||r.bottom<=b.y||b.bottom<=r.y,'navigation overlaps');
+   }
+   for(const group of groups){
+    await goto(member,group);
+    assert.equal(await primary(member,group).getAttribute('aria-current'),'page');
+   }
+   await member.locator('#view h1').filter({hasText:'Assistant'}).waitFor();
+   assert.equal(await member.evaluate(()=>location.hash),'#assistant');
+   assert.equal(await member.locator('#subNav button').count(),0);
+  }finally{await member.setViewportSize({width:1440,height:900});}
+ });
  await test('Overview budget month navigation and chart interaction',member,async()=>{
   await goto(member,'Overview');const widget=member.locator('.ovBudgetWidget');await widget.waitFor();
   const currentMonth=(await widget.locator('.ovMonthText').innerText()).trim();
@@ -276,11 +370,15 @@ try{
   await member.locator('#view').getByText('QA milk',{exact:true}).waitFor();
   await goto(member,'Overview');
   await widget.getByRole('button',{name:'Open Assistant',exact:true}).click();
-  await member.waitForFunction(()=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent==='Plan'&&document.querySelector('#subNav button[aria-current="page"]')?.textContent==='Assistant');
+  await member.waitForFunction(()=>document.querySelector('#primaryNav button[aria-current="page"]')?.textContent==='Assistant'&&!document.querySelector('#subNav button[aria-current="page"]'));
   await member.locator('#view').getByRole('heading',{name:'Assistant',exact:true}).waitFor();
   assert.ok((await member.locator('#view .chat').innerText()).includes('Added QA milk to groceries.'));
   await goto(member,'Overview');await member.locator('#ov-assistant').waitFor();
   assert.ok((await member.locator('#ov-assistant .ovChatLog').innerText()).includes('Added QA milk to groceries.'));
+  member.once('dialog',d=>d.dismiss());
+  await member.locator('#ov-assistant').getByRole('button',{name:'Clear',exact:true}).click();
+  assert.ok((await member.locator('#ov-assistant .ovChatLog').innerText()).includes('QA milk'));
+  member.once('dialog',d=>d.accept());
   await member.locator('#ov-assistant').getByRole('button',{name:'Clear',exact:true}).click();
   await member.waitForFunction(()=>!document.querySelector('#ov-assistant .ovChatLog')?.textContent.includes('QA milk'));
   assert.ok((await member.locator('#ov-assistant .ovChatLog').innerText()).includes(greeting));
@@ -301,11 +399,12 @@ try{
   // rather than disappearing from a dynamically discovered test list.
   const groups={
    Overview:[['overview','Portfolio overview']],
-   Plan:[['today',null,'Today'],['calendar','Calendar'],['work','Work'],['goals','Goals'],['vision','Vision Board'],['assistant','Assistant']],
+   Plan:[['today',null,'Today'],['calendar','Calendar'],['work','Work'],['goals','Goals'],['vision','Vision Board']],
    Wellbeing:[['fitness','Fitness'],['selfcare','Self-care'],['groceries','Groceries']],
    Money:[['money','Money'],['bank','Bank accounts'],['stocks','Stocks'],['crypto','Crypto'],['staking','Crypto staking'],['fund','Mutual funds'],['loans','Loans'],['legacy-investments','Legacy investments'],['legacy-receivable','Money to receive'],['legacy-payable','Money to repay'],['legacy-asset','Other assets']],
    Notebook:[['notebook','Notebook']],
-   Workspace:[['family','Family sharing'],['profile','Profile'],['workbooks','Import / export'],['connections','API connections'],['study','Study & reports']]
+   Workspace:[['family','Family sharing'],['profile','Profile'],['workbooks','Import / export'],['connections','API connections'],['study','Study & reports']],
+   Assistant:[['assistant','Assistant']]
   };
   try{
    for(const width of [1280,390]){

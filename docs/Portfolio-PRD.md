@@ -109,3 +109,11 @@ Registration, administrator summary, owner invitations and scoped shared views r
 - [Testing](Testing.md) — observed results, historical evidence and pending gates
 - [Life Planner](Life-Planner.md) — planner contracts and limitations
 - [Release deployment](Deployment-README.md) — upgrade and production guidance
+
+### Easy UI — web Phase 1
+
+- All linked tasks count towards Work projects, regardless of date or category.
+- Show confirmed loan balances separately per currency within recorded liabilities, without double deduction.
+- Due soon shows due dates and calendar-day overdue/remaining counts. Confirm destructive deletes and Clear checked.
+- Seven primary tabs, including standalone Assistant after Workspace, fit 320px. Preserve `#assistant`, session sharing, existing features, DB schema and API contracts.
+- Release gate: unit checks plus hosted Docker and both Playwright browser suites, with synthetic phone/desktop screenshots.

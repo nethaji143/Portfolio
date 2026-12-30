@@ -102,8 +102,8 @@ Status: Implemented direction — the web/PWA uses the Life Planner look with to
 ┌──────────────────────────────────────────────────────────────┐
 │ ◉ Avatar/Name        …  Saved ✓  EN▾  ◐  ⚙  Sign out        │  header (sticky)
 ├──────────────────────────────────────────────────────────────┤
-│ ( Overview )  Plan  Wellbeing  Money  Notebook  Workspace     │  primary tabs (pills)
-│ Today  Calendar  Work  Goals  Vision Board  Assistant          │  secondary tabs (pills)
+│ ( Overview )  Plan  Wellbeing  Money  Notebook  Workspace  Assistant │  primary tabs (pills)
+│ Today  Calendar  Work  Goals  Vision Board                     │  secondary tabs (pills)
 ├──────────────────────────────────────────────────────────────┤
 │ Banner (errors / notices / sample-data hint)                 │
 │ Content area — page title + cards                            │
@@ -112,10 +112,10 @@ Status: Implemented direction — the web/PWA uses the Life Planner look with to
 
 - Header: 36px gradient avatar, user/planner name, save status (`Saved ✓`), language select (EN / हिं / ES), dark-mode toggle `◐`, settings `⚙`, Sign out. Sticky with page background.
 - Phone (≤700px): the header shows the name and one `⚙` button. It opens a menu with Language, Dark mode, Settings and Sign out, which closes on a choice, an outside tap or Escape.
-- Primary tabs: pill buttons; active = `--ink` background with `--bg` text. Horizontally scrollable.
+- Primary tabs: pill buttons; active = `--ink` background with `--bg` text. On phones (≤700px), all seven are visible in a two-row bottom bar with ≥44px targets, no horizontal scrolling.
 - Secondary tabs: same pill style, shown for the active group. Horizontally scrollable on mobile.
 - Login: centered cream card, brand mark, username/password, Sign in button.
-- Hash routing selects the view; the home route is `#overview`, and the secondary pill bar is hidden for Overview. Stale async responses are ignored after newer navigation. `/life.html` redirects to `/#today` for old bookmarks and uses no inline script (CSP-compatible).
+- Hash routing selects the view; the home route is `#overview`, and the secondary pill bar is hidden for Overview, Notebook and Assistant. Stale async responses are ignored after newer navigation. `/life.html` redirects to `/#today` for old bookmarks and uses no inline script (CSP-compatible).
 
 ### Routes and tabs
 
@@ -124,11 +124,12 @@ These route IDs are the actual `#` hash routes implemented in `life-app.js` and 
 | Primary | Secondary tabs (hash route IDs) |
 |---|---|
 | **Overview** | Overview (`overview`, default home with quick actions and summary widgets) |
-| **Plan** | Today (`today`), Calendar (`calendar`), Work (`work`), Goals (`goals`), Vision Board (`vision`), Assistant (`assistant`) |
+| **Plan** | Today (`today`), Calendar (`calendar`), Work (`work`), Goals (`goals`), Vision Board (`vision`) |
 | **Wellbeing** | Fitness (`fitness`), Self-care (`selfcare`), Groceries (`groceries`) |
 | **Money** | Money (`money`, monthly budget), Bank accounts (`bank`), Stocks (`stocks`), Crypto (`crypto`), Crypto staking (`staking`), Mutual funds (`fund`), Loans (`loans`), Legacy investments (`legacy-investments`), Money to receive (`legacy-receivable`), Money to repay (`legacy-payable`), Other assets (`legacy-asset`) |
 | **Notebook** | Notebook (`notebook`, merged Notes + links) + Password vault button (experimental) |
 | **Workspace** | Family sharing (`family`), Profile (`profile`), Import / export (`workbooks`), API connections (`connections`), Study & reports (`study`) |
+| **Assistant** | Assistant (`assistant`, shared session chat with Overview) |
 
 Plan/Wellbeing views persist their unified planner document via `/api/planner/state` with optimistic version checks. Workspace → Study & reports uses the legacy `/api/planner/*` endpoints. Money and Workspace views use the corresponding `/api/finance/*`, `/api/entries`, `/api/notes`, `/api/sharing`, `/api/profile`, `/api/workbooks/*` and `/api/connections/*` APIs.
 
@@ -207,7 +208,7 @@ Minimum touch height 36–40px.
 
 ### Finance & Workspace views (Life style)
 - **Overview** uses the compact [widget layout](#overview-widgets) below. Plan → Today also contains a filterable list across dates and categories.
-  - **Dashboard widgets**: a semi-circle **Wellbeing gauge** (overall balance plus selectable Mood, Energy, Water and daily Routines wedges), an **Assistant chat** panel reusing the on-device assistant and sharing the browser-session conversation with Plan → Assistant, a **Today** pulse (plan progress, wellbeing meters, next items), a **Budget** donut with month navigation and category legend, and **Recorded assets** donut with currency tabs when multiple currencies exist. Chat history is session-only (never persisted); assistant-created tasks/groceries still save through the planner.
+  - **Dashboard widgets**: a semi-circle **Wellbeing gauge** (overall balance plus selectable Mood, Energy, Water and daily Routines wedges), an **Assistant chat** panel reusing the on-device assistant and sharing the browser-session conversation with the standalone Assistant tab, a **Today** pulse (plan progress, wellbeing meters, next items), a **Budget** donut with month navigation and category legend, and **Recorded assets** donut with currency tabs when multiple currencies exist. Chat history is session-only (never persisted); assistant-created tasks/groceries still save through the planner.
   - **Safe local interactions**: quick toggles for tasks, schedule blocks, goal progress/milestones, routines, supplements, habits, workouts and groceries; task filter (All / Open / Done); details search; Expand all / Collapse all; Budget month navigation; chart segment and legend click to focus a slice; quick jump links. No inline add/edit forms and no schema changes. SVG charts expose `role="img"` with labels and the legend uses real buttons with `aria-pressed`.
 - **Finance modules**: title + Add button, Family sharing link, record cards with edit for owner, add/edit dialog with module fields, Calculate preview, Save/Delete.
 - **Legacy categories**: Legacy investments / Money to receive / Money to repay / Other assets — Family sharing link, list cards, add/edit record dialog.
@@ -307,5 +308,13 @@ Today uses four selectors with completed and total counts. The list shows unfini
 | Account values, calculations, details and owner edits | Money → Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds or Loans |
 | Legacy amounts, invested value, platform, owner, notes, due date, marker and owner edits | Money → Legacy investments, Money to receive, Money to repay or Other assets |
 | Sharing | Family sharing opens the existing Workspace page. There is no scope switch. |
-| Assistant messages, suggestions, clear and planner actions | Overview → Assistant and Plan → Assistant share the session. |
+| Assistant messages, suggestions, clear and planner actions | Overview → Assistant and the standalone Assistant tab share the session. |
 | Search, jump links and folding | Search tasks, events, goals and money records from Quick add. Widget links open full pages. Expand all and Collapse all retired with the detail panels. |
+
+### Web easy-UI Phase 1
+
+- Work project progress and lists include all linked tasks across dates and categories. Deleting a project unlinks its tasks rather than deleting them.
+- Money shows recorded assets, liabilities, confirmed loan balances and net worth for each currency. Loans are a subset of liabilities; never subtract again. Missing confirmed amounts are not recorded, not zero.
+- Due soon displays the exact date and calendar-day countdown (overdue, due today, remaining).
+- All destructive delete and Clear checked actions require confirmation; reversible check-offs do not.
+- Assistant remains available at `#assistant` and shares chat with Overview. At 320px all seven main navigation buttons fit in two rows.

@@ -1,17 +1,17 @@
 flowchart TD
-  App["Portfolio unified web/PWA (/)"] --> Overview["Overview (default /#overview: Plan, Wellbeing and Money details)"]
+  App["Portfolio unified web/PWA (/)"] --> Overview["Overview (default /#overview: priorities, deadlines and progress)"]
   App --> Plan["Plan"]
   App --> Wellbeing["Wellbeing"]
   App --> Money["Money"]
   App --> Notebook["Notebook"]
   App --> Workspace["Workspace"]
+  App --> Assistant["Assistant (shared Overview chat)"]
 
   Plan --> Today["Today"]
   Plan --> Calendar["Calendar"]
   Plan --> Work["Work"]
   Plan --> Goals["Goals"]
   Plan --> Vision["Vision Board"]
-  Plan --> Assistant["Assistant"]
 
   Wellbeing --> Fitness["Fitness"]
   Wellbeing --> SelfCare["Self-care"]

@@ -75,8 +75,8 @@ Life.changed = Life.render = () => {};
   const original = JSON.stringify(d);
   ctx.api = async path => {
     if (path.startsWith('/finance/dashboard')) return {currencies:{
-      INR:{assets:800,liabilities:500,netWorth:300,BANK:800},
-      USD:{assets:42,liabilities:2,netWorth:40,BANK:42}
+      INR:{assets:800,liabilities:500,netWorth:300,BANK:800,LOAN:400},
+      USD:{assets:42,liabilities:2,netWorth:40,BANK:42,LOAN:1}
     },reminders:[]};
     if (path === '/notes') return [{id:1,title:'Pinned',pinned:true},{id:2,title:'New',updated_at:'2026-01-01'}];
     if (path.startsWith('/planner/reports')) return {learning:{minutes:83}};
@@ -95,6 +95,44 @@ Life.changed = Life.render = () => {};
   const [, other] = await Life.views.overview();
   assert.match(text(byId(other,'ov-money')), /42/);
   assert.doesNotMatch(text(byId(other,'ov-money')), /800/);
+  const recorded = (await Life.views.money()).flatMap(all).find(el=>el.id==='money-recorded');
+  for (const [currency,values] of [['INR',[800,500,400,300]],['USD',[42,2,1,40]]]) {
+    const section=all(recorded).find(el=>el['data-currency']===currency);
+    const facts=cls(section,'ovFact').map(text);
+    for (const [i,label] of ['Assets','Liabilities','Confirmed loans','Net worth'].entries()) {
+      assert.ok(facts[i].startsWith(label));
+      assert.ok(facts[i].includes(vm.runInContext('moneyC('+values[i]+','+JSON.stringify(currency)+')',ctx)));
+    }
+  }
+  let accepted=false, confirmations=0, changes=0;
+  ctx.confirm=()=>{confirmations++;return accepted;};
+  Life.changed=()=>{changes++;};
+  const project=d.projects[0];
+  d.tasks.push({id:'mixed-task',title:'Personal project task',cat:'personal',date:'2024-01-01',done:true,projectId:project.id});
+  let nodes=Life.views.work().flatMap(all);
+  assert.ok(nodes.some(el=>text(el)==='2/3 tasks done'));
+  assert.ok(nodes.some(el=>text(el)==='Personal project task'));
+  let deleteProject=nodes.find(el=>el['aria-label']==='Delete project');
+  deleteProject.onclick();
+  assert.equal(d.projects.length,1);
+  assert.equal(d.tasks.find(k=>k.id==='mixed-task').projectId,project.id);
+  assert.equal(changes,0);
+  const grocery=d.groceries[0];
+  grocery.done=true;
+  const clear=Life.views.groceries().flatMap(all).find(el=>text(el)==='Clear checked'&&el.onclick);
+  clear.onclick();
+  assert.ok(d.groceries.includes(grocery));
+  accepted=true;
+  clear.onclick();
+  assert.ok(!d.groceries.includes(grocery));
+  assert.equal(d.groceries.length,3);
+  deleteProject.onclick();
+  assert.equal(d.projects.length,0);
+  assert.ok(d.tasks.some(k=>k.id==='mixed-task'&&k.projectId===''));
+  assert.equal(confirmations,4);
+  assert.equal(changes,2);
+  d.tasks=d.tasks.filter(k=>k.id!=='mixed-task');
+  Life.changed=()=>{};
   const search = all(grid).find(el=>el.type==='search');
   for(const [query,page] of [['Past personal','today'],['Coffee','calendar'],['Urgent','goals'],['Car loan','loans'],['Cab to client','money']]) {
     search.value=query;
@@ -119,6 +157,11 @@ Life.changed = Life.render = () => {};
   assert.match(text(entries),/Late loan.*Today event.*Month end.*Maturity/);
   assert.doesNotMatch(text(entries),/Paid|Past event|Invalid Date/);
   assert.ok(all(entries).some(el=>el.dateTime==='2028-02-29'));
+  for (const [name,date,countdown] of [['Late loan','2028-02-26','2 days overdue'],['Today event','2028-02-28','Due today'],['Month end','2028-02-29','1 day remaining'],['Maturity','2028-03-04','5 days remaining']]) {
+    const row=cls(entries,'ovLink').find(el=>text(el).includes(name));
+    assert.ok(all(row).some(el=>el.dateTime===date),name+' date');
+    assert.ok(text(row).includes(countdown),name+' countdown');
+  }
   ctx.api = async ()=>{throw Error('offline');};
   const [, limited] = await Life.views.overview();
   assert.match(text(limited),/Balances unavailable/);

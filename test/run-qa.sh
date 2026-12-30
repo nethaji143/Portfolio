@@ -77,6 +77,7 @@ if ! dc up -d app >"$QA_OUTPUT/app-start.log" 2>&1 || ! wait_app; then record "S
 record "Start QA app and migrate v0.2 data" PASS app-start.log
 run "Backend smoke (migration, formulas, workbook, Swagger)" smoke.log python3 "$HERE/smoke.py"
 run "Vault crypto and CSV functions" vault-functions.log node "$HERE/vault-unit.cjs"
+run "Overview and finance route unit checks" overview-unit.log node "$HERE/overview-unit.cjs"
 # Dedicated Playwright install. No global package install; disposable browser contexts only.
 if npm install --prefix "$QA_PRIVATE/pw" --no-audit --no-fund playwright@1.62.1 >"$QA_OUTPUT/playwright-install.log" 2>&1; then
   export PLAYWRIGHT_MODULE="$QA_PRIVATE/pw/node_modules/playwright"

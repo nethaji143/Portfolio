@@ -173,3 +173,10 @@ For this revision run Maven tests, JavaScript syntax checks and Flutter analysis
 ### Web Overview regression checks
 
 Run `node test/overview-unit.cjs` for blank and populated planners, failed sources, filters, search, separate currencies, goals and leap-year bills. For isolated layouts with Python Playwright and Chromium installed, run `python3 test/overview-ui.py`. The regular `bash test/run-qa.sh` suite exercises the authenticated workspace in disposable containers. Check phone Assistant focus, keyboard navigation, dark mode, large balances and the 44px control minimum. Confirm the remaining budget differs from cash left when income and budget are different.
+
+### Finance route regression gate (unreleased)
+
+- Restore the existing `MODULE_ROUTES` registrations for Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds and Loans. No API, schema, ownership or calculation changes.
+- `node test/overview-unit.cjs` now verifies each detailed finance handler opens its own module, requests the correct owner scope and renders its empty state. The new regression failed against the original main (`#bank is not registered`), then passed with registration restored. The isolated QA runner also executes this unit suite.
+- `test/ui.cjs` uses an explicit inventory of all 27 ordinary workspace hash routes. It loads each deep link in a fresh document at 1280px and 390px, checks the registered handler, expected page content, active navigation, error fallback and horizontal overflow. Both Chromium and WebKit run this suite in the existing pull-request Advanced QA workflow.
+- JavaScript and QA shell syntax checks passed locally. Hosted Playwright and Docker verification are required before merge; their results are not established by the local unit test. Check the pull request's actual Actions results.

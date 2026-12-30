@@ -123,7 +123,7 @@ These route IDs are the actual `#` hash routes implemented in `life-app.js` and 
 
 | Primary | Secondary tabs (hash route IDs) |
 |---|---|
-| **Overview** | Overview (`overview`, default home: full Plan, Wellbeing and Money details) |
+| **Overview** | Overview (`overview`, default home with quick actions and summary widgets) |
 | **Plan** | Today (`today`), Calendar (`calendar`), Work (`work`), Goals (`goals`), Vision Board (`vision`), Assistant (`assistant`) |
 | **Wellbeing** | Fitness (`fitness`), Self-care (`selfcare`), Groceries (`groceries`) |
 | **Money** | Money (`money`, monthly budget), Bank accounts (`bank`), Stocks (`stocks`), Crypto (`crypto`), Crypto staking (`staking`), Mutual funds (`fund`), Loans (`loans`), Legacy investments (`legacy-investments`), Money to receive (`legacy-receivable`), Money to repay (`legacy-payable`), Other assets (`legacy-asset`) |
@@ -206,11 +206,11 @@ Minimum touch height 36–40px.
 - Same `personal_notes` table as the previous Portfolio Notes dialog — no data migration.
 
 ### Finance & Workspace views (Life style)
-- **Overview**: header `Portfolio overview` with quick jump links; all details from the private planner and finance APIs. **Plan** (today schedule/tasks, all tasks, projects, events, goals/milestones, vision board), **Wellbeing** (trackers, routines, supplements, habits, workouts, groceries, meals), **Money** (currency totals with scope toggle, reminders, Budget summary/expenses/bills/income, all finance module records, all legacy records and the double-count notice). Every subsection is shown in an open collapsible `<details>` block.
+- **Overview** uses the compact [widget layout](#overview-widgets) below. Plan → Today also contains a filterable list across dates and categories.
   - **Dashboard widgets**: a semi-circle **Wellbeing gauge** (overall balance plus selectable Mood, Energy, Water and daily Routines wedges), an **Assistant chat** panel reusing the on-device assistant and sharing the browser-session conversation with Plan → Assistant, a **Today** pulse (plan progress, wellbeing meters, next items), a **Budget** donut with month navigation and category legend, and **Recorded assets** donut with currency tabs when multiple currencies exist. Chat history is session-only (never persisted); assistant-created tasks/groceries still save through the planner.
   - **Safe local interactions**: quick toggles for tasks, schedule blocks, goal progress/milestones, routines, supplements, habits, workouts and groceries; task filter (All / Open / Done); details search; Expand all / Collapse all; Budget month navigation; chart segment and legend click to focus a slice; quick jump links. No inline add/edit forms and no schema changes. SVG charts expose `role="img"` with labels and the legend uses real buttons with `aria-pressed`.
-- **Finance modules**: title + Add button, scope toggle, record cards with edit for owner, add/edit dialog with module fields, Calculate preview, Save/Delete.
-- **Legacy categories**: Legacy investments / Money to receive / Money to repay / Other assets — scope toggle, list cards, add/edit record dialog.
+- **Finance modules**: title + Add button, Family sharing link, record cards with edit for owner, add/edit dialog with module fields, Calculate preview, Save/Delete.
+- **Legacy categories**: Legacy investments / Money to receive / Money to repay / Other assets — Family sharing link, list cards, add/edit record dialog.
 - **Family sharing** uses the existing Workspace tab, theme variables and cards. Show recipient and section choices beside the invitation form on wide screens. Stack the forms on narrow screens. System overview replaces personal navigation for administrative sessions.
 - **Profile**: inline card with name, email, phone, ISO country, currency; note on no FX conversion; Save profile.
 - **Import / export**: export card (mode select, module checkboxes, optional fields input, Download XLSX) and import card (XLSX file input, Preview file, preview rows/errors, Confirm import valid rows).
@@ -279,3 +279,33 @@ Figma file: Portfolio — Cross-Platform UI/UX (Overview screens for iOS, Androi
 
 - Phase 3–5 additions: Money bar/donut charts in Flutter, web chart/hero/module-tile styles, login headline parity, Notes empty/error states, calendar and state styles, stronger focus ring and reduced-motion support on web.
 - Remaining verification: bundled Flutter font files, per-platform screenshots, and confirmed green CI/Advanced QA on the UI commits.
+
+### Overview widgets
+
+Use the existing card, typography, colour tokens and 16px grid gap. Place Quick add and search across the available width. Above 900px pair Today with Assistant, Due soon with Money, Budget with Wellbeing, and Goals with stacked Learning and Notes cards. At 900px and below use a single column with Assistant last. The Assistant shortcut scrolls to the conversation and focuses the input. Use at least 44px targets, including the labels around compact checkboxes. The chart legends provide button alternatives to tapping small segments.
+
+Today uses four selectors with completed and total counts. The list shows unfinished items first. Long lists scroll inside the card. Search opens the matching destination and selects the relevant date when available. Search is limited to the requested record types and does not index notes, the vault or other members' workspaces. Empty cards distinguish missing data from failed requests.
+
+#### Destinations after removing All details
+
+| Former content or action | Where to find it |
+| --- | --- |
+| Today schedule and task checkboxes | Overview → Today, or Plan → Today |
+| All tasks, dates, categories, priority, project, completion and status filters | Plan → Today → All tasks. All, Open and Done work independently of the selected day. |
+| Project counts and work tasks | Plan → Work |
+| Calendar events with date, time and category | Plan → Calendar, with upcoming events also in Due soon |
+| Goals, deadlines, progress sliders and milestone checkboxes | Plan → Goals. Overview shows three active goals with progress bars. |
+| Vision cards, text and images | Plan → Vision Board |
+| Habit logging and weekly grid | Overview → Today → Habits and Plan → Today |
+| Routine checkboxes, supplement doses, times and intake | Wellbeing → Self-care. Routine checkboxes also appear in Today. |
+| Mood, energy and water by day | Wellbeing → Self-care weekly table. Edit water in Plan → Today. |
+| Workout counts, minutes and completion | Wellbeing → Fitness with week navigation |
+| Grocery status, quantities, categories and meal history | Wellbeing → Groceries with week navigation |
+| Currency totals, module breakdown, missing values and overlap warning | Overview → Money. Select a currency and expand Recorded assets. |
+| Loan payment, loan maturity and staking maturity reminders | Overview → Due soon, linked to Loans and Crypto staking |
+| Expense history, income, budget, monthly cash remaining, subscriptions and paid months | Money → Money with month navigation. Overview → Budget shows the budget remaining. |
+| Account values, calculations, details and owner edits | Money → Bank accounts, Stocks, Crypto, Crypto staking, Mutual funds or Loans |
+| Legacy amounts, invested value, platform, owner, notes, due date, marker and owner edits | Money → Legacy investments, Money to receive, Money to repay or Other assets |
+| Sharing | Family sharing opens the existing Workspace page. There is no scope switch. |
+| Assistant messages, suggestions, clear and planner actions | Overview → Assistant and Plan → Assistant share the session. |
+| Search, jump links and folding | Search tasks, events, goals and money records from Quick add. Widget links open full pages. Expand all and Collapse all retired with the detail panels. |

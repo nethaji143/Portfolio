@@ -162,22 +162,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 .financeCard .detailsLine{margin:0}
 .detailsLine{display:flex;gap:6px 18px;flex-wrap:wrap;margin:6px 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .detailsLine span{min-width:0;overflow-wrap:anywhere}
-.overviewFold{border-top:1px solid var(--line);padding:10px 0 4px;min-width:0}
-.overviewFold>summary{cursor:pointer;list-style-position:inside;font-size:15px;overflow-wrap:anywhere}
-.overviewFold>summary .muted{font-weight:400;font-size:12px}
-.overviewFoldBody{display:grid;gap:6px;padding-top:8px;min-width:0}
-.overviewItem{border-top:1px solid var(--line);padding:10px 0;min-width:0}
-.overviewItem:first-child{border-top:0;padding-top:2px}
-
-/* Overview dashboard */
-.ovHero{align-items:flex-end}
-.ovHero .eyebrow{margin:0 0 4px}
-.ovQuickNav{justify-content:flex-end}
-.ovDashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-.ovWidget{display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden}
-.ovGaugeWidget{background:linear-gradient(145deg,var(--card) 58%,var(--soft))}
 .ovWidget .head,.ovWidgetHead{margin-bottom:0}
-.ovAssetsWidget{grid-column:1/-1}
 .ovWidgetFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
 .ovWidgetFoot .muted{max-width:42ch;font-size:11px}
 .ovGaugeBody{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:16px;align-items:center;min-width:0}
@@ -211,17 +196,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 .ovChatForm{margin-top:0}
 .ovChatForm input{flex:1 1 150px;min-width:0}
 .ovChatNote{margin:0;font-size:11px}
-.ovPulseGrid{display:grid;gap:12px;min-width:0}
-.ovPulseBlock{display:grid;gap:8px;min-width:0;padding:13px 14px;border-radius:16px;background:var(--soft)}
-.ovPulseHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.ovPulseHead strong{font:600 20px var(--serif)}
-.ovMeter{display:grid;gap:4px;min-width:0}
-.ovMeterTop{display:flex;justify-content:space-between;gap:8px;font-size:12px}
-.ovMeter .bar{height:6px;margin:0}
-.ovNextList{display:grid;gap:6px;margin:0;padding:0;list-style:none;min-width:0}
-.ovNextList li{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:13px}
-.ovNextList time{flex:none;color:var(--muted);font-size:11px;white-space:nowrap}
-.ovNextList span{min-width:0;overflow-wrap:anywhere}
 .ovMonthNav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .ovMonthNav button{padding:5px 10px}
 .ovMonthText{min-width:108px;text-align:center;color:var(--muted);font-size:13px}
@@ -251,17 +225,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 .legendFigures{display:flex;flex-direction:column;align-items:flex-end;min-width:0;white-space:nowrap}
 .legendFigures strong{font-size:12px;font-weight:600}
 .legendFigures small{color:var(--muted);font-size:11px}
-.ovDetails{display:grid;gap:16px;min-width:0}
-.ovControls{display:grid;gap:10px}
-.ovControls .head{margin-bottom:0}
-.ovSearchBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ovSearchBar input{flex:1 1 220px;min-width:0}
-.ovSearchStatus{font-size:12px}
-.ovSearchEmpty{padding:20px;text-align:center}
-.ovFilterBar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.ovFilterBar button{padding:5px 11px;font-size:12px}
-.goalRange{width:100%;margin:6px 0}
-#ov-plan,#ov-wellbeing,#ov-money,#ov-budget,#ov-assistant,#ov-today{scroll-margin-top:120px}
 .memberRow{border-top:1px solid var(--line);padding:12px 0;min-width:0}
 .memberRow:first-child{border-top:0;padding-top:4px}
 .memberRow .head{margin-bottom:6px}
@@ -299,17 +262,12 @@ dialog textarea{min-height:90px;resize:vertical}
 dialog h3{margin:16px 0 6px}
 dialog>.head .ghost{padding:4px 9px}
 
-@media(max-width:960px){
-  .ovDashboard{grid-template-columns:1fr}
-  .ovAssetsWidget{grid-column:auto}
-}
 @media(max-width:700px){
   .ovGaugeBody{grid-template-columns:1fr}
   .ovGaugeWrap{max-width:220px}
   .ovGaugeMetrics{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
   .donutLayout{grid-template-columns:1fr}
   .donutWrap{max-width:160px}
-  .ovSearchBar input{flex-basis:100%}
   .ovMonthText{min-width:92px}
   .notes{grid-template-columns:1fr}
   .board{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -332,8 +290,6 @@ dialog>.head .ghost{padding:4px 9px}
   #primaryNav button{flex:1 0 auto;min-height:44px;padding:10px 3px;font-size:11.5px}
   .ovHero{align-items:stretch;min-width:0}
   .ovHero>*{min-width:0;max-width:100%}
-  .ovQuickNav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:100%}
-  .ovQuickNav button{flex:0 0 auto}
   #subNav button{min-height:40px;font-size:14px;padding:9px 14px}
   .tools button,.tools select{min-height:40px}
   /* Phone header: name and controls share one row. */
@@ -427,3 +383,101 @@ dialog>.head .ghost{padding:4px 9px}
 .shareItem{background:var(--soft);border-radius:15px;padding:12px;margin:8px 0}
 .shareBody dl{margin:6px 0}
 #register label{display:grid;gap:4px}
+/* Overview. The DOM follows the phone reading order. */
+.ovTitle,.ovSplit,.ovLink,.taskCheck{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ovTitle h1{font-size:clamp(26px,3vw,36px)}
+.ovTitle .eyebrow{margin-bottom:4px}
+.ovJump{display:none}
+.ovDashboard,.ovPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.ovPair{grid-template-columns:minmax(0,1fr);align-content:start}
+.ovWidget{display:flex;flex-direction:column;gap:10px;min-width:0;overflow-wrap:anywhere;padding:16px}
+.ovWidget>*{min-width:0}
+.ovLink,.taskCheck,.ovBreakdown{font-size:14px}
+.ovWidget h2{font-size:23px}
+.ovDashboard button,.ovJump,.planTasks button,.quickForm button{min-height:44px;min-width:44px}
+.ovDashboard input:not([type=checkbox]),.quickForm input,.quickForm select{min-height:44px}
+.ovDashboard :is(button,input,summary):focus-visible,.taskCheck:focus-within{outline:2px solid var(--ink);outline-offset:-2px}
+#ov-quick{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:start;gap:16px}
+#ov-quick .head{min-height:44px}
+.ovActions,.ovGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ovActions button{background:var(--soft);border-color:transparent;font-weight:600;font-size:14px}
+.ovActions button:hover{border-color:var(--accent)}
+.ovSearch input{width:100%}
+.ovSearch small:empty{display:none}
+.ovResults,.ovList,.taskList{max-height:232px;overflow:auto;min-width:0}
+.taskList{max-height:340px}
+.taskCheck{cursor:pointer;min-height:44px;flex:1 1 auto;overflow-wrap:anywhere}
+.taskCheck.checked .grow{color:var(--muted);text-decoration:line-through}
+.ovGroups{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ovGroups button{display:grid;gap:3px;font-size:12px;padding:7px 2px}
+.ovGroups strong{font:600 20px var(--serif)}
+.ovGroups button:not(.on){background:var(--soft);border-color:transparent}
+.ovLink,.ovGoal{border:0;padding:6px 4px;width:100%;border-radius:8px;text-align:left;overflow-wrap:anywhere}
+.ovLink time{flex:none;font-size:12px}
+.ovLink .meta{display:block;color:var(--muted)}
+.ovLink+.ovLink,.taskCheck+.taskCheck{border-top:1px solid var(--line)}
+.ovLate{color:#a13b28}
+.dark .ovLate{color:#ffad99}
+.ovBreakdown{flex:1;min-width:0}
+.ovBreakdown summary{padding:11px 0;min-height:44px;cursor:pointer}
+.ovGoal{font-size:14px}
+.ovGoal small{color:var(--muted)}
+.ovGoal .bar{height:6px}
+#ov-assistant{grid-area:2/2/3/3;scroll-margin-top:110px}
+#ov-assistant .ovChatLog{height:105px;min-height:0;flex:1 1 105px;max-height:150px;font-size:13px}
+#ov-assistant .ovChatSuggestions{flex-wrap:nowrap;overflow:auto}
+.ovChatSuggestions button{white-space:nowrap}
+#ov-quick .ovActions button{padding-inline:10px}
+.ovWidget .ovFacts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ovWidget .ovFact{padding:9px}
+#ov-learning .ovFacts{grid-template-columns:1fr 1fr}
+#ov-learning strong,#ov-notes .ovLink{font-size:14px}
+.ovWidget .donutCenter strong{font-size:16px}
+.ovWidget .legendFigures{white-space:normal;text-align:right}
+.ovWidget .legendItem{grid-template-columns:10px minmax(0,1fr) minmax(0,1fr)}
+.ovWidget .ovGaugeBody{grid-template-columns:minmax(0, .85fr) minmax(0,1fr);gap:8px}
+.ovWidget .ovGaugeCenter strong{font-size:32px}
+.ovWidget .ovMetric{gap:3px;padding:5px}
+.ovWidget .ovMetric.off{opacity:1;cursor:default}
+.ovWidget .ovMetric.on{outline:1px solid var(--accent)}
+@media(max-width:900px){
+  .ovDashboard{grid-template-columns:minmax(0,1fr)}
+  #ov-assistant{grid-area:auto}
+  #ov-quick{grid-template-columns:1fr;gap:8px}
+  #ov-quick .head{min-height:0}
+  .ovJump{display:inline-block;font-size:13px}
+  .ovWidget{padding:14px}
+}
+@media(max-width:480px){
+  .ovWidget .donutLayout{grid-template-columns:minmax(104px,40%) minmax(0,1fr);gap:6px}
+  .ovWidget .legendItem{grid-template-columns:9px minmax(0,1fr);gap:2px 5px;padding:4px}
+  .ovWidget .legendFigures{grid-column:2;align-items:flex-start;text-align:left}
+  .ovWidget .legendFigures small{display:none}
+  .ovWidget .donutCenter strong{font-size:13px}
+  .ovWidget .ovGaugeCenter strong{font-size:25px}
+  .ovWidget .ovMetricTop{flex-wrap:wrap;gap:3px}
+  .ovWidget .ovGaugeMetrics{grid-template-columns:1fr}
+  .ovTitle{flex-wrap:wrap}
+  .ovGroups{gap:3px}
+  .ovGroups button{font-size:11px}
+  #ov-quick .ovActions button{padding-inline:2px;font-size:13px}
+}
+.ovWidget .donutCenter{top:0;right:0;bottom:0;left:0;padding:22%;line-height:1.15}
+.ovWidget .donutCenter .wideValue{font-size:12px}
+.ovWidget .donutCenter small{line-height:1.1}
+.ovWidget .taskCheck{font-weight:400}
+.taskCheck input{margin-right:6px}
+.taskCheck .meta{max-width:44%;font-weight:400}
+.planTasks .row{flex-wrap:wrap}
+.planTasks .taskCheck{min-width:120px}
+.ovTitle h1,.ovTitle p,.ovWidget h2,.ovWidget p{margin:0}
+.ovDashboard .ovWidgetFoot .muted,.ovWidget .ovChatNote,#ov-money>p.muted{font-size:12px}
+.ovWidget .ovChatSuggestions{scrollbar-width:thin}
+.ovWidget .ovChatSuggestions button{flex:none}
+.ovDashboard .ovWidgetFoot{gap:4px}
+@media(max-width:480px){
+  .ovWidget .donutCenter small{font-size:10px}
+  .ovWidget .donutCenter .wideValue{font-size:10px}
+  .ovWidget .ovFact{padding:6px}
+  .ovWidget .ovFact strong{font-size:14px}
+}

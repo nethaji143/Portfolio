@@ -169,3 +169,7 @@ The evidence from commit `c0aee36` recorded 16 PASS stages, 1 FAIL and 3 BLOCKED
 ## Unreleased private workspace checks
 
 For this revision run Maven tests, JavaScript syntax checks and Flutter analysis. Run `python test/private-workspaces.py` with Python Playwright against a fresh disposable localhost app on port 8080, admin username admin, PORTFOLIO_TEST_ADMIN_PASSWORD matching the disposable bootstrap password, and a test sender configured. The script hosts a loopback-only test SMTP receiver on 55222. Disable SMTP auth and STARTTLS only for that isolated test instance. The optional CHROME variable selects a Chromium binary. Verify live Google redirects, mobile client IDs, real SMTP and signed native builds separately. See [Business Rules](Business-Rules.md).
+
+### Web Overview regression checks
+
+Run `node test/overview-unit.cjs` for blank and populated planners, failed sources, filters, search, separate currencies, goals and leap-year bills. For isolated layouts with Python Playwright and Chromium installed, run `python3 test/overview-ui.py`. The regular `bash test/run-qa.sh` suite exercises the authenticated workspace in disposable containers. Check phone Assistant focus, keyboard navigation, dark mode, large balances and the 44px control minimum. Confirm the remaining budget differs from cash left when income and budget are different.

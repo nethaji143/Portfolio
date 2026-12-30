@@ -37,9 +37,9 @@ input[type=color]{width:48px;height:36px;padding:3px}
 .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#F0B893,#D9A0A6);color:#2A2623;font:600 16px var(--serif);flex:none}
 #plannerName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(48vw,360px)}
 .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.tools button{padding:6px 11px;font-size:13px}
-.tools select{padding:6px 8px;font-size:13px}
-#saveState{color:var(--muted);font-size:12px;min-width:56px;text-align:right}
+.tools button{padding:6px 11px;font-size:14px}
+.tools select{padding:6px 8px;font-size:14px}
+#saveState{color:var(--muted);font-size:14px;min-width:56px;text-align:right}
 #menuBtn,.topMenu .label{display:none}
 .topMenu,.menuRow{display:contents}
 #logout .label{display:inline}
@@ -51,7 +51,7 @@ nav button.on{background:var(--ink);color:var(--bg)}
 #primaryNav{padding-block:8px 4px}
 #primaryNav button{min-height:44px;min-width:44px;font-size:14px}
 #subNav{padding-block:4px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
-#subNav button{font-size:13px;padding:6px 12px}
+#subNav button{font-size:14px;padding:6px 12px}
 #banner .note{background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--serif);font-style:italic}
 main#view{display:grid;gap:16px}
 
@@ -61,8 +61,8 @@ main#view{display:grid;gap:16px}
 .login-card .brand{font-size:22px}
 .login-card .brandMark{width:40px;height:40px}
 .login-card h1{margin:0;font-size:clamp(30px,6vw,40px)}
-.login-card .eyebrow,.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
-.login-card label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.login-card .eyebrow,.eyebrow{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
+.login-card label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .login-card input{width:100%}
 .login-card button{width:100%}
 .login-card button.ghost{width:auto;margin:0 auto}
@@ -74,7 +74,7 @@ main#view{display:grid;gap:16px}
 .hero{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .big{font:600 56px/1.1 var(--serif)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.muted{color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:14px}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
 .cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;align-items:start}
 .cols1{display:grid;gap:16px;min-width:0}
@@ -82,7 +82,7 @@ main#view{display:grid;gap:16px}
 .row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
 .row.done .grow{text-decoration:line-through;color:var(--muted)}
 .grow{flex:1;min-width:0;overflow-wrap:anywhere}
-.meta{display:block;font-size:12px;overflow-wrap:anywhere}
+.meta{display:block;font-size:14px;overflow-wrap:anywhere}
 .form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .form input:not([type]),.form input[type=text],.form input[type=search]{flex:1 1 150px}
 form.form>input,form.form>select{flex:1 1 150px}
@@ -90,14 +90,14 @@ form.form>input,form.form>select{flex:1 1 150px}
 .form>input[type=file]{max-width:100%}
 .bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--good);border-radius:9px}
-.tag{font-size:11px;border-radius:999px;padding:2px 9px;background:var(--soft);border-left:4px solid var(--muted);white-space:nowrap}
+.tag{font-size:14px;border-radius:999px;padding:2px 9px;background:var(--soft);border-left:4px solid var(--muted);white-space:nowrap}
 .chips,.scale,.toolbar{display:flex;gap:6px;flex-wrap:wrap}
 .chips{align-items:center}
 .requiredStar{color:var(--bad);margin-left:2px}
-label{display:grid;gap:4px;font-size:13px;font-weight:600}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
 label>input:not([type=checkbox]):not([type=range]):not([type=color]),label>select,label>textarea{width:100%}
 label.check{display:flex;align-items:center;gap:8px;font-weight:500;margin:8px 0}
-.formError{color:var(--bad);font-size:13px;margin:8px 0}
+.formError{color:var(--bad);font-size:14px;margin:8px 0}
 
 /* Today, trackers, timers */
 .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -108,18 +108,18 @@ label.check{display:flex;align-items:center;gap:8px;font-weight:500;margin:8px 0
 .timer{font:600 64px/1.1 var(--serif);text-align:center;margin:10px 0}
 .stat strong{display:block;font:600 30px var(--serif);overflow-wrap:anywhere}
 .chart{display:flex;align-items:flex-end;gap:8px;height:130px}
-.chart>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--muted)}
+.chart>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:14px;color:var(--muted)}
 .chart i{width:100%;max-width:34px;background:var(--good);border-radius:7px 7px 0 0}
 
 /* Calendar, meals, habits */
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .month button{min-height:72px;border-radius:12px;padding:5px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow:hidden;text-align:left}
 .month button.other{opacity:.45}.month button.now{border-color:var(--accent);border-width:2px}
-.month span{font-size:10px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid;padding-left:3px}
+.month span{font-size:14px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-left:3px solid;padding-left:3px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:6px;overflow-x:auto}
-.week>button{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;font-size:12px;min-height:200px;justify-content:flex-start}
+.week>button{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;font-size:14px;min-height:200px;justify-content:flex-start}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;font-size:13px}th:first-child,td:first-child{text-align:left}
+table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;font-size:14px}th:first-child,td:first-child{text-align:left}
 .meals input{width:100%;min-width:100px}
 .habit{width:26px;height:26px;padding:0;border-radius:8px}.habit.on{background:var(--good);border-color:var(--good)}
 
@@ -149,11 +149,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 
 /* Finance, members, dialogs, vault */
 .scopeToggle{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--soft);justify-self:start;max-width:100%}
-.scopeToggle button{border-color:transparent;background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.scopeToggle button{border-color:transparent;background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;font-size:14px;white-space:nowrap}
 .scopeToggle button.on{background:var(--ink);color:var(--bg)}
 .calcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0 4px}
 .miniMetric{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:4px;min-width:0}
-.miniMetric small{text-transform:capitalize;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.miniMetric small{text-transform:capitalize;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .miniMetric strong{font:600 20px/1.2 var(--serif);overflow-wrap:anywhere}
 .heroMetric{background:var(--ink);color:var(--bg)}
 .heroMetric small{color:var(--bg);opacity:.72}
@@ -161,11 +161,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 .financeCard .head{margin-bottom:0}
 .financeCard h3{overflow-wrap:anywhere}
 .financeCard .detailsLine{margin:0}
-.detailsLine{display:flex;gap:6px 18px;flex-wrap:wrap;margin:6px 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.detailsLine{display:flex;gap:6px 18px;flex-wrap:wrap;margin:6px 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .detailsLine span{min-width:0;overflow-wrap:anywhere}
 .ovWidget .head,.ovWidgetHead{margin-bottom:0}
 .ovWidgetFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
-.ovWidgetFoot .muted{max-width:42ch;font-size:11px}
+.ovWidgetFoot .muted{max-width:42ch;font-size:14px}
 .ovGaugeBody{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:16px;align-items:center;min-width:0}
 .ovGaugeWrap{position:relative;width:100%;max-width:240px;margin:0 auto;min-width:0}
 .ovGaugeSvg{display:block;width:100%;height:auto;overflow:visible}
@@ -175,37 +175,37 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 .ovGaugeCenter{position:absolute;left:0;right:0;bottom:0;text-align:center;pointer-events:none}
 .ovGaugeCenter strong{display:block;font:600 44px/1 var(--serif);letter-spacing:-.02em}
 .ovGaugeCenter strong span{font-size:18px;color:var(--muted);margin-left:1px}
-.ovGaugeCenter small{display:block;max-width:100%;margin-top:2px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.ovGaugeCenter small{display:block;max-width:100%;margin-top:2px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .ovGaugeMetrics{display:grid;gap:4px;min-width:0}
 .ovMetric{display:grid;gap:5px;min-width:0;padding:8px 9px;border:1px solid transparent;border-radius:12px;background:transparent;text-align:left}
 .ovMetric:hover{background:var(--soft)}
 .ovMetric.off{opacity:.62}
 .ovMetric.off:hover{background:transparent}
 .ovMetric.on{border-color:var(--line);background:var(--soft)}
-.ovMetricTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;font-size:12px}
+.ovMetricTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;font-size:14px}
 .ovMetricTop span{overflow-wrap:anywhere}
 .ovMetricTop strong{font:600 15px var(--serif)}
 .ovMetricBar{display:block;height:5px;overflow:hidden;border-radius:999px;background:var(--line)}
 .ovMetricBar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
-.ovMetric small{color:var(--muted);font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.ovMetric small{color:var(--muted);font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .ovChatLog{max-height:236px;min-height:120px;overflow-y:auto;padding:2px;border-radius:14px;background:var(--soft)}
 .ovChatLog div{background:var(--card);border:1px solid var(--line)}
 .ovChatLog div.me{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ovChatSuggestions{display:flex;gap:6px;flex-wrap:wrap}
-.ovChatSuggestions button{padding:5px 10px;border-color:transparent;border-radius:999px;background:var(--soft);font-size:12px}
+.ovChatSuggestions button{padding:5px 10px;border-color:transparent;border-radius:999px;background:var(--soft);font-size:14px}
 .ovChatSuggestions button:hover{background:var(--line)}
 .ovChatForm{margin-top:0}
 .ovChatForm input{flex:1 1 150px;min-width:0}
-.ovChatNote{margin:0;font-size:11px}
+.ovChatNote{margin:0;font-size:14px}
 .ovMonthNav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .ovMonthNav button{padding:5px 10px}
-.ovMonthText{min-width:108px;text-align:center;color:var(--muted);font-size:13px}
+.ovMonthText{min-width:108px;text-align:center;color:var(--muted);font-size:14px}
 .ovSegment{display:inline-flex;gap:2px;max-width:100%;padding:4px;overflow-x:auto;border-radius:999px;background:var(--soft)}
-.ovSegment button{border-color:transparent;border-radius:999px;background:transparent;color:var(--muted);padding:5px 11px;font-size:12px;white-space:nowrap}
+.ovSegment button{border-color:transparent;border-radius:999px;background:transparent;color:var(--muted);padding:5px 11px;font-size:14px;white-space:nowrap}
 .ovSegment button.on{background:var(--ink);color:var(--bg)}
 .ovFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;min-width:0}
 .ovFact{display:grid;gap:2px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--soft)}
-.ovFact small{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.ovFact small{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .ovFact strong{font:600 18px/1.2 var(--serif);overflow-wrap:anywhere}
 .donutLayout{display:grid;grid-template-columns:minmax(130px,160px) minmax(0,1fr);gap:18px;align-items:center;min-width:0}
 .donutWrap{position:relative;width:100%;max-width:170px;aspect-ratio:1;min-width:0;margin:auto}
@@ -217,15 +217,15 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 .donutSegment.active{stroke-width:17}
 .donutCenter{position:absolute;inset:0;display:grid;place-content:center;min-width:0;padding:20px;text-align:center;pointer-events:none}
 .donutCenter strong{font:600 clamp(16px,2.2vw,22px)/1.1 var(--serif);overflow-wrap:anywhere}
-.donutCenter small{display:block;margin-top:2px;color:var(--muted);font-size:11px;line-height:1.2}
+.donutCenter small{display:block;margin-top:2px;color:var(--muted);font-size:14px;line-height:1.2}
 .chartLegend{display:grid;gap:4px;min-width:0}
 .legendItem{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-width:0;padding:6px 7px;border:0;border-radius:10px;background:transparent;text-align:left}
 .legendItem:hover,.legendItem[aria-pressed=true]{background:var(--soft)}
 .legendSwatch{display:block;width:10px;height:10px;border-radius:50%}
-.legendLabel{min-width:0;font-size:13px;overflow-wrap:anywhere}
+.legendLabel{min-width:0;font-size:14px;overflow-wrap:anywhere}
 .legendFigures{display:flex;flex-direction:column;align-items:flex-end;min-width:0;white-space:nowrap}
-.legendFigures strong{font-size:12px;font-weight:600}
-.legendFigures small{color:var(--muted);font-size:11px}
+.legendFigures strong{font-size:14px;font-weight:600}
+.legendFigures small{color:var(--muted);font-size:14px}
 .memberRow{border-top:1px solid var(--line);padding:12px 0;min-width:0}
 .memberRow:first-child{border-top:0;padding-top:4px}
 .memberRow .head{margin-bottom:6px}
@@ -240,7 +240,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:4px;text-align:center;fo
 
 /* Legacy Study & reports sub-tabs, restyled as Life pills */
 .plannerTabs{display:flex;gap:6px;flex-wrap:wrap;overflow-x:auto;padding-bottom:2px}
-.plannerTabs button{border-radius:999px;border-color:transparent;background:transparent;color:var(--muted);font-size:13px;padding:6px 12px;white-space:nowrap}
+.plannerTabs button{border-radius:999px;border-color:transparent;background:transparent;color:var(--muted);font-size:14px;padding:6px 12px;white-space:nowrap}
 .plannerTabs button.selected,.plannerTabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .plannerContent{display:grid;gap:16px;min-width:0}
 .plannerPanel{min-width:0}
@@ -256,7 +256,7 @@ dialog{width:min(460px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1
 dialog::backdrop{background:#00000077}
 #dialog{width:min(720px,calc(100% - 24px))}
 #vaultDialog{width:min(560px,calc(100% - 24px))}
-dialog label{display:grid;gap:4px;margin:10px 0;font-size:13px;font-weight:600}
+dialog label{display:grid;gap:4px;margin:10px 0;font-size:14px;font-weight:600}
 dialog label.check{display:flex;margin:8px 0}
 dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),dialog select,dialog textarea{width:100%}
 dialog textarea{min-height:90px;resize:vertical}
@@ -286,13 +286,12 @@ dialog>.head .ghost{padding:4px 9px}
 /* Phase 1 shell: bottom navigation on phones, larger targets */
 @media(max-width:700px){
   body{padding-bottom:calc(132px + env(safe-area-inset-bottom, 0px))}
-  #primaryNav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:20;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:5px;box-shadow:0 12px 32px #2a262322;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;overflow:visible}
-  #primaryNav button{grid-column:span 3;min-width:0;min-height:44px;padding:5px 2px;font-size:14px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
-  #primaryNav button:nth-child(n+5){grid-column:span 4}
+  #primaryNav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:20;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:5px;box-shadow:0 12px 32px #2a262322;display:flex;flex-wrap:wrap;gap:2px;overflow:visible}
+  #primaryNav button{flex:1 0 auto;min-width:44px;min-height:44px;padding:5px 6px;font-size:14px;line-height:1.15;white-space:nowrap;overflow-wrap:normal;word-break:normal}
   #primaryNav button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
   .ovHero{align-items:stretch;min-width:0}
   .ovHero>*{min-width:0;max-width:100%}
-  #subNav button{min-height:44px;font-size:14px;padding:9px 14px}
+  #subNav button{min-height:44px;font-size:14px;padding:9px 14px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
   .tools button,.tools select{min-height:40px}
   /* Phone header: name and controls share one row. */
   .top{flex-wrap:nowrap;gap:8px}
@@ -305,11 +304,11 @@ dialog>.head .ghost{padding:4px 9px}
   .topMenu.open{display:flex}
   .topMenu .label{display:inline}
   .topMenu select{min-width:110px}
-  .menuRow{display:flex;justify-content:space-between;align-items:center;padding:0 4px 0 12px;font-size:13px}
+  .menuRow{display:flex;justify-content:space-between;align-items:center;padding:0 4px 0 12px;font-size:14px}
   .topMenu button{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;text-align:left}
   .topMenu button span[aria-hidden]{width:18px;text-align:center}
   #logout svg{display:block;order:-1}
-  #saveState{position:absolute;right:18px;bottom:0;font-size:10px;line-height:1.3}
+  #saveState{position:absolute;right:18px;bottom:0;font-size:14px;line-height:1.3}
   button,.btn{min-height:44px}
 }
 
@@ -322,7 +321,7 @@ dialog>.head .ghost{padding:4px 9px}
 .chartBars i{flex:1;border-radius:7px 7px 3px 3px;background:var(--chart-1);min-height:6px}
 .chartBars i.good{background:var(--good)}
 .chartBars i.bad{background:var(--bad)}
-.chartLegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.chartLegend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:10px}
 .chartLegend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .moduleGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .moduleTile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:left;min-height:88px}
@@ -335,7 +334,7 @@ dialog>.head .ghost{padding:4px 9px}
 
 /* Phase 4-5: calendar, states, accessibility */
 .calendarGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.calendarGrid .day{min-height:52px;border-radius:14px;background:var(--soft);padding:8px;font-size:13px}
+.calendarGrid .day{min-height:52px;border-radius:14px;background:var(--soft);padding:8px;font-size:14px}
 .calendarGrid .day.today{background:var(--ink);color:var(--bg);font-weight:700}
 .calendarGrid .day.hasDue{box-shadow:inset 0 -4px 0 var(--accent)}
 .skeleton{border-radius:12px;background:var(--soft);min-height:16px;margin-top:10px}
@@ -354,7 +353,7 @@ dialog>.head .ghost{padding:4px 9px}
 .score{text-align:center}
 .hero+.strip{margin-top:14px}
 .weekNav{display:flex;justify-content:flex-end;gap:4px;margin-top:8px}
-.weekNav button{border-color:transparent;background:transparent;color:var(--muted);font-size:13px;padding:4px 12px}
+.weekNav button{border-color:transparent;background:transparent;color:var(--muted);font-size:14px;padding:4px 12px}
 .weekNav button:hover{background:var(--soft)}
 .scales{display:grid;gap:8px;margin-top:8px}
 .calNav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -380,7 +379,7 @@ dialog>.head .ghost{padding:4px 9px}
 .accessGrid .check:has(:checked){background:var(--soft);border-color:var(--accent)}
 .metric{display:block;font-size:clamp(24px,4vw,36px);font-variant-numeric:tabular-nums}
 .shareBody{overflow-wrap:anywhere}
-.shareBody dt{font-size:13px;color:var(--muted);text-transform:capitalize}
+.shareBody dt{font-size:14px;color:var(--muted);text-transform:capitalize}
 .shareBody dd{margin:0 0 8px;white-space:pre-wrap}
 .shareItem{background:var(--soft);border-radius:15px;padding:12px;margin:8px 0}
 .shareBody dl{margin:6px 0}
@@ -411,11 +410,11 @@ dialog>.head .ghost{padding:4px 9px}
 .taskCheck{cursor:pointer;min-height:44px;flex:1 1 auto;overflow-wrap:anywhere}
 .taskCheck.checked .grow{color:var(--muted);text-decoration:line-through}
 .ovGroups{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ovGroups button{display:grid;gap:3px;font-size:12px;padding:7px 2px}
+.ovGroups button{display:grid;gap:3px;font-size:14px;padding:7px 2px}
 .ovGroups strong{font:600 20px var(--serif)}
 .ovGroups button:not(.on){background:var(--soft);border-color:transparent}
 .ovLink,.ovGoal{border:0;padding:6px 4px;width:100%;border-radius:8px;text-align:left;overflow-wrap:anywhere}
-.ovLink time{flex:none;font-size:12px}
+.ovLink time{flex:none;font-size:14px}
 .ovLink .meta{display:block;color:var(--muted)}
 .ovLink+.ovLink,.taskCheck+.taskCheck{border-top:1px solid var(--line)}
 .ovLate{color:#a13b28}
@@ -426,7 +425,7 @@ dialog>.head .ghost{padding:4px 9px}
 .ovGoal small{color:var(--muted)}
 .ovGoal .bar{height:6px}
 #ov-assistant{grid-area:2/2/3/3;scroll-margin-top:110px}
-#ov-assistant .ovChatLog{height:105px;min-height:0;flex:1 1 105px;max-height:150px;font-size:13px}
+#ov-assistant .ovChatLog{height:105px;min-height:0;flex:1 1 105px;max-height:150px;font-size:14px}
 #ov-assistant .ovChatSuggestions{flex-wrap:nowrap;overflow:auto}
 .ovChatSuggestions button{white-space:nowrap}
 #ov-quick .ovActions button{padding-inline:10px}
@@ -447,7 +446,7 @@ dialog>.head .ghost{padding:4px 9px}
   #ov-assistant{grid-area:auto}
   #ov-quick{grid-template-columns:1fr;gap:8px}
   #ov-quick .head{min-height:0}
-  .ovJump{display:inline-block;font-size:13px}
+  .ovJump{display:inline-block;font-size:14px}
   .ovWidget{padding:14px}
 }
 @media(max-width:480px){
@@ -455,17 +454,17 @@ dialog>.head .ghost{padding:4px 9px}
   .ovWidget .legendItem{grid-template-columns:9px minmax(0,1fr);gap:2px 5px;padding:4px}
   .ovWidget .legendFigures{grid-column:2;align-items:flex-start;text-align:left}
   .ovWidget .legendFigures small{display:none}
-  .ovWidget .donutCenter strong{font-size:13px}
+  .ovWidget .donutCenter strong{font-size:14px}
   .ovWidget .ovGaugeCenter strong{font-size:25px}
   .ovWidget .ovMetricTop{flex-wrap:wrap;gap:3px}
   .ovWidget .ovGaugeMetrics{grid-template-columns:1fr}
   .ovTitle{flex-wrap:wrap}
   .ovGroups{gap:3px}
-  .ovGroups button{font-size:11px}
-  #ov-quick .ovActions button{padding-inline:2px;font-size:13px}
+  .ovGroups button{font-size:14px}
+  #ov-quick .ovActions button{padding-inline:2px;font-size:14px}
 }
 .ovWidget .donutCenter{top:0;right:0;bottom:0;left:0;padding:22%;line-height:1.15}
-.ovWidget .donutCenter .wideValue{font-size:12px}
+.ovWidget .donutCenter .wideValue{font-size:14px}
 .ovWidget .donutCenter small{line-height:1.1}
 .ovWidget .taskCheck{font-weight:400}
 .taskCheck input{margin-right:6px}
@@ -473,13 +472,13 @@ dialog>.head .ghost{padding:4px 9px}
 .planTasks .row{flex-wrap:wrap}
 .planTasks .taskCheck{min-width:120px}
 .ovTitle h1,.ovTitle p,.ovWidget h2,.ovWidget p{margin:0}
-.ovDashboard .ovWidgetFoot .muted,.ovWidget .ovChatNote,#ov-money>p.muted{font-size:12px}
+.ovDashboard .ovWidgetFoot .muted,.ovWidget .ovChatNote,#ov-money>p.muted{font-size:14px}
 .ovWidget .ovChatSuggestions{scrollbar-width:thin}
 .ovWidget .ovChatSuggestions button{flex:none}
 .ovDashboard .ovWidgetFoot{gap:4px}
 @media(max-width:480px){
-  .ovWidget .donutCenter small{font-size:10px}
-  .ovWidget .donutCenter .wideValue{font-size:10px}
+  .ovWidget .donutCenter small{font-size:14px}
+  .ovWidget .donutCenter .wideValue{font-size:14px}
   .ovWidget .ovFact{padding:6px}
   .ovWidget .ovFact strong{font-size:14px}
 }
@@ -498,3 +497,65 @@ dialog>.head .ghost{padding:4px 9px}
 #ov-due .ovLink{align-items:center;gap:8px}
 
 #primaryNav:empty{display:none}
+
+
+/* Phase 2 shared control sizes: retain existing cards and navigation. */
+button,.btn,input:not([type=hidden]),select,textarea{font-size:inherit;min-height:44px}
+button,.btn,input[type=checkbox],input[type=color]{min-width:44px}
+button,.btn{max-width:100%;overflow-wrap:anywhere;font-size:15px}
+button.action-add,button.action-save{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.action-edit,button.action-cancel{background:var(--card);border-color:var(--control-line,var(--line));color:var(--ink)}
+button.action-delete{background:var(--card);border-color:var(--control-line,var(--line));color:var(--bad)}
+button.action-delete:hover,button.action-edit:hover,button.action-cancel:hover{background:var(--soft)}
+button:disabled{cursor:not-allowed}
+input[type=checkbox]{width:44px;height:44px;padding:11px;flex:none}
+input[type=color]{height:44px}
+input[type=range]{height:44px}
+label.check{min-height:44px}
+#menuBtn{min-width:44px;min-height:44px}
+small,.meta,.muted,.tag,caption,th,td,label,dialog label{font-size:14px}
+.strip,.month{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto;scroll-padding:4px}
+.strip button,.month button{min-width:44px}
+.habit,.drop{width:44px;height:44px}
+.calNav,.chips,.tools,.head,.form,.toolbar{min-width:0}
+.head>*{min-width:0;max-width:100%}
+.calcGrid,.ovFacts{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+main#view{min-width:0}
+@media(max-width:700px){
+  .row{flex-wrap:wrap}
+  .row .grow{flex:1 1 96px}
+  .tools #menuBtn{width:44px}
+  #saveState{font-size:14px;position:static;max-width:110px;min-width:0;overflow-wrap:anywhere}
+  .topMenu{width:min(250px,calc(100vw - 32px))}
+  #primaryNav button{min-width:44px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  .ovGroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ovWidget .donutCenter .wideValue,.ovWidget .donutCenter small{font-size:14px}
+  .tag,.toolbar button{white-space:normal}
+  .legendFigures{white-space:normal;overflow-wrap:anywhere}
+}
+
+
+/* Phase 2 contrast: semantic control colors, not decorative chart accents. */
+:root{--focus:#85460F;--control-line:#8D7C70;--bad:#9F392A;--check:#52734D}
+:root.dark{--focus:#FFC48A;--control-line:#92877C;--bad:#FF9D90;--check:#B7D4AD}
+button:not(.on):not(.primary):not(.ghost):not(.action-add):not(.action-save),
+input,select,textarea{border-color:var(--control-line)}
+input[type=checkbox]{accent-color:var(--check)}
+input[type=range]{accent-color:var(--focus)}
+button.ghost{color:var(--ink)}
+button.danger,button.action-delete{color:var(--bad)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#primaryNav button:focus-visible,.ovDashboard :is(button,input,summary):focus-visible,.taskCheck:focus-within{outline:3px solid var(--focus);outline-offset:-3px}
+button.on:focus-visible,button.primary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+button:disabled{opacity:.7}
+.month button.other,.ovMetric.off{opacity:1;color:var(--muted)}
+button.on .muted,button.on small,.heroMetric small{color:var(--bg);opacity:1}
+#primaryNav,#subNav,.strip,.month,.scroll{scroll-padding:4px}
+@media(forced-colors:active){:focus-visible{outline:3px solid Highlight}}
+main#view>*{min-width:0;max-width:100%}
+@media(max-width:700px){
+  .row .grow,.card,.ovLink>span,.ovFact,.chip,.form label{min-width:0;overflow-wrap:anywhere}
+  .form select,.form input:not([type=checkbox]){min-width:0;max-width:100%}
+}

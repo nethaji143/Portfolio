@@ -185,6 +185,10 @@ Run `node test/overview-unit.cjs` for blank and populated planners, failed sourc
 
 `node test/overview-unit.cjs` covers mixed-category project counts, cancellation/confirmation, separate confirmed loans and exact due countdowns. The authenticated Playwright suite adds project and grocery confirmation checks, real API-created loans in two currencies, exact dates and countdowns, all seven mobile navigation targets at 320px, and synthetic Overview/Money desktop and phone screenshots. The advanced GitHub Actions workflow runs the existing Docker QA plus Chromium and WebKit; inspect the actual run and evidence artifact before considering the phase complete.
 
+### Easy UI Phase 2 regression gate (unreleased)
+
+Run the existing Overview unit checks, vault unit checks and the Advanced QA workflow. Unit coverage includes ambiguous create rejection and server-confirmed planner save status. Authenticated Chromium/WebKit suites check labeled dialogs, menu keyboard interactions, each route and study tabs at 320px in Hindi and Spanish, unbroken 14px navigation labels inside 44px targets, localized Assistant guidance and sample screenshots (including Hindi and Spanish Overview and Assistant) in light/dark at 320/1280px. Existing Phase 1 checks remain enabled. Inspect actual hosted job results; do not treat this description as executed evidence.
+
 ### QA security fixture and Guava remediation (unreleased)
 
 The legacy v0.2 disposable seed uses distinct 16-byte salts and matching PBKDF2-HMAC-SHA256 hashes for all seven synthetic users. The known dummy password is unchanged; the runtime password algorithm and database schema are unchanged. Run `python3 test/fixture-passwords.py` before seeding. The PostgreSQL security storage assertion is retained without modification.

@@ -165,11 +165,11 @@ try{
  });
  await test('API connection UI create, masked key, edit, delete',member,async()=>{
   await goto(member,'Workspace','API connections');await button(member.locator('#view'),'Add connection').click();const d=dialog(member);
-  await d.locator('[name=provider]').selectOption('COINGECKO');await d.locator('[name=label]').fill('Dummy UI connection');await d.locator('[name=apiKey]').fill('dummy-provider-api-key-only');await button(d,'Save connection').click();await d.waitFor({state:'hidden'});
+  await d.locator('[name=provider]').selectOption('COINGECKO');await d.locator('[name=label]').fill('Dummy UI connection');await d.locator('[name=apiKey]').fill('dummy-provider-api-key-only');await button(d,'Save').click();await d.waitFor({state:'hidden'});
   await text(member.locator('#view'),'Dummy UI connection · COINGECKO').waitFor();assert.ok(!(await member.locator('body').innerText()).includes('dummy-provider-api-key-only'));
   const conns=await api(member,'/connections');assert.ok(!JSON.stringify(conns.data).includes('dummy-provider-api-key-only'));
   let card=member.locator('.financeCard').filter({hasText:'Dummy UI connection · COINGECKO'});await button(card,'Edit').click();
-  await d.locator('[name=label]').fill('Updated dummy UI connection');await button(d,'Save connection').click();await d.waitFor({state:'hidden'});
+  await d.locator('[name=label]').fill('Updated dummy UI connection');await button(d,'Save').click();await d.waitFor({state:'hidden'});
   await text(member.locator('#view'),'Updated dummy UI connection · COINGECKO').waitFor();
   card=member.locator('.financeCard').filter({hasText:'Updated dummy UI connection · COINGECKO'});member.once('dialog',x=>x.accept());await button(card,'Delete').click();await text(member,'Updated dummy UI connection · COINGECKO').waitFor({state:'detached'});
  });
@@ -183,7 +183,7 @@ try{
   await goto(member,'Workspace','Profile');const form=member.locator('#view form');
   await form.locator('[name=country]').fill('AE');await form.locator('[name=currency]').fill('AED');
   const saved=member.waitForResponse(r=>r.url().endsWith('/api/profile')&&r.request().method()==='PUT');
-  await button(member.locator('#view'),'Save profile').click();assert.equal((await saved).status(),200);
+  await button(member.locator('#view'),'Save').click();assert.equal((await saved).status(),200);
   await member.locator('#view').getByText('Profile saved.').waitFor();
   const p=await api(member,'/profile');assert.equal(p.data.country,'AE');assert.equal(p.data.currency,'AED');
  });
@@ -442,6 +442,104 @@ try{
     }
    }
   }finally{await member.setViewportSize({width:1440,height:900})}
+ });
+ await test('Phase 2 sample screenshots: desktop and 320px, light and dark',member,async()=>{
+  async function open(route,lang,dark){
+   await member.evaluate(async ({route,lang,dark})=>{
+    Life.data.lang=lang;Life.data.dark=dark;Life.go(route);
+   },{route,lang,dark});
+   await member.waitForFunction(({route,lang,dark})=>document.querySelector('#view')?.dataset.renderedRoute===route &&
+     document.documentElement.lang===lang && document.documentElement.classList.contains('dark')===dark &&
+     !document.querySelector('#view').hasAttribute('aria-busy'),{route,lang,dark});
+  }
+  try {
+   for(const width of [1280,320]){
+    await member.setViewportSize({width,height:900});
+    for(const dark of [false,true]){
+     await open('overview','en',dark);
+     await member.screenshot({path:path.join(output,engine+'-phase2-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:width!==320});
+     await open('money','en',dark);
+     await member.screenshot({path:path.join(output,engine+'-phase2-money-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:width!==320});
+     if(width===320)for(const lang of ['hi','es'])for(const route of ['overview','assistant']){
+      await open(route,lang,dark);
+      await member.screenshot({path:path.join(output,engine+'-phase2-'+route+'-'+lang+'-320-'+(dark?'dark':'light')+'.png')});
+     }
+    }
+   }
+  }finally{await member.setViewportSize({width:1440,height:900});await open('overview','en',false)}
+ });
+ await test('Phase 2: keyboard menu and labeled dialog',member,async()=>{
+  await member.setViewportSize({width:320,height:850});
+  try{
+   await goto(member,'Overview');
+   const menu=member.locator('#menuBtn');
+   await menu.focus();await member.keyboard.press('Enter');
+   assert.equal(await menu.getAttribute('aria-expanded'),'true');
+   assert.equal(await member.evaluate(()=>document.activeElement.id),'lang');
+   await member.keyboard.press('Escape');
+   assert.equal(await menu.getAttribute('aria-expanded'),'false');
+   assert.equal(await member.evaluate(()=>document.activeElement.id),'menuBtn');
+   assert.ok(await menu.evaluate(e=>getComputedStyle(e).outlineStyle!=='none'));
+   await member.locator('#primaryNav [data-nav="group-plan"]').focus();
+   await member.keyboard.press('Enter');
+   await member.waitForFunction(()=>document.querySelector('#view')?.dataset.renderedRoute==='today');
+   const plan=member.locator('#view');
+   const add=plan.getByRole('button',{name:'Add habit',exact:true});
+   await add.focus();await member.keyboard.press('Enter');
+   const d=dialog(member);await d.waitFor();
+   assert.ok(await d.evaluate(e=>{const id=e.getAttribute('aria-labelledby');return !!id&&!!document.getElementById(id)?.textContent.trim()}));
+   for(let i=0;i<12;i++){await member.keyboard.press('Tab');assert.ok(await d.evaluate(e=>e.contains(document.activeElement)||document.activeElement===document.body))}
+   await member.keyboard.press('Escape');await d.waitFor({state:'hidden'});
+  }finally{await member.setViewportSize({width:1440,height:900})}
+ });
+ await test('Phase 2: every route at 320px in Hindi and Spanish',member,async()=>{
+  const routes=['overview','today','calendar','work','goals','vision','fitness','selfcare','groceries','money','bank','stocks','crypto','staking','fund','loans','legacy-investments','legacy-receivable','legacy-payable','legacy-asset','notebook','family','profile','workbooks','connections','study','assistant'];
+  const failures=[];
+  await member.setViewportSize({width:320,height:850});
+  try{
+   for(const lang of ['hi','es']){
+    await member.evaluate(async lang=>{Life.data.lang=lang;await Life.render()},lang);
+    assert.equal(await member.locator('html').getAttribute('lang'),lang);
+    assert.notEqual(await member.locator('#primaryNav button').first().textContent(),'Overview');
+    for(const route of routes){
+     try{
+      await member.evaluate(r=>Life.go(r),route);
+      await member.waitForFunction(r=>document.querySelector('#view')?.dataset.renderedRoute===r,route,{timeout:10000});
+      const dimensions=await member.evaluate(()=>({
+       scroll:document.documentElement.scrollWidth,width:innerWidth,
+       tabs:[...document.querySelectorAll('#primaryNav button')].map(b=>{
+        const r=b.getBoundingClientRect(), range=document.createRange();
+        range.selectNodeContents(b);
+        const text=range.getBoundingClientRect();
+        return {w:r.width,h:r.height,x:r.x,right:r.right,y:r.y,bottom:r.bottom,
+         font:parseFloat(getComputedStyle(b).fontSize),lines:range.getClientRects().length,textFits:text.x>=r.x-1&&text.right<=r.right+1};
+       }),
+       content:document.querySelector('#view').innerText
+      }));
+      assert.ok(dimensions.scroll<=dimensions.width+2,'horizontal overflow '+dimensions.scroll);
+      assert.ok(dimensions.tabs.length===7&&dimensions.tabs.every(r=>r.w>=44&&r.h>=44&&r.font>=14&&r.lines===1&&r.textFits&&r.x>=0&&r.right<=320),'navigation targets or broken labels '+JSON.stringify(dimensions.tabs));
+      for(const [i,r] of dimensions.tabs.entries())for(const b of dimensions.tabs.slice(i+1))
+       assert.ok(r.right<=b.x+0.1||b.right<=r.x+0.1||r.bottom<=b.y+0.1||b.bottom<=r.y+0.1,'navigation overlaps');
+      assert.ok(new Set(dimensions.tabs.map(r=>Math.round(r.y))).size<=2,'navigation exceeds two rows');
+      if(route==='assistant'||route==='overview'){
+       const notice=await member.evaluate(()=>tr('Use the example buttons, or type commands in English. The assistant understands English commands only; its replies are translated.'));
+       assert.ok(notice.includes(lang==='hi'?'अंग्रेज़ी':'inglés'),'localized command guidance');
+       assert.ok(dimensions.content.includes(notice),'missing command guidance');
+      }
+      assert.ok(dimensions.content.trim().length>0,'empty render');
+      if(route==='study'){
+       for(let i=0;i<8;i++){
+        await member.locator('.plannerTabs button').nth(i).click();
+        await member.waitForFunction(()=>!document.querySelector('#view').hasAttribute('aria-busy'));
+        assert.ok(await member.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Study tab '+i+' overflows');
+       }
+      }
+      console.log('  localized route rendered: '+lang+' #'+route+' at 320px');
+     }catch(e){failures.push(lang+' #'+route+': '+e.message);console.log('  localized route FAIL: '+lang+' #'+route+': '+e.message)}
+    }
+   }
+  }finally{await member.setViewportSize({width:1440,height:900});await member.evaluate(async()=>{Life.data.lang='en';Life.data.dark=false;await Life.render()})}
+  assert.deepEqual(failures,[]);
  });
  await test('Responsive phone viewport and navigation',member,async()=>{
   await member.setViewportSize({width:390,height:844});await goto(member,'Overview');await text(member.locator('#view'),'Portfolio overview').waitFor();

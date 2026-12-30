@@ -1,6 +1,6 @@
 const {webcrypto}=require('node:crypto'),vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 let sent=[];const element={addEventListener(){},replaceChildren(){},append(){},open:false};
-const sandbox={crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,Uint8Array,console,setTimeout,clearTimeout,$:()=>element,document:{addEventListener(){}},window:{addEventListener(){}},api:async(path,method,body)=>{sent.push({path,method,body});return {revision:body.revision+1,envelope:body.envelope}},sent};
+const sandbox={tr:s=>s,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,Uint8Array,console,setTimeout,clearTimeout,$:()=>element,document:{addEventListener(){}},window:{addEventListener(){}},api:async(path,method,body)=>{sent.push({path,method,body});return {revision:body.revision+1,envelope:body.envelope}},sent};
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(require('node:path').join(process.env.QA_SOURCE,'backend/src/main/resources/static/vault.js'),'utf8'),sandbox);
 (async()=>{await vm.runInContext(`(async()=>{

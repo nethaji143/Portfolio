@@ -70,17 +70,19 @@ function drawBanner() {
 }
 
 function drawChrome(view) {
+  const activeNav = document.activeElement?.dataset?.nav;
   const group = GROUPS.find(g => g.tabs.some(([id]) => id === view)) || GROUPS[0];
   $('primaryNav').replaceChildren(...GROUPS.map(g => h('button', {
-    type: 'button', className: g === group ? 'on' : '', 'aria-current': g === group ? 'page' : null,
+    type: 'button', 'data-nav': 'group-' + g.id, className: g === group ? 'on' : '', 'aria-current': g === group ? 'page' : null,
     onclick: () => { if (g === group) Life.render(); else Life.go(g.tabs[0][0]); }
   }, t(g.label))));
   const hideSubNav = group.tabs.length < 2;
   $('subNav').hidden = hideSubNav;
   $('subNav').replaceChildren(...(hideSubNav ? [] : group.tabs.map(([id, label]) => h('button', {
-    type: 'button', className: id === view ? 'on' : '', 'aria-current': id === view ? 'page' : null,
+    type: 'button', 'data-nav': 'route-' + id, className: id === view ? 'on' : '', 'aria-current': id === view ? 'page' : null,
     onclick: () => Life.go(id)
   }, label))));
+  if (activeNav) [...document.querySelectorAll('[data-nav]')].find(el => el.dataset.nav === activeNav)?.focus({preventScroll:true});
 }
 
 /* Render waits for async views and ignores stale responses after a newer navigation. */
@@ -318,7 +320,7 @@ function settings() {
       btn('Add to Home Screen', run(async () => { if (installPrompt) { installPrompt.prompt(); installPrompt = null; } else { dialog.close(); Life.error('Use your browser menu → “Add to Home Screen” or “Install”.'); } })),
       btn('Reset demo data', () => { if (confirm('Replace your whole planner with sample data? This cannot be undone.')) replace(sample(d.name, d.currency)); }, 'danger'),
       btn('Start with a blank planner', () => { if (confirm('Erase your whole planner? Notes are kept. This cannot be undone.')) replace({...blank(d.name, d.currency), onboarded: true}); }, 'danger'))));
-  if (!dialog.open) dialog.showModal();
+  prepareDialog(dialog);
 }
 
 function welcome() {
@@ -337,7 +339,7 @@ function welcome() {
     labelled('Currency', select('currency', currencies.map(c => [c, c]), d.currency || currencies[0])),
     h('div', {className: 'form'}, h('button', {className: 'primary'}, 'Start my planner'), btn('Look around with sample data', () => start(true))),
     h('div', {className: 'form'}, btn('I have a backup file', importJson, 'ghost'))));
-  if (!dialog.open) dialog.showModal();
+  prepareDialog(dialog);
 }
 
 /* Reminders work while this page is open. */
@@ -360,16 +362,17 @@ setInterval(() => {
 
 /* ---------- wiring ---------- */
 /* Phone header menu: one button shows language, dark mode, settings and sign out. */
-function showMenu(open) {
+function showMenu(open, focus = false) {
   $('topMenu').classList.toggle('open', open);
   $('menuBtn').setAttribute('aria-expanded', String(open));
+  if (focus && $('menuBtn').getClientRects().length) (open ? $('lang') : $('menuBtn')).focus();
 }
-$('menuBtn').onclick = () => showMenu(!$('topMenu').classList.contains('open'));
+$('menuBtn').onclick = () => showMenu(!$('topMenu').classList.contains('open'), true);
 document.addEventListener('click', e => {
   if (e.target.closest('#topMenu button') || !e.target.closest('#topMenu, #menuBtn')) showMenu(false);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') showMenu(false); });
-$('lang').addEventListener('change', () => showMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('topMenu').classList.contains('open')) { e.preventDefault(); showMenu(false, true); } });
+$('lang').addEventListener('change', () => showMenu(false, true));
 $('vaultDialog').querySelector('.close').onclick = () => $('vaultDialog').close();
 $('lang').onchange = e => { if (Life.data) { Life.data.lang = e.target.value; Life.changed(); } };
 $('darkBtn').onclick = () => { if (Life.data) { Life.data.dark = !Life.data.dark; Life.changed(); } };

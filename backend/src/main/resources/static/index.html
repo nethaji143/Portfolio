@@ -46,7 +46,7 @@
     <button type="button" id="brand" class="brand"><span id="avatar" class="avatar"></span><span id="plannerName">My planner</span></button>
     <div class="tools">
       <span id="saveState" role="status"></span>
-      <button type="button" id="menuBtn" aria-label="Open menu" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu">⚙</button>
+      <button type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="topMenu">⚙</button>
       <div id="topMenu" class="topMenu">
         <label class="menuRow"><span class="label">Language</span><select id="lang" aria-label="Language"><option value="en">EN</option><option value="hi">हिं</option><option value="es">ES</option></select></label>
         <button type="button" id="darkBtn" aria-label="Switch dark mode"><span aria-hidden="true">◐</span><span class="label">Dark mode</span></button>
@@ -61,7 +61,7 @@
   <main id="view"><p class="muted">Loading…</p></main>
 </div>
 
-<dialog id="dialog"></dialog>
+<dialog id="dialog" aria-labelledby="dialog-heading"></dialog>
 
 <dialog id="vaultDialog" aria-labelledby="vaultTitle">
   <div class="head"><h2 id="vaultTitle">Password vault</h2><button type="button" class="ghost close" aria-label="Close">✕</button></div>

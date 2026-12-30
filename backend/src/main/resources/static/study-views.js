@@ -316,8 +316,8 @@ V.study = async () => {
   const renderers = {today: renderToday, calendar: renderCalendar, tasks: renderTasks, topics: renderTopics,
     goals: renderGoals, habits: renderHabits, sessions: renderSessions, reports: renderReports};
   const content = await renderers[tab]();
-  const tabs = h('div', {className: 'plannerTabs', role: 'tablist'}, TABS.map(([key, label]) =>
-    btn(label, () => { tab = key; Life.render(); }, tab === key ? 'selected on' : '')));
+  const tabs = h('div', {className: 'plannerTabs', role: 'group', 'aria-label':'Study & reports'}, TABS.map(([key, label]) =>
+    h('button',{type:'button',className:tab===key?'selected on':'','aria-pressed':String(tab===key),onclick:()=>{tab=key;Life.render();}},label)));
   return [
     h('div', {className: 'head'},
       h('div', {}, h('h1', {}, 'Study & reports'), muted('Legacy planner records and productivity reports.')),

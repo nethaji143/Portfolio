@@ -534,3 +534,24 @@ main#view{min-width:0}
   .tag,.toolbar button{white-space:normal}
   .legendFigures{white-space:normal;overflow-wrap:anywhere}
 }
+
+
+/* Phase 2 contrast: semantic control colors, not decorative chart accents. */
+:root{--focus:#85460F;--control-line:#8D7C70;--bad:#9F392A;--check:#52734D}
+:root.dark{--focus:#FFC48A;--control-line:#92877C;--bad:#FF9D90;--check:#B7D4AD}
+button:not(.on):not(.primary):not(.ghost):not(.action-add):not(.action-save),
+input,select,textarea{border-color:var(--control-line)}
+input[type=checkbox]{accent-color:var(--check)}
+input[type=range]{accent-color:var(--focus)}
+button.ghost{color:var(--ink)}
+button.danger,button.action-delete{color:var(--bad)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#primaryNav button:focus-visible,.ovDashboard :is(button,input,summary):focus-visible,.taskCheck:focus-within{outline:3px solid var(--focus);outline-offset:-3px}
+button.on:focus-visible,button.primary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+button:disabled{opacity:.7}
+.month button.other,.ovMetric.off{opacity:1;color:var(--muted)}
+button.on .muted,button.on small,.heroMetric small{color:var(--bg);opacity:1}
+#primaryNav,#subNav,.strip,.month,.scroll{scroll-padding:4px}
+@media(forced-colors:active){:focus-visible{outline:3px solid Highlight}}

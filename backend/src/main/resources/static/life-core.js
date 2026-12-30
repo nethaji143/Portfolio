@@ -251,11 +251,17 @@ const input = (name, placeholder, props = {}) => h('input', {name, placeholder, 
 
 /* Modal helpers used by the unified finance and workspace views. */
 const closeDialog = () => { const d = $('dialog'); if (d.open) d.close(); };
+function prepareDialog(d) {
+  const heading = d.querySelector('h2, h1');
+  if (heading) { heading.id ||= d.id + '-heading'; d.setAttribute('aria-labelledby', heading.id); }
+  else d.setAttribute('aria-label', t('Dialog'));
+  if (!d.open) d.showModal();
+}
 function showDialog(...kids) {
   const d = $('dialog');
   d.oncancel = null;
   d.replaceChildren(...kids.flat().filter(Boolean));
-  if (!d.open) d.showModal();
+  prepareDialog(d);
   return d;
 }
 function dialogHead(title) {
@@ -295,7 +301,7 @@ function editor(title, fields, save, remove, extra = []) {
   }}, dialogHead(title), ...controls, ...extra, h('div', {className: 'head'},
     remove ? btn(t('Delete'), () => { if (confirm(t('Delete this item?'))) { remove(); d.close(); Life.changed(); } }, 'danger') : h('span'),
     h('div', {className: 'chips'}, btn(t('Cancel'), () => d.close()), h('button', {className: 'primary'}, t('Save'))))));
-  d.showModal();
+  prepareDialog(d);
 }
 
 /* ---------- data ---------- */

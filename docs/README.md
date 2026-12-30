@@ -37,6 +37,7 @@ The root [`README.md`](../README.md) is the project overview (quick start, confi
 
 | Document | Purpose |
 |---|---|
+| [Environment setup](ENV_SETUP.md) | Gmail SMTP, OTP and Google OAuth configuration |
 | [Deployment](Deployment-README.md) | Development/production Compose deployment, upgrades, ports, DBeaver and operations |
 | [Build](Build-README.md) | Backend/Docker build, PWA deployment and Flutter platform build workflows |
 | [Backup and Recovery](Backup-and-Recovery.md) | Encrypted backups, restore validation, rollback and key handling |

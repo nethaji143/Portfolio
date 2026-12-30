@@ -192,5 +192,18 @@ Life.changed = Life.render = () => {};
   const finalWrite=plannerStore.flush();confirmSave({version:2});await finalWrite;
   assert.equal(plannerStore.statusText,'Saved ✓');
   plannerStore.reset();
+  // Dynamic UI messages localize templates while preserving user data and commands.
+  for (const lang of ['hi','es']) {
+    Life.data.lang=lang;
+    const dynamic=vm.runInContext("msg('Mark done: %1','QA record')",ctx);
+    assert.ok(dynamic.includes('QA record')&&!dynamic.includes('Mark done'));
+    assert.ok(Life.assistant.text('Added QA milk to groceries.').includes('QA milk'));
+    assert.notEqual(Life.assistant.text('Added QA milk to groceries.'),'Added QA milk to groceries.');
+    const help=Life.assistant.text(Life.assistant.answer('Help'));
+    assert.ok(help.includes('Plan my day')&&!help.startsWith('I can do these:'));
+    const notice=vm.runInContext("tr('Use the example buttons, or type commands in English. The assistant understands English commands only; its replies are translated.')",ctx);
+    assert.ok(notice.includes(lang==='hi'?'अंग्रेज़ी':'inglés'));
+  }
+  Life.data.lang='en';
   console.log('Overview unit checks passed');
 })().catch(e => { console.error(e); process.exitCode = 1; });

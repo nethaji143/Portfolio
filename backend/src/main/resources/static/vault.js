@@ -101,7 +101,7 @@ function showVault(){
     if(!headers.includes('url')||!headers.includes('username')||!headers.includes('password'))throw Error(tr('Expected Chrome CSV headers'));
     let known=new Set(vaultRows.map(x=>x.url+'|'+x.username)),incoming=[];
     for(let r of rows){let get=k=>r[headers.indexOf(k)]||'';if(!get('password')||!get('url'))continue;let id=get('url')+'|'+get('username');if(known.has(id))continue;known.add(id);incoming.push({id:crypto.randomUUID(),name:get('name')||get('url'),url:get('url'),username:get('username'),password:get('password'),note:get('note')});}
-    preview.replaceChildren(vaultEl('p',incoming.length+' new logins; duplicates skipped.'));
+    preview.replaceChildren(vaultEl('p',msg('%1 new logins; duplicates skipped.',incoming.length)));
     for(let x of incoming)preview.append(vaultEl('p',x.name+' · '+x.username));
     preview.append(vaultAction(tr('Confirm encrypted import'),async()=>{await persistVault(vaultRows.concat(incoming));if(vaultKey)showVault();}));
   }));

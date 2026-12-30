@@ -16,28 +16,28 @@
 <div id="login" class="login">
   <form id="loginForm" class="login-card">
     <div class="brand"><img class="brandMark" src="/icons/portfolio-mark.svg" alt=""><span>Portfolio</span></div>
-    <p class="eyebrow">Private family workspace</p>
-    <h1>Your wealth,<br>your days.</h1>
-    <p class="muted">Plans, notes and family finance in one calm place.</p>
-    <label><span>Email or username<span class="requiredStar"> *</span></span><input name="username" autocomplete="username" required></label>
-    <label><span>Password<span class="requiredStar"> *</span></span><input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="eyebrow" data-i18n="Private family workspace">Private family workspace</p>
+    <h1 data-i18n="Your wealth, your days.">Your wealth,<br>your days.</h1>
+    <p class="muted" data-i18n="Plans, notes and family finance in one calm place.">Plans, notes and family finance in one calm place.</p>
+    <label><span><span data-i18n="Email or username">Email or username</span><span class="requiredStar"> *</span></span><input name="username" autocomplete="username" required></label>
+    <label><span><span data-i18n="Password">Password</span><span class="requiredStar"> *</span></span><input name="password" type="password" autocomplete="current-password" required></label>
     <p id="loginError" class="formError" role="alert"></p>
-    <button type="submit" class="primary">Sign in</button>
-    <button type="button" id="googleSign" hidden>Continue with Google</button>
-    <button type="button" id="newAccount" class="ghost" hidden>Create account</button>
-    <button type="button" id="installApp" class="ghost" hidden>Install Portfolio</button>
+    <button type="submit" class="primary" data-i18n="Sign in">Sign in</button>
+    <button type="button" id="googleSign" hidden data-i18n="Continue with Google">Continue with Google</button>
+    <button type="button" id="newAccount" class="ghost" hidden data-i18n="Create account">Create account</button>
+    <button type="button" id="installApp" class="ghost" hidden data-i18n="Install Portfolio">Install Portfolio</button>
   </form>
   <form id="register" class="login-card" hidden>
-    <p class="eyebrow">Private workspace</p><h1>Create account</h1>
-    <label>Name *<input name="display" required maxlength="100" autocomplete="name"></label>
-    <label>Username *<input name="username" pattern="[a-zA-Z0-9_.\-]{3,64}" required autocomplete="username"></label>
-    <label>Email *<input name="email" type="email" required autocomplete="email"></label>
-    <button type="button" id="sendCode">Send verification code</button>
-    <label>Email code *<input name="code" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}"></label>
-    <label>Password *<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="12–128 characters"></label>
+    <p class="eyebrow" data-i18n="Private workspace">Private workspace</p><h1 data-i18n="Create account">Create account</h1>
+    <label><span data-i18n="Name">Name</span> *<input name="display" required maxlength="100" autocomplete="name"></label>
+    <label><span data-i18n="Username">Username</span> *<input name="username" pattern="[a-zA-Z0-9_.\-]{3,64}" required autocomplete="username"></label>
+    <label><span data-i18n="Email">Email</span> *<input name="email" type="email" required autocomplete="email"></label>
+    <button type="button" id="sendCode" data-i18n="Send verification code">Send verification code</button>
+    <label><span data-i18n="Email code">Email code</span> *<input name="code" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}"></label>
+    <label><span data-i18n="Password">Password</span> *<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="12–128 characters" data-i18n-placeholder="12–128 characters"></label>
     <p role="status" id="verification"></p>
-    <button class="primary">Verify and sign in</button>
-    <button type="button" id="backLogin">Back to sign in</button>
+    <button class="primary" data-i18n="Verify and sign in">Verify and sign in</button>
+    <button type="button" id="backLogin" data-i18n="Back to sign in">Back to sign in</button>
   </form>
 </div>
 

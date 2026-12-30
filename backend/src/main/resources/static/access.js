@@ -2,7 +2,7 @@
 (() => {
 const sections = {TODAY:'Today', PLAN:'Daily plan', PORTFOLIO:'Portfolio', LOANS:'Loans', NOTES:'Notes', WELLBEING:'Wellbeing'};
 const grid = (...items) => h('div', {className:'accessGrid'}, ...items);
-const title = (label, text) => h('div', {}, h('p',{className:'eyebrow'},label), h('h1',{},tr(text)));
+const title = (label, text) => h('div', {}, h('p',{className:'eyebrow'},tr(label)), h('h1',{},tr(text)));
 const error = () => h('p',{className:'formError',role:'alert'});
 const action = (label, fn, status, cls) => btn(label, async e => {
   const button=e.currentTarget;
@@ -22,9 +22,9 @@ Life.admin = async () => {
     h('div',{className:'head'},title('Portfolio / Administration','System overview'),
       btn(tr('Sign out'),()=>$('logout').click())),
     card(h('div',{className:'head'},h('h2',{},tr('Database connected')),
-      h('span',{className:'tag'},summary.primary_server?'Primary':'Recovery mode')),
-      muted((summary.bytes/1048576).toFixed(1)+' MB used · Checked '+new Date().toLocaleTimeString()),
-      muted(summary.invalid_indexes+' invalid indexes · '+summary.unchecked_constraints+' unvalidated constraints'),
+      h('span',{className:'tag'},tr(summary.primary_server?'Primary':'Recovery mode'))),
+      muted(msg('%1 MB used · Checked %2',(summary.bytes/1048576).toFixed(1),new Date().toLocaleTimeString(locale()))),
+      muted(msg('%1 invalid indexes · %2 unvalidated constraints',summary.invalid_indexes,summary.unchecked_constraints)),
       status,action(tr('Refresh'),Life.admin,status)),
     grid(...Object.entries(labels).map(([key,label])=>card(muted(tr(label)),h('strong',{className:'metric'},summary[key].toLocaleString())))),
     muted(tr('System totals only. Personal workspaces are private.')));
@@ -36,7 +36,7 @@ function details(value) {
   if (Array.isArray(value))return value.length ? value.map(v=>h('div',{className:'shareItem'},details(v))) : muted(tr('No records'));
   return h('dl',{},Object.entries(value).filter(([key])=>key!=='id').map(([key,v])=>{
     if(key==='details' && typeof v==='string'){try{v=JSON.parse(v);}catch{}}
-    return h('div',{},h('dt',{},key.replaceAll('_',' ')),h('dd',{},details(v)));
+    return h('div',{},h('dt',{},tr(key.replaceAll('_',' '))),h('dd',{},details(v)));
   }));
 }
 
@@ -72,7 +72,7 @@ Life.views.family = async () => {
     if(!outgoing.childElementCount)outgoing.append(muted(tr('Only you have access.')));
   }
   render(grants);
-  return [title('My username · '+Life.profile.username,'Family sharing'),
+  return [title(msg('My username · %1',Life.profile.username),'Family sharing'),
     grid(card(h('h2',{},tr('Share my data')), muted(tr('Give one person read-only access to selected sections and future updates.')),
       recipient,grid(...choices.map(c=>h('label',{className:'check'},c,tr(sections[c.value])))),
       btn(tr('Select all'),()=>choices.forEach(c=>c.checked=true)),
@@ -109,7 +109,7 @@ Life.setupSignIn = async () => {
   $('sendCode').onclick=async()=>{
     if(!form.elements.email.reportValidity())return;
     $('sendCode').disabled=true;
-    try{await send('send',{email:form.elements.email.value});status.textContent='Check your email. The code expires in 10 minutes.';}
+    try{await send('send',{email:form.elements.email.value});status.textContent=tr('Check your email. The code expires in 10 minutes.');}
     catch(e){status.textContent=tr(e.message);}finally{$('sendCode').disabled=false;}
   };
   form.onsubmit=guardedSubmit(async e=>{

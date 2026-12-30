@@ -460,6 +460,10 @@ try{
      await member.screenshot({path:path.join(output,engine+'-phase2-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:width!==320});
      await open('money','en',dark);
      await member.screenshot({path:path.join(output,engine+'-phase2-money-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:width!==320});
+     if(width===320)for(const lang of ['hi','es'])for(const route of ['overview','assistant']){
+      await open(route,lang,dark);
+      await member.screenshot({path:path.join(output,engine+'-phase2-'+route+'-'+lang+'-320-'+(dark?'dark':'light')+'.png')});
+     }
     }
    }
   }finally{await member.setViewportSize({width:1440,height:900});await open('overview','en',false)}
@@ -503,11 +507,25 @@ try{
       await member.waitForFunction(r=>document.querySelector('#view')?.dataset.renderedRoute===r,route,{timeout:10000});
       const dimensions=await member.evaluate(()=>({
        scroll:document.documentElement.scrollWidth,width:innerWidth,
-       tabs:[...document.querySelectorAll('#primaryNav button')].map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height})),
+       tabs:[...document.querySelectorAll('#primaryNav button')].map(b=>{
+        const r=b.getBoundingClientRect(), range=document.createRange();
+        range.selectNodeContents(b);
+        const text=range.getBoundingClientRect();
+        return {w:r.width,h:r.height,x:r.x,right:r.right,y:r.y,bottom:r.bottom,
+         font:parseFloat(getComputedStyle(b).fontSize),lines:range.getClientRects().length,textFits:text.x>=r.x-1&&text.right<=r.right+1};
+       }),
        content:document.querySelector('#view').innerText
       }));
       assert.ok(dimensions.scroll<=dimensions.width+2,'horizontal overflow '+dimensions.scroll);
-      assert.ok(dimensions.tabs.length===7&&dimensions.tabs.every(r=>r.w>=44&&r.h>=44),'navigation targets');
+      assert.ok(dimensions.tabs.length===7&&dimensions.tabs.every(r=>r.w>=44&&r.h>=44&&r.font>=14&&r.lines===1&&r.textFits&&r.x>=0&&r.right<=320),'navigation targets or broken labels '+JSON.stringify(dimensions.tabs));
+      for(const [i,r] of dimensions.tabs.entries())for(const b of dimensions.tabs.slice(i+1))
+       assert.ok(r.right<=b.x+0.1||b.right<=r.x+0.1||r.bottom<=b.y+0.1||b.bottom<=r.y+0.1,'navigation overlaps');
+      assert.ok(new Set(dimensions.tabs.map(r=>Math.round(r.y))).size<=2,'navigation exceeds two rows');
+      if(route==='assistant'||route==='overview'){
+       const notice=await member.evaluate(()=>tr('Use the example buttons, or type commands in English. The assistant understands English commands only; its replies are translated.'));
+       assert.ok(notice.includes(lang==='hi'?'अंग्रेज़ी':'inglés'),'localized command guidance');
+       assert.ok(dimensions.content.includes(notice),'missing command guidance');
+      }
       assert.ok(dimensions.content.trim().length>0,'empty render');
       if(route==='study'){
        for(let i=0;i<8;i++){

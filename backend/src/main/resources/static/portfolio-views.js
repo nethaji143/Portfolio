@@ -20,16 +20,16 @@ Life.resetFinance = () => { modulesCache = null; };
 
 const familyLink = () => btn(tr('Family sharing'), () => Life.go('family'));
 const pretty = name => name.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-const currencyFormat = (value, currency) => value === null || value === undefined ? 'Not recorded' : moneyC(value, currency);
+const currencyFormat = (value, currency) => value === null || value === undefined ? tr('Not recorded') : moneyC(value, currency);
 const fieldText = (field, value, currency) => {
   if (field.type === 'money') return moneyC(value, currency);
-  if (field.type === 'boolean') return value === true || value === 'true' ? 'Yes' : 'No';
+  if (field.type === 'boolean') return value === true || value === 'true' ? tr('Yes') : tr('No');
   if (field.type === 'date') return fmtDay(value, {day: 'numeric', month: 'short', year: 'numeric'});
-  return String(value);
+  return field.type === 'select' ? tr(String(value)) : String(value);
 };
 const updatedText = value => {
   const d = new Date(value || '');
-  return isNaN(d) ? '' : 'Updated ' + d.toLocaleDateString(locale(), {day: 'numeric', month: 'short', year: 'numeric'});
+  return isNaN(d) ? '' : msg('Updated %1',d.toLocaleDateString(locale(), {day: 'numeric', month: 'short', year: 'numeric'}));
 };
 const AMOUNT_KEYS = new Set(['currentValue', 'invested', 'profitLoss', 'estimatedMonthlyPayment', 'estimatedTotalInterest', 'estimatedTotalRepayment', 'projectedMaturityValue']);
 
@@ -144,9 +144,9 @@ async function moduleView(key) {
   const out = [
     h('div', {className: 'head'},
       h('div', {}, h('h1', {}, tr(m.title)),
-        muted(m.key === 'LOAN' || m.key === 'STAKING'
+        muted(tr(m.key === 'LOAN' || m.key === 'STAKING'
           ? 'Due dates appear on each record. Estimates are separate from confirmed balances.'
-          : Life.scope === 'mine' ? 'Your private records' : 'Family records visible under your permissions')),
+          : Life.scope === 'mine' ? 'Your private records' : 'Family records visible under your permissions'))),
       btn(Life.data?.lang==='en' ? 'Add ' + m.title.toLowerCase().replace(/s$/, '') : tr('Add') + ' · ' + tr(m.title), () => editFinance(m), 'primary')),
     familyLink()
   ];
@@ -170,7 +170,7 @@ const ovMeta = (...parts) => {
   const text = parts.filter(v => v !== undefined && v !== null && v !== '').join(' · ');
   return text ? h('small', {className: 'meta muted'}, text) : null;
 };
-const ovEmpty = text => muted(text);
+const ovEmpty = text => muted(tr(text));
 const ovDate = value => {
   const s = String(value || '');
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtDay(s, {month: 'short', day: 'numeric', year: 'numeric'}) : s;
@@ -227,7 +227,7 @@ const ovDonut = (slices, opts) => {
   const wrap = h('div', {className: 'donutWrap'});
   const centerText = value => h('strong', {className: String(value).length > 9 ? 'wideValue' : ''}, value);
   const center = h('div', {className: 'donutCenter', 'aria-live': 'polite'},
-    centerText(opts.centerValue), h('small', {}, opts.centerLabel));
+    centerText(opts.centerValue), h('small', {}, tr(opts.centerLabel)));
   const legendButtons = [];
   const focus = index => {
     const current = wrap.dataset.active === undefined || wrap.dataset.active === '' ? -1 : Number(wrap.dataset.active);
@@ -238,7 +238,7 @@ const ovDonut = (slices, opts) => {
     legendButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === next ? 'true' : 'false'));
     const slice = next >= 0 ? slices[next] : null;
     center.replaceChildren(centerText(slice ? opts.format(slice.value) : opts.centerValue),
-      h('small', {}, slice ? slice.label : opts.centerLabel));
+      h('small', {}, slice ? slice.label : tr(opts.centerLabel)));
   };
   slices.forEach((slice, i) => {
     const value = Math.max(0, Number(slice.value || 0));
@@ -400,7 +400,7 @@ function ovToday(d, date) {
     const label = k.title || k.name;
     return h('label', {className: 'taskCheck' + (done(k) ? ' checked' : '')},
       check(done(k), () => { overviewGroup = key; toggle(k); Life.changed(); },
-        (done(k) ? 'Mark not done: ' : 'Mark done: ') + label),
+        msg(done(k) ? 'Mark not done: %1' : 'Mark done: %1',label)),
       ovGrow(label), ovMeta(fmtTime(k.time), k.cat && ovCategory(d,k.cat)));
   });
   return ovWidget('ov-today', head(tr('Today'), btn(t('Open plan'), () => ovOpen('today', date), 'ghost')),
@@ -520,13 +520,13 @@ V.overview = async () => {
   const routineScore = routines.length ? ovClamp(routinesDone * 100 / routines.length) : null;
   const gaugeMetrics = [
     {key: 'mood', label: 'Mood', score: moodScore, color: 'var(--chart-4)',
-      detail: moodScore === null ? 'Not checked in' : 'Mood ' + todayDay.mood + ' of 5'},
+      detail: moodScore === null ? tr('Not checked in') : msg('Mood %1 of 5',todayDay.mood)},
     {key: 'energy', label: 'Energy', score: energyScore, color: 'var(--accent)',
-      detail: energyScore === null ? 'Not checked in' : 'Energy ' + todayDay.energy + ' of 5'},
+      detail: energyScore === null ? tr('Not checked in') : msg('Energy %1 of 5',todayDay.energy)},
     {key: 'water', label: 'Water', score: waterScore, color: 'var(--water)',
-      detail: waterGoal > 0 ? water + ' of ' + waterGoal + ' glasses' : 'Daily goal not set'},
+      detail: waterGoal > 0 ? msg('%1 of %2 glasses',water,waterGoal) : tr('Daily goal not set')},
     {key: 'routines', label: 'Routines', score: routineScore, color: 'var(--good)',
-      detail: routines.length ? routinesDone + ' of ' + routines.length + ' done today' : 'None planned'}
+      detail: routines.length ? msg('%1 of %2 done today',routinesDone,routines.length) : tr('None planned')}
   ];
   const validFocus = overviewGauge === 'overall' || gaugeMetrics.some(m => m.key === overviewGauge && m.score !== null)
     ? overviewGauge : 'overall';
@@ -541,10 +541,10 @@ V.overview = async () => {
     const score = metric.score;
     const missing = score === null;
     return h('button', {type: 'button', className: 'ovMetric' + (active ? ' on' : '') + (missing ? ' off' : ''),
-      'aria-pressed': active ? 'true' : 'false', disabled: missing, title: missing ? 'Not logged today' : undefined,
-      'aria-label': metric.label + ': ' + (missing ? 'not logged' : score + '%'),
+      'aria-pressed': active ? 'true' : 'false', disabled: missing, title: missing ? tr('Not logged today') : undefined,
+      'aria-label': tr(metric.label) + ': ' + (missing ? tr('not logged') : score + '%'),
       onclick: missing ? null : () => { overviewGauge = active ? 'overall' : metric.key; Life.render(); }},
-      h('span', {className: 'ovMetricTop'}, h('span', {}, metric.label), h('strong', {}, missing ? '—' : score + '%')),
+      h('span', {className: 'ovMetricTop'}, h('span', {}, tr(metric.label)), h('strong', {}, missing ? '—' : score + '%')),
       h('span', {className: 'ovMetricBar'}, h('i', {style: {width: (score || 0) + '%', background: metric.color}})),
       h('small', {}, metric.detail));
   });
@@ -556,9 +556,9 @@ V.overview = async () => {
     h('div', {className: 'ovGaugeBody'},
       ovGauge(focusedMetric.score, focusedMetric.color,
         focusedMetric.key === 'overall'
-          ? (focusedMetric.score === null ? 'No wellbeing check-ins logged today' : `Wellbeing overall balance: ${focusedMetric.score} percent`)
-          : (focusedMetric.score === null ? `Wellbeing ${focusedMetric.label}: not logged today` : `Wellbeing ${focusedMetric.label}: ${focusedMetric.score} percent`),
-        focusedMetric.key === 'overall' ? 'today’s balance' : focusedMetric.label),
+          ? (focusedMetric.score === null ? tr('No wellbeing check-ins logged today') : msg('Wellbeing overall balance: %1 percent',focusedMetric.score))
+          : (focusedMetric.score === null ? msg('Wellbeing %1: not logged today',tr(focusedMetric.label)) : msg('Wellbeing %1: %2 percent',tr(focusedMetric.label),focusedMetric.score)),
+        focusedMetric.key === 'overall' ? tr('today’s balance') : tr(focusedMetric.label)),
       h('div', {className: 'ovGaugeMetrics'}, metricButtons)),
     h('div', {className: 'ovWidgetFoot'},
       muted(!water && !routinesDone && !moodScore && !energyScore ? t('No check-ins today.') : t('Select a metric for details.')),
@@ -578,7 +578,7 @@ V.overview = async () => {
   };
   const chatWidget = h('section', {className: 'card ovWidget ovChatWidget', id: 'ov-assistant'},
     h('div', {className: 'head ovWidgetHead'},
-      h('div', {}, h('h2', {}, t('Assistant')), muted(tr('On-device helper · no outside AI service')), Life.data.lang!=='en' ? muted(tr('Use the example buttons. Typed assistant commands currently use English.')) : null),
+      h('div', {}, h('h2', {}, t('Assistant')), muted(tr('On-device helper · no outside AI service')), muted(tr('Use the example buttons, or type commands in English. The assistant understands English commands only; its replies are translated.'))),
       h('div', {className: 'chips'},
         assistant && assistant.chat.length > 1 ? btn(tr('Clear'), () => {
           if (!confirm(t('Clear this conversation? Planner items will stay.'))) return;
@@ -590,7 +590,7 @@ V.overview = async () => {
         }, 'ghost') : null,
         btn(tr('Open Assistant'), () => Life.go('assistant'), 'ghost'))),
     h('div', {className: 'chat ovChatLog', 'aria-live': 'polite', 'aria-label': tr('Assistant conversation')},
-      chatMessages.map(([who, text]) => h('div', {className: who}, who==='bot' ? tr(text) : text))),
+      chatMessages.map(([who, text]) => h('div', {className: who}, who==='bot' ? (assistant?.text(text) || tr(text)) : text))),
     h('div', {className: 'ovChatSuggestions'}, ['Plan my day', 'What’s left today?', 'Add milk to groceries', 'Help'].map(s =>
       btn(tr(s), () => chatSay(s)))),
     assistant
@@ -609,13 +609,13 @@ V.overview = async () => {
   monthExpenses.forEach(e => { const key = e.cat || 'Other'; budgetCats[key] = (budgetCats[key] || 0) + Number(e.amount || 0); });
   if (paidBills.length) budgetCats.Bills = (budgetCats.Bills || 0) + paidBills.reduce((sum, b) => sum + Number(b.amount || 0), 0);
   const budgetSlices = ovFoldSlices(Object.entries(budgetCats)).map(([label, value]) =>
-    ({label, value, color: OV_BUDGET_COLORS[label] || 'var(--chart-8)'}));
+    ({label: tr(label), value, color: OV_BUDGET_COLORS[label] || 'var(--chart-8)'}));
   const budgetUsed = budgetLimit > 0 ? ovClamp(spent * 100 / budgetLimit) : null;
   const budgetChart = ovDonut(budgetSlices, {
     format: value => ovAmount(value, plannerCurrency),
     centerValue: budgetUsed !== null ? budgetUsed + '%' : ovAmount(spent, plannerCurrency),
-    centerLabel: budgetUsed !== null ? 'of budget used' : (spent ? 'spent' : 'no spending yet'),
-    ariaLabel: `Budget spending by category for ${monthName}. Spent ${ovAmount(spent, plannerCurrency)}.`,
+    centerLabel: budgetUsed !== null ? tr('of budget used') : tr(spent ? 'spent' : 'no spending yet'),
+    ariaLabel: msg('Budget spending by category for %1. Spent %2.',monthName,ovAmount(spent,plannerCurrency)),
     empty: 'Set a budget or add an expense to see the breakdown.'
   });
   const budgetWidget = h('section', {className: 'card ovWidget ovBudgetWidget', id:'ov-budget'},
@@ -630,9 +630,9 @@ V.overview = async () => {
     h('div', {className: 'ovFacts'},
       ovFact(t('Budget left'), budgetLimit ? ovAmount(budgetLimit - spent, plannerCurrency) : '—'),
       ovFact(t('Income'), ovAmount(income, plannerCurrency)),
-      ovFact(t('Monthly budget'), budgetLimit ? ovAmount(budgetLimit, plannerCurrency) : 'Not set')),
+      ovFact(t('Monthly budget'), budgetLimit ? ovAmount(budgetLimit, plannerCurrency) : tr('Not set'))),
     h('div', {className: 'ovWidgetFoot'},
-      muted(budgetLimit ? pct(spent, budgetLimit) + '% of budget used' : 'No monthly budget set'),
+      muted(budgetLimit ? msg('%1% of budget used',pct(spent,budgetLimit)) : tr('No monthly budget set')),
       btn(t('Open budget'), () => ovOpen('money', month + '-01'), 'ghost')));
 
   /* ----- Recorded assets widget ----- */
@@ -647,18 +647,18 @@ V.overview = async () => {
     [['BANK', 'Bank accounts'], ['STOCK', 'Stocks'], ['CRYPTO', 'Crypto'], ['STAKING', 'Crypto staking'], ['FUND', 'Mutual funds']]
       .forEach(([key, label]) => {
         const value = Number(selectedTotals[key] || 0);
-        if (value > 0) assetSlices.push({label, value, color: OV_MODULE_COLORS[key]});
+        if (value > 0) assetSlices.push({label: tr(label), value, color: OV_MODULE_COLORS[key]});
       });
     const assetsTotal = Number(selectedTotals.assets || 0);
     const moduleSum = assetSlices.reduce((sum, slice) => sum + slice.value, 0);
-    if (assetsTotal > moduleSum + 0.01) assetSlices.push({label: 'Legacy & other', value: assetsTotal - moduleSum, color: OV_MODULE_COLORS.Other});
+    if (assetsTotal > moduleSum + 0.01) assetSlices.push({label: tr('Legacy & other'), value: assetsTotal - moduleSum, color: OV_MODULE_COLORS.Other});
   }
   const assetsChart = selectedCurrency
     ? ovDonut(assetSlices, {
         format: value => ovAmount(value, selectedCurrency),
         centerValue: selectedCurrency,
-        centerLabel: 'recorded assets',
-        ariaLabel: `Recorded assets in ${selectedCurrency} by account type. Total ${currencyFormat(selectedTotals.assets, selectedCurrency)}.`,
+        centerLabel: tr('recorded assets'),
+        ariaLabel: msg('Recorded assets in %1 by account type. Total %2.',selectedCurrency,currencyFormat(selectedTotals.assets,selectedCurrency)),
         empty: 'No recorded assets in this currency yet.'
       })
     : ovEmpty('No financial records yet.');
@@ -669,7 +669,7 @@ V.overview = async () => {
     : null;
   const assetsWidget = h('section', {className: 'card ovWidget ovAssetsWidget', id:'ov-money'},
     h('div', {className: 'head ovWidgetHead'},
-      h('div', {}, h('h2', {}, t('Money')), muted((Life.scope === 'family' ? 'Family portfolio' : 'My portfolio') + ' · ' + (selectedCurrency || 'No currency'))),
+      h('div', {}, h('h2', {}, t('Money')), muted(tr(Life.scope === 'family' ? 'Family portfolio' : 'My portfolio') + ' · ' + (selectedCurrency || tr('No currency')))),
       currencyTabs),
     dashboard ? assetsChart : muted(t('Balances unavailable')),
     selectedCurrency ? h('div', {className: 'ovFacts'},
@@ -769,7 +769,7 @@ Object.entries(LEGACY).forEach(([route, definition]) => {
       return h('div', {className: 'row'},
         h('span', {className: 'tag'}, tr(KINDS[e.kind])),
         h('span', {className: 'grow'}, h('strong', {}, e.title), meta ? h('small', {className: 'meta muted'}, meta) : null,
-          e.invested != null && h('small', {className: 'meta muted'}, 'Invested ' + moneyC(e.invested, e.currency || 'INR')),
+          e.invested != null && h('small', {className: 'meta muted'}, msg('Invested %1',moneyC(e.invested,e.currency||'INR'))),
           e.notes && muted(e.notes)),
         h('strong', {}, moneyC(e.amount, e.currency || 'INR')),
         owner ? btn(tr('Edit'), () => entryDialog(definition, e), 'ghost') : null);
@@ -777,7 +777,7 @@ Object.entries(LEGACY).forEach(([route, definition]) => {
     const draw = () => {
       const q = (Life.entryQuery || '').trim().toLowerCase();
       const filtered = list.filter(e => [e.title, e.platform, e.owner_name, e.notes].join(' ').toLowerCase().includes(q));
-      count.textContent = filtered.length + ' record' + (filtered.length === 1 ? '' : 's') + ' · ' + (Life.scope === 'mine' ? 'Your private workspace' : 'Visible under your family permissions');
+      count.textContent = msg(filtered.length===1?'%1 record':'%1 records',filtered.length)+' · '+tr(Life.scope==='mine'?'Your private workspace':'Visible under your family permissions');
       recordBox.replaceChildren(...(filtered.length ? filtered.map(entryRow) : [empty()]));
     };
     const search = h('input', {type: 'search', placeholder: tr('Search records'), 'aria-label': tr('Search records'), value: Life.entryQuery || '',
@@ -877,14 +877,14 @@ V.workbooks = async () => {
     const r = await fetch('/api/workbooks/preview', {method: 'POST', headers: {Authorization: 'Bearer ' + token}, body: fd});
     if (!r.ok) { importError.textContent = tr('Preview failed'); return; }
     const data = await r.json();
-    preview.append(h('h3', {}, data.rows.length + ' valid rows · ' + data.currency));
+    preview.append(h('h3', {}, msg('%1 valid rows · %2',data.rows.length,data.currency)));
     for (const error of data.errors || []) preview.append(h('p', {className: 'formError'}, error));
     for (const row of data.rows) preview.append(h('p', {className: 'detailsLine'}, row.module + ' · ' + row.label + ' · ' + (row.provider || '') + ' · ' + JSON.stringify(row.data)));
     if (data.rows.length) preview.append(btn(tr('Confirm import valid rows'), async () => {
       if (!confirm(tr('Import these %d rows?').replace('%d', data.rows.length))) return;
       try {
         const result = await api('/workbooks/confirm', 'POST', {previewId: data.previewId});
-        preview.replaceChildren(h('p', {}, 'Imported ' + result.imported + ' rows.'));
+        preview.replaceChildren(h('p', {}, msg('Imported %1 rows.',result.imported)));
       } catch (err) { importError.textContent = tr(err.message); }
     }, 'primary'));
   });
@@ -904,7 +904,7 @@ function connectionCard(c, profile) {
   cardEl.append(
     h('div', {className: 'head'},
       h('div', {}, h('h3', {}, c.label + ' · ' + c.provider),
-        h('small', {className: 'muted'}, (c.enabled ? 'Enabled' : 'Disabled') + ' · ' + c.status + ' · Last sync ' + (c.last_sync || 'Never') + ' · Expiry ' + (c.expires_at || 'Not reported'))),
+        h('small', {className: 'muted'}, tr(c.enabled?'Enabled':'Disabled')+' · '+tr(c.status)+' · '+msg('Last sync %1',c.last_sync||tr('Never'))+' · '+msg('Expiry %1',c.expires_at||tr('Not reported')))),
       h('div', {className: 'chips'},
         btn(tr('Edit'), () => editConnection(c), 'ghost'),
         btn(tr('Delete'), async () => {
@@ -912,7 +912,7 @@ function connectionCard(c, profile) {
           try { await api('/connections/' + c.id, 'DELETE'); Life.render(); }
           catch (e) { Life.error(e.message); }
         }, 'danger'))));
-  if (c.last_error) cardEl.append(h('p', {className: 'formError'}, c.last_error));
+  if (c.last_error) cardEl.append(h('p', {className: 'formError'}, tr(c.last_error)));
   if (c.enabled) {
     if (c.provider === 'ZERODHA') {
       const linkBox = h('div');
@@ -939,7 +939,7 @@ function connectionCard(c, profile) {
         e.preventDefault();
         try {
           const data = await api('/connections/' + c.id + '/price', 'POST', formValues(e.target));
-          priceOut.replaceChildren(h('p', {className: 'detailsLine'}, currencyFormat(data.price, data.currency) + ' · provider timestamp ' + (data.providerUpdatedAt ? new Date(data.providerUpdatedAt * 1000).toISOString() : 'unknown')));
+          priceOut.replaceChildren(h('p', {className: 'detailsLine'}, currencyFormat(data.price, data.currency) + ' · '+msg('provider timestamp %1',data.providerUpdatedAt?new Date(data.providerUpdatedAt*1000).toISOString():tr('unknown'))));
         } catch (err) { Life.error(err.message); }
       }},
       labelled(tr('CoinGecko coin ID (e.g. bitcoin)'), h('input', {name: 'instrument', required: true})),

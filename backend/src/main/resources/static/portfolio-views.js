@@ -304,6 +304,32 @@ const ovGauge = (score, color, ariaLabel, label) => {
 
 const ovFact = (label, value) => h('div', {className: 'ovFact'}, h('small', {}, label), h('strong', {}, value));
 
+// The dashboard already includes confirmed loan outstanding in liabilities and net worth.
+const confirmedLoan = (totals, currency) => totals.LOAN == null ? t('Not recorded') : currencyFormat(totals.LOAN, currency);
+Life.recordedBalances = async () => {
+  const title = head('Recorded balances', btn(t('Loans'), () => Life.go('loans'), 'ghost'));
+  let data;
+  try { data = await api('/finance/dashboard?scope=' + Life.scope); }
+  catch (e) {
+    if (e.status === 401) throw e;
+    return h('section', {className:'card recordedBalances', id:'money-recorded'}, title, muted(t('Balances unavailable')), btn(t('Try again'), () => Life.render()));
+  }
+  const rows = Object.entries(data.currencies || {});
+  return h('section', {className:'card recordedBalances', id:'money-recorded'},
+    title, muted(t('Only confirmed balances are shown.') + ' ' + t('Loan balances are included in liabilities.')),
+    rows.length ? rows.map(([currency, totals]) =>
+      h('section', {className:'currencyBalance', 'data-currency':currency},
+        h('h3', {}, currency),
+        h('div', {className:'ovFacts'},
+          ovFact(t('Assets'), currencyFormat(totals.assets, currency)),
+          ovFact(t('Liabilities'), currencyFormat(totals.liabilities, currency)),
+          ovFact(t('Confirmed loans'), confirmedLoan(totals, currency)),
+          ovFact(t('Net worth'), currencyFormat(totals.netWorth, currency)))))
+      : muted(t('No financial records yet.')),
+    data.unvaluedItems > 0 && muted(data.unvaluedItems + ' ' + t('unvalued')),
+    familyLink());
+};
+
 const ovWidget = (id, ...children) => h('section', {id, className: 'card ovWidget'}, ...children);
 const ovOpen = (view, date) => {
   if (date) Life.date = date;
@@ -389,7 +415,10 @@ function ovDue(d, dashboard, date) {
   };
   for (const r of dashboard?.reminders || []) {
     const staking = r.kind === 'stakingMaturity';
-    add(addDays(date, Number(r.days)), r.label, t(staking ? 'Staking maturity' :
+    // FinanceService calculates days from the UTC calendar date. Reconstruct the actual due date
+    // using that same basis, then compare to the user's local calendar below.
+    if (!Number.isInteger(Number(r.days)) || r.days === null || r.days === undefined) continue;
+    add(addDays(new Date().toISOString().slice(0,10), Number(r.days)), r.label, t(staking ? 'Staking maturity' :
       r.kind === 'daysToPayment' ? 'Loan payment' : 'Loan maturity'), staking ? 'staking' : 'loans', r.owner);
   }
   // Bills have no creation date. Do not invent missed payments in past months.
@@ -405,12 +434,22 @@ function ovDue(d, dashboard, date) {
   }
   d.events.filter(e => e.date >= date).forEach(e => add(e.date, e.title, t('Calendar'), 'calendar', fmtTime(e.time)));
   entries.sort((a,b) => a.due.localeCompare(b.due));
+  // Compare date-only UTC midnights so daylight-saving changes cannot alter a day count.
+  const daysTo = due => (Date.parse(due + 'T00:00:00Z') - Date.parse(date + 'T00:00:00Z')) / 864e5;
+  const countdown = due => {
+    const days = daysTo(due), n = Math.abs(days);
+    if (days === 0) return t('Due today');
+    const key = days < 0 ? (n === 1 ? '%d day overdue' : '%d days overdue') :
+      (n === 1 ? '%d day remaining' : '%d days remaining');
+    return t(key).replace('%d', n.toLocaleString(locale()));
+  };
   return ovWidget('ov-due', head('Due soon', muted(t('Next 30 days'))),
     !dashboard && muted(t('Finance reminders unavailable')),
     entries.length ? h('div', {className:'ovList'}, entries.map(e =>
       btn([h('span', {}, h('strong', {}, e.label), ovMeta(e.kind, e.extra)),
-        h('time', {dateTime:e.due, className:e.due < date ? 'ovLate' : ''},
-          e.due === date ? t('Today') : (e.due < date ? t('Overdue') + ' · ' : '') + fmtDay(e.due, {month:'short',day:'numeric'}))],
+        h('span', {className:'ovDueDate'},
+          h('time', {dateTime:e.due}, fmtDay(e.due, {day:'numeric',month:'short',year:'numeric'})),
+          h('small', {className:e.due < date ? 'ovLate' : 'muted'}, countdown(e.due)))],
         () => ovOpen(e.route, ['money','calendar'].includes(e.route) ? e.due : null), 'ovLink'))) : muted(t('Nothing due in the next 30 days.')));
 }
 
@@ -542,6 +581,7 @@ V.overview = async () => {
       h('div', {}, h('h2', {}, t('Assistant')), muted('On-device helper · no outside AI service')),
       h('div', {className: 'chips'},
         assistant && assistant.chat.length > 1 ? btn('Clear', () => {
+          if (!confirm(t('Clear this conversation? Planner items will stay.'))) return;
           assistant.chat.splice(1);
           Life.render().then(() => {
             const log = document.querySelector('.ovChatLog');
@@ -635,6 +675,7 @@ V.overview = async () => {
     selectedCurrency ? h('div', {className: 'ovFacts'},
       ovFact(t('Assets'), currencyFormat(selectedTotals.assets, selectedCurrency)),
       ovFact(t('Liabilities'), currencyFormat(selectedTotals.liabilities, selectedCurrency)),
+      ovFact(t('Loans in liabilities'), confirmedLoan(selectedTotals, selectedCurrency)),
       ovFact(t('Net worth'), currencyFormat(selectedTotals.netWorth, selectedCurrency))) : null,
     h('div', {className: 'ovWidgetFoot'},
       selectedCurrency && h('details', {className:'ovBreakdown'},

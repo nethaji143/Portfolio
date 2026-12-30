@@ -55,6 +55,7 @@ Life.views.family = async () => {
     for(const item of rows){
       const keys=item.sections.split(','), body=h('div',{className:'shareBody'}), local=error();
       const controls=item.outgoing ? action(item.expires_at?'Cancel invitation':'Revoke access',async()=>{
+        if (!confirm(t(item.expires_at ? 'Cancel this invitation?' : 'Revoke this access?'))) return;
         await api('/sharing/'+item.id,'DELETE');output.replaceChildren();await refresh();
       },local) : keys.map(key=>action(sections[key],async()=>{
         body.replaceChildren();

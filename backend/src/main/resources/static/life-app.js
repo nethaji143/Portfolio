@@ -6,7 +6,7 @@ const GROUPS = [
     ['overview', 'Overview']
   ]},
   {id: 'plan', label: 'Plan', tabs: [
-    ['today', 'Today'], ['calendar', 'Calendar'], ['work', 'Work'], ['goals', 'Goals'], ['vision', 'Vision Board'], ['assistant', 'Assistant']
+    ['today', 'Today'], ['calendar', 'Calendar'], ['work', 'Work'], ['goals', 'Goals'], ['vision', 'Vision Board']
   ]},
   {id: 'wellbeing', label: 'Wellbeing', tabs: [
     ['fitness', 'Fitness'], ['selfcare', 'Self-care'], ['groceries', 'Groceries']
@@ -21,7 +21,8 @@ const GROUPS = [
   ]},
   {id: 'workspace', label: 'Workspace', tabs: [
     ['family', 'Family sharing'], ['profile', 'Profile'], ['workbooks', 'Import / export'], ['connections', 'API connections'], ['study', 'Study & reports']
-  ]}
+  ]},
+  {id: 'assistant', label: 'Assistant', tabs: [['assistant', 'Assistant']]}
 ];
 const TAB_LABELS = Object.fromEntries(GROUPS.flatMap(g => g.tabs));
 const ROUTES = new Set(Object.keys(TAB_LABELS));
@@ -73,7 +74,7 @@ function drawChrome(view) {
   $('primaryNav').replaceChildren(...GROUPS.map(g => h('button', {
     type: 'button', className: g === group ? 'on' : '', 'aria-current': g === group ? 'page' : null,
     onclick: () => { if (g === group) Life.render(); else Life.go(g.tabs[0][0]); }
-  }, g.label)));
+  }, t(g.label))));
   const hideSubNav = group.tabs.length < 2;
   $('subNav').hidden = hideSubNav;
   $('subNav').replaceChildren(...(hideSubNav ? [] : group.tabs.map(([id, label]) => h('button', {

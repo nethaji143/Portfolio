@@ -4,12 +4,18 @@
 const V = Life.views;
 const D = () => Life.data;
 const changed = () => Life.changed();
-const drop = (list, item) => { list.splice(list.indexOf(item), 1); changed(); };
+const drop = (list, item, after = () => {}) => {
+  const index = list.indexOf(item);
+  if (index < 0) return;
+  list.splice(index, 1); after(); changed();
+};
 const cat = id => D().categories.find(c => c.id === id) || D().categories[0];
 const catTag = id => h('span', {className: 'tag', style: {borderLeftColor: cat(id).color}}, t(cat(id).name));
 const catSelect = () => select('cat', D().categories.map(c => [c.id, t(c.name)]));
 const byTime = (a, b) => (a.time || '99').localeCompare(b.time || '99');
-const x = (fn, label) => btn('×', fn, 'ghost', label || 'Remove');
+const x = (fn, label, message = 'Delete this item?') => btn('×', () => {
+  if (confirm(t(message))) fn();
+}, 'ghost', label || t('Delete'));
 const row = (done, ...kids) => h('div', {className: 'row' + (done ? ' done' : '')}, ...kids);
 const grow = (...kids) => h('span', {className: 'grow'}, ...kids);
 const time = v => h('small', {className: 'muted'}, fmtTime(v));
@@ -31,7 +37,7 @@ function scale(label, key) {
 function supplementRows(removable) {
   const day = readDay(Life.date);
   return D().supplements.map(s => row(day.supp?.[s.id], check(day.supp?.[s.id], () => { const d = writeDay(Life.date); d.supp[s.id] = !d.supp[s.id]; changed(); }, s.name),
-    grow(s.name, ' ', h('small', {className: 'muted'}, s.dose || '')), time(s.time), removable && x(() => drop(D().supplements, s))));
+    grow(s.name, ' ', h('small', {className: 'muted'}, s.dose || '')), time(s.time), removable && x(() => drop(D().supplements, s), 'Delete supplement')));
 }
 const addSupplement = () => editor('Add supplement', [['name', 'Name'], ['dose', 'Dose'], ['time', 'Time', 'time']], f => { D().supplements.push({id: uid(), ...f}); });
 const upcoming = () => D().events.filter(e => e.date >= Life.date).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -126,7 +132,7 @@ V.work = () => {
     changed();
   }, 'ghost', on ? 'Remove from top 3' : 'Add to top 3'); };
   const task = k => row(k.done, check(k.done, () => { k.done = !k.done; changed(); }, k.title), grow(k.title), priority(k), star(k), x(() => drop(D().tasks, k), 'Delete task'));
-  const project = (p, list) => card(head(p.name, p.id && x(() => { if (confirm('Delete this project? Its tasks move to Other work.')) { D().tasks.forEach(k => { if (k.projectId === p.id) k.projectId = ''; }); drop(D().projects, p); } }, 'Delete project')),
+  const project = (p, list) => card(head(p.name, p.id && x(() => { D().tasks.forEach(k => { if (k.projectId === p.id) k.projectId = ''; }); drop(D().projects, p); }, 'Delete project', 'Delete this project? Its tasks stay in your planner, without a project.')),
     muted(list.filter(k => k.done).length + '/' + list.length + ' tasks done'), bar(pct(list.filter(k => k.done).length, list.length)), list.map(task),
     adder([input('title', 'Add a task to ' + p.name, {required: true})], f => { D().tasks.push({id: uid(), title: f.title, cat: 'work', date, time: '', done: false, priority: 'Medium', projectId: p.id}); changed(); }));
   const loose = work.filter(k => !D().projects.some(p => p.id === k.projectId));
@@ -139,7 +145,7 @@ V.work = () => {
         h('div', {className: 'form'}, btn(clock.end ? 'Pause' : 'Start', () => { if (clock.end) clock.end = 0; else { if (!clock.left) clock.left = clock.minutes * 60; clock.end = Date.now() + clock.left * 1000; } Life.render(); }, 'primary'),
           btn('Reset', () => { clock.end = 0; clock.left = clock.minutes * 60; Life.render(); })))),
     head('Projects'), adder([input('name', 'New project name', {required: true})], f => { D().projects.push({id: uid(), name: f.name}); changed(); }, 'Add project'),
-    h('div', {className: 'cols3'}, D().projects.map(p => project(p, work.filter(k => k.projectId === p.id))), project({id: '', name: 'Other work'}, loose))
+    h('div', {className: 'cols3'}, D().projects.map(p => project(p, D().tasks.filter(k => k.projectId === p.id))), project({id: '', name: 'Other work'}, loose))
   ];
 };
 
@@ -172,9 +178,12 @@ V.groceries = () => {
   const list = D().groceries, done = list.filter(i => i.done).length;
   const kinds = ['Produce', 'Dairy', 'Pantry', 'Other'];
   return [h('h1', {}, t('Groceries')), h('div', {className: 'cols2'},
-    card(head('Grocery list', btn('Clear checked', () => { D().groceries = list.filter(i => !i.done); changed(); })), muted(done + ' of ' + list.length + ' picked up'), bar(pct(done, list.length)),
+    card(head('Grocery list', h('button', {type:'button', disabled:!done, onclick: () => {
+      if (!confirm(t('Delete checked groceries? Unchecked items will stay.'))) return;
+      D().groceries = list.filter(i => !i.done); changed();
+    }}, t('Clear checked'))), muted(done + ' of ' + list.length + ' picked up'), bar(pct(done, list.length)),
       kinds.map(k => { const items = list.filter(i => i.cat === k); return items.length ? h('div', {}, h('h3', {}, k), items.map(i => row(i.done,
-        check(i.done, () => { i.done = !i.done; changed(); }, i.name), grow(i.name), h('small', {className: 'muted'}, i.qty), x(() => drop(list, i))))) : null; }),
+        check(i.done, () => { i.done = !i.done; changed(); }, i.name), grow(i.name), h('small', {className: 'muted'}, i.qty), x(() => drop(list, i), 'Delete grocery item')))) : null; }),
       adder([input('name', 'Item', {required: true}), input('qty', 'Quantity'), select('cat', kinds.map(k => [k, k]))], f => { list.push({id: uid(), ...f, done: false}); changed(); })),
     card(head('Meal plan', weekNav()), muted(fmtDay(monday(Life.date)) + ' – ' + fmtDay(addDays(monday(Life.date), 6))),
       h('div', {className: 'scroll'}, h('table', {className: 'meals'}, h('tr', {}, ['', 'Breakfast', 'Lunch', 'Dinner'].map(c => h('th', {}, c))),
@@ -188,7 +197,7 @@ V.selfcare = () => {
   const count = list => list.filter(s => day.routine?.[s.id]).length;
   const routine = (title, key) => { const list = D().routines[key]; return card(head(title), muted(count(list) + ' of ' + list.length + ' steps complete'), bar(pct(count(list), list.length)),
     [...list].sort(byTime).map(s => row(day.routine?.[s.id], check(day.routine?.[s.id], () => { const d = writeDay(Life.date); d.routine[s.id] = !d.routine[s.id]; changed(); }, s.title), grow(s.title), time(s.time),
-      btn('✎', () => editor('Edit step', [['title', 'Step', 'text', s.title], ['time', 'Time', 'time', s.time]], f => { Object.assign(s, f); }), 'ghost', 'Edit step'), x(() => drop(list, s)))),
+      btn('✎', () => editor('Edit step', [['title', 'Step', 'text', s.title], ['time', 'Time', 'time', s.time]], f => { Object.assign(s, f); }), 'ghost', 'Edit step'), x(() => drop(list, s), 'Delete routine step'))),
     adder([input('title', 'Add a step…', {required: true}), input('time', 'Time', {type: 'time'})], f => { list.push({id: uid(), ...f}); changed(); })); };
   return [h('div', {}, h('h1', {}, t('Self-care')), muted(pct(count(all), all.length) + '% complete · ' + count(all) + ' of ' + all.length + ' steps on ' + fmtDay(Life.date))),
     card(strip()), h('div', {className: 'cols2'}, routine('Morning routine', 'morning'), routine('Evening routine', 'evening'),
@@ -208,7 +217,7 @@ V.fitness = () => {
     h('div', {className: 'cols3'}, stat('Minutes this week', String(minutes(done)), 'of ' + minutes(list) + ' planned'), stat('Completed', pct(done.length, list.length) + '%', 'this week'),
       stat(fmtDay(Life.date, {weekday: 'long'}), pct(onDay.filter(w => w.done).length, onDay.length) + '%', 'selected day')),
     card(head('Workout log', weekNav()), week.flatMap(s => list.filter(w => w.date === s).map(w => row(w.done, check(w.done, () => { w.done = !w.done; changed(); }, w.type),
-        grow(fmtDay(s, {weekday: 'short'}) + ' · ' + w.type), h('small', {className: 'muted'}, w.min + ' min'), x(() => drop(D().workouts, w))))), !list.length && muted('No workouts planned this week.'),
+        grow(fmtDay(s, {weekday: 'short'}) + ' · ' + w.type), h('small', {className: 'muted'}, w.min + ' min'), x(() => drop(D().workouts, w), 'Delete workout')))), !list.length && muted('No workouts planned this week.'),
       adder([select('date', week.map(s => [s, fmtDay(s)]), Life.date), input('type', 'Workout type', {required: true}), input('min', 'Minutes', {type: 'number', min: 1, max: 1440, required: true})],
         f => { D().workouts.push({id: uid(), date: f.date, type: f.type, min: Number(f.min), done: false}); changed(); }, 'Add')),
     card(head('Workouts per week'), h('div', {className: 'chart'}, weeks.map(([s, n]) => h('div', {}, h('span', {}, String(n)), h('i', {style: {height: (n * 75 / max) + '%'}}), h('span', {}, fmtDay(s, {month: 'short', day: 'numeric'}))))))];
@@ -404,7 +413,9 @@ Life.quickAdd = kind => {
   showDialog(form);
   name.focus();
 };
-V.money = () => {
+V.money = async () => {
+  const d = D(), balances = await Life.recordedBalances();
+  if (D() !== d) return [];
   const month = Life.date.slice(0, 7), base = parseDay(month + '-01');
   const shift = n => { Life.date = iso(new Date(base.getFullYear(), base.getMonth() + n, 1, 12)); Life.render(); };
   const expenses = D().expenses.filter(e => e.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date));
@@ -419,6 +430,7 @@ V.money = () => {
     f => { const v = {name: f.name, amount: Number(f.amount), day: Math.min(31, Math.max(1, Math.round(Number(f.day) || 1)))}; if (b) Object.assign(b, v); else D().bills.push({id: uid(), ...v, paid: {}}); }, b && (() => drop(D().bills, b)));
   return [h('div', {className: 'head'}, h('div', {}, h('h1', {}, t('Money')), muted('Spent counts your expenses plus any bill you mark as paid.')),
       select('currency', currencies.map(c => [c, c]), D().currency, {onchange: e => { D().currency = e.target.value; changed(); }})),
+    balances,
     h('div', {className: 'head'}, btn('‹', () => shift(-1), '', 'Previous month'), h('h2', {}, base.toLocaleDateString(locale(), {month: 'long', year: 'numeric'})), btn('›', () => shift(1), '', 'Next month')),
     h('div', {className: 'cols3 stats'}, stat('Left this month', income - spent), stat('Income', income), stat('Spent', spent)),
     card(h('div', {className: 'head'}, muted(budget ? pct(spent, budget) + '% of your ' + money(budget) + ' budget used' : 'No budget set.'),
@@ -444,7 +456,7 @@ V.goals = () => {
     h('div', {className: 'cols2'}, D().goals.map(g => card(head(g.title, btn('Edit goal', () => edit(g), 'ghost')), muted(due(g)),
       h('div', {className: 'big'}, (g.progress || 0) + '%'),
       h('input', {type: 'range', min: 0, max: 100, value: g.progress || 0, 'aria-label': g.title + ' progress', onchange: e => { g.progress = Number(e.target.value); changed(); }}),
-      (g.milestones ||= []).map(m => row(m.done, check(m.done, () => { m.done = !m.done; follow(g); changed(); }, m.title), grow(m.title), x(() => { drop(g.milestones, m); follow(g); changed(); }, 'Delete ' + m.title))),
+      (g.milestones ||= []).map(m => row(m.done, check(m.done, () => { m.done = !m.done; follow(g); changed(); }, m.title), grow(m.title), x(() => drop(g.milestones, m, () => follow(g)), 'Delete ' + m.title))),
       adder([input('title', 'Add a milestone', {required: true})], f => { g.milestones.push({id: uid(), title: f.title, done: false}); follow(g); changed(); })))),
     !D().goals.length && card(muted('No goals yet. Start with one.'))];
 };
@@ -463,14 +475,17 @@ function shrink(file) {
 }
 V.vision = () => {
   const edit = (v, withPicture) => {
-    const picture = v && v.image;
+    let picture = v && v.image;
     editor(v ? 'Edit card' : withPicture ? 'Add image' : 'Add affirmation', [['title', 'Words', 'text', v?.text], ['emoji', 'Emoji', 'text', v?.emoji],
       ['size', 'Size', 'select', v?.size || 'normal', [['normal', 'Standard'], ['tall', 'Tall'], ['wide', 'Wide']]], ['file', 'Picture', 'file']], async f => {
         let image = picture || '';
         try { if (f.file?.size) image = await shrink(f.file); } catch (e) { Life.error(e.message); return false; }
         const val = {text: f.title, emoji: f.emoji.slice(0, 8), size: f.size, image};
         if (v) Object.assign(v, val); else D().vision.push({id: uid(), ...val});
-      }, v && (() => drop(D().vision, v)), picture ? [btn('Remove picture', e => { v.image = ''; e.target.remove(); changed(); })] : []);
+      }, v && (() => drop(D().vision, v)), picture ? [btn(t('Remove picture'), e => {
+        if (!confirm(t('Remove this picture?'))) return;
+        picture = v.image = ''; e.target.remove(); changed();
+      })] : []);
   };
   return [h('div', {className: 'head'}, h('div', {}, h('h1', {}, t('Vision Board')), muted('Tap any card to change its words, picture or size.')),
       h('div', {className: 'chips'}, btn('Add affirmation', () => edit(null, false)), btn('Add image', () => edit(null, true)))),

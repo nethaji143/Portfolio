@@ -28,7 +28,7 @@ Strengths to keep:
 
 Problems:
 
-1. Navigation overload: six primary groups (Overview, Plan, Wellbeing, Money, Notebook, Workspace), most with 5–6 sub-tabs, rendered as two horizontally scrolling pill rows. Finding a screen means remembering which group hides it.
+1. Pre-Phase-1 navigation overload: six primary groups (Overview, Plan, Wellbeing, Money, Notebook, Workspace), most with 5–6 sub-tabs, rendered as two horizontally scrolling pill rows. Finding a screen means remembering which group hides it.
 2. Overview has no hierarchy: planner, wellbeing and money detail are combined, so nothing reads as "do this first".
 3. No global quick-add and no global search; every create action lives inside its section.
 4. Small targets and text: sub-nav 13px, tags 11px, calendar text 10px.
@@ -213,3 +213,5 @@ Each phase is a separate, reviewable change set. Web and Flutter move together p
 - [ ] Empty, loading, error and saved states shown for every changed screen.
 - [ ] Portfolio CI and Advanced QA green on the phase commit.
 - [ ] Docs updated in the same change (`UI-Design.md`, user guide where flows changed).
+
+**Approved web Phase 1:** the web shell uses seven primary tabs, including standalone Assistant after Workspace, with two bottom rows on phones. The earlier proposed native information architecture above remains a planning proposal, not an implemented change.

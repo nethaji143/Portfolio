@@ -165,11 +165,11 @@ try{
  });
  await test('API connection UI create, masked key, edit, delete',member,async()=>{
   await goto(member,'Workspace','API connections');await button(member.locator('#view'),'Add connection').click();const d=dialog(member);
-  await d.locator('[name=provider]').selectOption('COINGECKO');await d.locator('[name=label]').fill('Dummy UI connection');await d.locator('[name=apiKey]').fill('dummy-provider-api-key-only');await button(d,'Save connection').click();await d.waitFor({state:'hidden'});
+  await d.locator('[name=provider]').selectOption('COINGECKO');await d.locator('[name=label]').fill('Dummy UI connection');await d.locator('[name=apiKey]').fill('dummy-provider-api-key-only');await button(d,'Save').click();await d.waitFor({state:'hidden'});
   await text(member.locator('#view'),'Dummy UI connection · COINGECKO').waitFor();assert.ok(!(await member.locator('body').innerText()).includes('dummy-provider-api-key-only'));
   const conns=await api(member,'/connections');assert.ok(!JSON.stringify(conns.data).includes('dummy-provider-api-key-only'));
   let card=member.locator('.financeCard').filter({hasText:'Dummy UI connection · COINGECKO'});await button(card,'Edit').click();
-  await d.locator('[name=label]').fill('Updated dummy UI connection');await button(d,'Save connection').click();await d.waitFor({state:'hidden'});
+  await d.locator('[name=label]').fill('Updated dummy UI connection');await button(d,'Save').click();await d.waitFor({state:'hidden'});
   await text(member.locator('#view'),'Updated dummy UI connection · COINGECKO').waitFor();
   card=member.locator('.financeCard').filter({hasText:'Updated dummy UI connection · COINGECKO'});member.once('dialog',x=>x.accept());await button(card,'Delete').click();await text(member,'Updated dummy UI connection · COINGECKO').waitFor({state:'detached'});
  });
@@ -183,7 +183,7 @@ try{
   await goto(member,'Workspace','Profile');const form=member.locator('#view form');
   await form.locator('[name=country]').fill('AE');await form.locator('[name=currency]').fill('AED');
   const saved=member.waitForResponse(r=>r.url().endsWith('/api/profile')&&r.request().method()==='PUT');
-  await button(member.locator('#view'),'Save profile').click();assert.equal((await saved).status(),200);
+  await button(member.locator('#view'),'Save').click();assert.equal((await saved).status(),200);
   await member.locator('#view').getByText('Profile saved.').waitFor();
   const p=await api(member,'/profile');assert.equal(p.data.country,'AE');assert.equal(p.data.currency,'AED');
  });

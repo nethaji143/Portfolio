@@ -750,7 +750,7 @@ function entryDialog(definition, entry = null) {
       catch (err) { error.textContent = err.message; }
     }, 'danger') : null,
     btn('Cancel', closeDialog),
-    h('button', {className: 'primary'}, 'Save record')));
+    h('button', {className: 'primary'}, 'Save')));
   showDialog(form);
 }
 
@@ -824,7 +824,7 @@ V.profile = async () => {
   labelled('Currency (INR, AED, USD)', h('input', {name: 'currency', required: true, value: profile.currency || ''}), true),
   muted('New records inherit your currency. Existing records retain their original currency. No automatic FX conversion.'),
   error, status,
-  h('div', {className: 'form'}, h('button', {className: 'primary'}, 'Save profile')));
+  h('div', {className: 'form'}, h('button', {className: 'primary'}, 'Save')));
   return [
     h('div', {className: 'head'}, h('div', {}, h('h1', {}, 'Profile'), muted('Your account, region and default currency.'))),
     card(form)
@@ -994,7 +994,7 @@ async function editConnection(c = null) {
   labelled('API secret (not needed for CoinGecko)', apiSecret),
   h('label', {className: 'check'}, enabled, h('span', {}, 'Enabled')),
   error,
-  h('div', {className: 'form'}, btn('Cancel', closeDialog), h('button', {className: 'primary'}, 'Save connection')));
+  h('div', {className: 'form'}, btn('Cancel', closeDialog), h('button', {className: 'primary'}, 'Save')));
   showDialog(form);
 }
 

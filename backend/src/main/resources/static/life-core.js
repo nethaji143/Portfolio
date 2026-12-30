@@ -203,6 +203,12 @@ function h(tag, props = {}, ...kids) {
     else e.setAttribute(k, v);
   }
   e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
+  if (tag === 'button') {
+    const label = kids.flat().find(x => typeof x === 'string') || '';
+    const intent = ['Add', 'Save', 'Cancel', 'Edit', 'Delete'].find(word =>
+      label === word || label === t(word) || (['✎','×'].includes(label) && String(props['aria-label'] || '').startsWith(word + ' ')));
+    if (intent) e.classList.add('action-' + intent.toLowerCase());
+  }
   return e;
 }
 const btn = (label, onclick, cls, aria) => h('button', {type: 'button', className: cls, onclick, 'aria-label': aria}, label);

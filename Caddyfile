@@ -1,0 +1,7 @@
+# Direct Internet-facing proxy; do not configure generic trusted upstreams.
+{$PORTFOLIO_DOMAIN:localhost} {
+    reverse_proxy app:8080 {
+        # Replace (never append) the caller-supplied value with the socket peer.
+        header_up X-Portfolio-Client-IP {http.request.remote.host}
+    }
+}

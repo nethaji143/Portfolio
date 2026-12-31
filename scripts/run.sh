@@ -18,7 +18,7 @@ Usage: bash scripts/run.sh [--prod]
   (default)   Development deployment: compose.yaml + compose.override.yaml
               (PostgreSQL published on 127.0.0.1:${PORTFOLIO_DB_PORT:-5432}).
   --prod      Production deployment: compose.yaml + compose.prod.yaml
-              (PostgreSQL not published, Swagger disabled).
+              (Caddy HTTPS only; app and PostgreSQL unpublished, Swagger disabled).
 
 Environment overrides:
   ENV_FILE              Environment file to use (default: ./.env)
@@ -26,8 +26,9 @@ Environment overrides:
   PORTFOLIO_APP_PORT    Host loopback port for the app (default: 8080)
   PORTFOLIO_DB_PORT     Host loopback port for dev PostgreSQL (default: 5432)
 
-The script rebuilds the image with --pull --no-cache and removes old
-containers of the selected project. It never deletes the database volume.
+The script rebuilds images with --pull --no-cache and removes old
+containers of the selected project. Production also builds and scans Caddy
+before replacing containers. It never deletes the database volume.
 EOF
 }
 
@@ -80,6 +81,10 @@ DB_PORT="$(effective_value PORTFOLIO_DB_PORT)"
 COMPOSE=(docker compose --env-file "$ENV_FILE" --project-name "$PROJECT" -f compose.yaml)
 if [ "$MODE" = "prod" ]; then
   COMPOSE+=(-f compose.prod.yaml)
+  DOMAIN="$(effective_value PORTFOLIO_DOMAIN)"
+  if [ -z "$DOMAIN" ] || [[ "$DOMAIN" == "localhost" || "$DOMAIN" == *example.com || ! "$DOMAIN" =~ ^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
+    echo "Set PORTFOLIO_DOMAIN to your real DNS hostname before production." >&2; exit 2
+  fi
 else
   COMPOSE+=(-f compose.override.yaml)
 fi
@@ -89,7 +94,15 @@ compose config -q || { echo "Compose configuration is invalid; nothing was chang
 
 echo "Project: $PROJECT ($MODE mode) — $ROOT"
 echo "Step 1/4: Building fresh application image (--pull --no-cache)..."
-compose build --pull --no-cache app
+if [ "$MODE" = "prod" ]; then
+  command -v trivy >/dev/null 2>&1 || { echo "Production requires Trivy to scan the freshly built Caddy image." >&2; exit 2; }
+  compose build --pull --no-cache app caddy
+  caddy_image="$(compose config --images caddy)"
+  caddy_id="$(docker image inspect --format '{{.Id}}' "$caddy_image")"
+  trivy image --exit-code 1 --severity HIGH,CRITICAL "$caddy_id"
+else
+  compose build --pull --no-cache app
+fi
 
 echo "Step 2/4: Removing old project containers (database volume is preserved)..."
 compose down --remove-orphans
@@ -97,10 +110,10 @@ compose down --remove-orphans
 sleep 2
 
 echo "Step 3/4: Starting fresh containers..."
-if ! compose up -d --wait; then
+if ! compose up -d --no-build --wait; then
   echo "Start attempt failed; retrying once after allowing ports to be released..." >&2
   sleep 3
-  if ! compose up -d --wait; then
+  if ! compose up -d --no-build --wait; then
     echo "Deployment failed while starting services. Recent logs:" >&2
     compose logs --no-color --tail=80 app db >&2 || true
     exit 1
@@ -109,21 +122,23 @@ fi
 
 echo "Step 4/4: Verifying application endpoint..."
 version=""
-for _ in $(seq 1 30); do
-  if version="$(curl -fsS --max-time 2 "http://127.0.0.1:${APP_PORT}/api/version" 2>/dev/null)"; then
+URL="http://127.0.0.1:${APP_PORT}"
+if [ "$MODE" = "prod" ]; then URL="https://${DOMAIN}"; fi
+for _ in $(seq 1 60); do
+  if version="$(curl -fsS --max-time 2 "$URL/api/version" 2>/dev/null)"; then
     break
   fi
   sleep 1
 done
 if [ -z "$version" ]; then
-  echo "Application did not respond at http://127.0.0.1:${APP_PORT}/api/version" >&2
+  echo "Application did not respond at $URL/api/version" >&2
   compose logs --no-color --tail=80 app >&2 || true
   exit 1
 fi
 
 compose ps
 printf '\nDeployed project %s (%s mode).\n' "$PROJECT" "$MODE"
-printf 'URL: http://127.0.0.1:%s\n' "$APP_PORT"
+printf 'URL: %s\n' "$URL"
 printf 'Version: %s\n' "$version"
 if [ "$MODE" = "dev" ]; then
   printf 'PostgreSQL: jdbc:postgresql://127.0.0.1:%s/portfolio (user portfolio)\n' "$DB_PORT"

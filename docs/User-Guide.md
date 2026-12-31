@@ -31,3 +31,7 @@ Portfolio is a private family workspace. Read [Business Rules](Business-Rules.md
 Open **Plan → Today** for daily tasks saved by the web planner. Refresh to see new changes, add a task or check one off. After a version conflict refresh before retrying. Study tasks remain in the separate study list. Use **More → Family sharing** for invitations. A Google account uses the same server identity across configured platforms. Native clients require provider setup before testing.
 
 **Saving and retrying:** Wait for Saved after the server confirms a write. If a create request fails without a definite response, inspect the record list before attempting a new create. A Try again button is only supplied for safe reads or a version-checked planner save.
+
+### Sign in after maintenance
+
+Application restarts and deployments sign every user out, including administrators. Sign in again using your usual method. Unsaved edits may be lost; wait for the confirmed saved message before planned maintenance. Saved records and active family sharing grants remain in PostgreSQL. Any pending registration or password-reset code must be requested again after a restart.

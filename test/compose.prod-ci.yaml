@@ -1,0 +1,8 @@
+# Disposable hosted CI only: replace only the Caddy host bind address.
+# Keep the real production port numbers/protocols and all other settings.
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:443:443/udp"

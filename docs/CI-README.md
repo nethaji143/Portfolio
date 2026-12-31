@@ -7,6 +7,8 @@ Two workflows exist in `.github/workflows/`:
 - `portfolio-ci.yml` — basic CI: Java build/unit tests, Password Vault tests and Docker/Compose/script validation.
 - `portfolio-advanced-ci.yml` — advanced QA: isolated full QA runner (integration) and Flutter analysis/web compile.
 
+The production smoke test uses `test/compose.prod-ci.yaml` only in hosted CI to bind Caddy on `127.0.0.1` (80/TCP, 443/TCP and 443/UDP). It validates the original production Compose and compares the rendered CI model, allowing only those host IP changes. A second disposable listener verifies TCP 443 can coexist on another loopback address. Production uses its original public port bindings; see [Testing](Testing.md) for the runner conflict evidence.
+
 Both run on pushes to `main`, pull requests targeting `main`, and manual dispatch (`workflow_dispatch`). Basic CI also runs weekly on Mondays at 03:17 UTC (08:47 IST) once its schedule is on the default branch. It rebuilds the proxy without cache, runs the production Compose smoke test and scans the exact image ID; the schedule never publishes or deploys an image. Workflows use read-only repository permissions and disable checkout credential persistence in the advanced jobs. Do not configure production passwords, live provider keys, personal database connections or password exports for these tests.
 
 ## Automated test scope
@@ -17,7 +19,7 @@ Both run on pushes to `main`, pull requests targeting `main`, and manual dispatc
 | Password vault encryption and CSV tests | Basic CI `vault`; advanced integration |
 | Docker image build (`backend/Dockerfile`) | Basic CI `docker` |
 | Compose config validation and `bash -n` scripts | Basic CI `docker`; advanced QA runs scripts |
-| Actual production Compose startup, health, HTTPS login/logout and header spoof rate limit smoke test | Basic CI `docker`; disposable GitHub-hosted runner, synthetic credentials, Caddy local CA |
+| Actual production Compose startup, health, HTTPS login/logout and header spoof rate limit smoke test | Basic CI `docker`; disposable GitHub-hosted runner, synthetic credentials, Caddy local CA; loopback-only host bindings with a controlled second TCP 443 listener |
 | Rebuild custom Caddy 2.11.9 from digest-pinned official images, update packages, scan the exact running proxy image ID (HIGH/CRITICAL) | Basic CI `docker`, including weekly rebuild; scan report retained for 14 days even on findings |
 | PostgreSQL synthetic v0.2 migration | Advanced integration |
 | API smoke: formulas, workbook preview/commit, Swagger, Notes, vault envelope, connections | Advanced integration |

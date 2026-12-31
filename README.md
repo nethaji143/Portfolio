@@ -111,9 +111,10 @@ No secret values belong in this repository. `.env` is gitignored and untracked; 
 | `PORTFOLIO_ADMIN_PASSWORD` | required, `.env` | Bootstrap administrator password (12–128 characters; use a unique long value). |
 | `PORTFOLIO_INTEGRATION_KEY` | empty | Base64-encoded 32-byte server key for encrypting stored API provider credentials. Connections return `503` until configured. |
 | `PORTFOLIO_DOMAIN` | `localhost` for config validation; required real DNS name for production script | HTTPS hostname for Caddy. |
-| `PORTFOLIO_PROXY_SUBNET` / `PORTFOLIO_PROXY_IP` | `172.30.250.0/28` / `172.30.250.2` | Dedicated Caddy network and exact trusted peer; change together. |
+| `PORTFOLIO_PROXY_SUBNET` / `PORTFOLIO_PROXY_IP` | `172.30.250.0/28` / `172.30.250.2` | Dedicated proxy network and fixed Caddy peer; change with app proxy IP if subnet overlaps. |
+| `PORTFOLIO_APP_PROXY_IP` | `172.30.250.3` | Fixed app IP on the proxy network; must differ from Caddy and the network gateway. |
 | `PORTFOLIO_TRUSTED_PROXY_IP` | unset in dev; assigned from proxy IP in production | Exact proxy address; never trust a subnet. |
-| `PORTFOLIO_CADDY_IMAGE` | `caddy:2` | Pin reviewed proxy image digest for release. |
+| `PORTFOLIO_CADDY_IMAGE` | `caddy:2.11.9-alpine` | Pinned default proxy version; overrides must be reviewed and scanned exact versions or digests. |
 | `PORTFOLIO_SWAGGER_ENABLED` | `true` (dev), forced `false` in production override | Enables OpenAPI JSON and Swagger UI. |
 | `PORTFOLIO_VAULT_ENABLED` | `false` | Enable the experimental client-encrypted Password vault. |
 | `PORTFOLIO_DB_PORT` | `5432` | Host loopback port for PostgreSQL in development. |

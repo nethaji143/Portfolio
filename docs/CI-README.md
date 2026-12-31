@@ -17,6 +17,8 @@ Both run on pushes to `main`, pull requests targeting `main`, and manual dispatc
 | Password vault encryption and CSV tests | Basic CI `vault`; advanced integration |
 | Docker image build (`backend/Dockerfile`) | Basic CI `docker` |
 | Compose config validation and `bash -n` scripts | Basic CI `docker`; advanced QA runs scripts |
+| Actual production Compose startup, health, HTTPS login/logout and header spoof rate limit smoke test | Basic CI `docker`; disposable GitHub-hosted runner, synthetic credentials, Caddy local CA |
+| Trivy scan of the exact pinned production Caddy image (HIGH/CRITICAL) | Basic CI `docker` |
 | PostgreSQL synthetic v0.2 migration | Advanced integration |
 | API smoke: formulas, workbook preview/commit, Swagger, Notes, vault envelope, connections | Advanced integration |
 | Chromium and WebKit unified UI tests | Advanced integration |
@@ -47,7 +49,7 @@ Treat an advisory result as a finding to investigate. A matching dependency/imag
 ## Release checklist
 
 - Confirm `.gitignore` and placeholder-only `.env.example` exist in the source tree; never commit `.env`, databases, API keys, personal financial data or password exports.
-- Check basic CI and advanced QA workflows on the commit intended for release; confirm Trivy HIGH/CRITICAL gate passes.
+- Check basic CI and advanced QA workflows on the commit intended for release; confirm both application and production proxy Trivy HIGH/CRITICAL gates pass.
 - Record actual local/QA execution evidence in [Testing.md](Testing.md).
 - Review all manual/separate tests and document outstanding validation.
 - Apply schema releases additively, back up first and confirm the production Compose composition disables Swagger and does not publish PostgreSQL.

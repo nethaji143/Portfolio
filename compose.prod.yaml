@@ -7,11 +7,12 @@ services:
       PORTFOLIO_SWAGGER_ENABLED: "false"
       PORTFOLIO_TRUSTED_PROXY_IP: ${PORTFOLIO_PROXY_IP:-172.30.250.2}
     networks:
-      - default
-      - proxy
+      default: {}
+      proxy:
+        ipv4_address: ${PORTFOLIO_APP_PROXY_IP:-172.30.250.3}
 
   caddy:
-    image: ${PORTFOLIO_CADDY_IMAGE:-caddy:2}
+    image: ${PORTFOLIO_CADDY_IMAGE:-caddy:2.11.9-alpine}
     environment:
       PORTFOLIO_DOMAIN: ${PORTFOLIO_DOMAIN:-localhost}
     ports:
@@ -28,6 +29,13 @@ services:
     networks:
       proxy:
         ipv4_address: ${PORTFOLIO_PROXY_IP:-172.30.250.2}
+    healthcheck:
+      # Caddy's loopback-only admin API confirms the config is running. CI also tests TLS and login.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
 
 networks:

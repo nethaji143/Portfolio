@@ -71,5 +71,36 @@ jobs:
           QA_DB_PASSWORD=ci QA_PROJECT=ci QA_SOURCE="$PWD" PORTFOLIO_TEST_ADMIN_PASSWORD=ci QA_INTEGRATION_KEY=ci QA_PORT=18080 \
             docker compose --env-file /dev/null --project-directory test -f test/compose.qa.yaml config -q
 
-      - name: Validate production Caddy configuration
-        run: docker run --rm -e PORTFOLIO_DOMAIN=localhost -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
+        with:
+          version: v0.77.0
+
+      - name: Validate the pinned production Caddy image and configurable addresses
+        id: caddy_config
+        env:
+          POSTGRES_PASSWORD: ci-config-placeholder
+          PORTFOLIO_ADMIN_PASSWORD: ci-config-placeholder
+        run: |
+          set -euo pipefail
+          compose=(docker compose --env-file /dev/null -f compose.yaml -f compose.prod.yaml)
+          image="$("${compose[@]}" config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["caddy"]["image"])')"
+          test "$image" = "caddy:2.11.9-alpine"
+          docker pull "$image"
+          docker run --rm -e PORTFOLIO_DOMAIN=localhost -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" "$image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          # Exercise alternate configuration; assert trust follows Caddy, not the app.
+          PORTFOLIO_PROXY_SUBNET=172.30.251.0/28 PORTFOLIO_PROXY_IP=172.30.251.4 PORTFOLIO_APP_PROXY_IP=172.30.251.5 \
+            "${compose[@]}" config --format json | python3 -c 'import json,sys; c=json.load(sys.stdin); a=c["services"]["app"]; p=c["services"]["caddy"]; assert a["networks"]["proxy"]["ipv4_address"]=="172.30.251.5"; assert p["networks"]["proxy"]["ipv4_address"]=="172.30.251.4"; assert a["environment"]["PORTFOLIO_TRUSTED_PROXY_IP"]=="172.30.251.4"; assert c["networks"]["proxy"]["ipam"]["config"][0]["subnet"]=="172.30.251.0/28"'
+          echo "image_id=$(docker image inspect --format '{{.Id}}' "$image")" >> "$GITHUB_OUTPUT"
+
+      - name: Start and smoke-test the production Compose stack
+        run: bash test/production-compose-smoke.sh
+
+      - name: Scan the exact production Caddy image (HIGH/CRITICAL)
+        if: always() && steps.caddy_config.outcome == 'success'
+        env:
+          CADDY_IMAGE_ID: ${{ steps.caddy_config.outputs.image_id }}
+        run: |
+          set -euo pipefail
+          test -n "$CADDY_IMAGE_ID"
+          trivy image --exit-code 1 --severity HIGH,CRITICAL "$CADDY_IMAGE_ID"

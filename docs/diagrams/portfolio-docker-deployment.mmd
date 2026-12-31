@@ -6,8 +6,10 @@ flowchart TB
             DB[("PostgreSQL 17 container")]
             APP -->|"JDBC on internal network"| DB
         end
-        PORT["App port: 127.0.0.1:${PORTFOLIO_APP_PORT:-8080}"]
-        USER --> PORT
+        PORT["Development app port: 127.0.0.1:${PORTFOLIO_APP_PORT:-8080}"]
+        USER -->|"development only"| PORT
+        USER -->|"production HTTPS 443"| CADDY["Custom Caddy 2.11.9 (fixed proxy IP .2)"]
+        CADDY -->|"dedicated proxy network; app fixed IP .3; replaced client-IP header"| APP
         PORT --> APP
         DEVPORT["Development-only DB port: 127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432"]
         DEVPORT -. "compose.override.yaml only" .-> DB
@@ -15,7 +17,7 @@ flowchart TB
         DB --- VOL
     end
 
-    PROD["Production: compose.yaml + compose.prod.yaml<br/>DB unpublished, Swagger disabled"]
+    PROD["Production: compose.yaml + compose.prod.yaml<br/>App and DB unpublished; Swagger disabled"]
     PROD -.-> APP
 
     classDef optional stroke-dasharray: 5 5
@@ -23,4 +25,4 @@ flowchart TB
     class PROD optional
 
     %% Production must never publish the database port to the host.
-    %% Put a trusted HTTPS reverse proxy in front of the loopback app port for remote/LAN access.
+    %% Production Caddy is the only published service.

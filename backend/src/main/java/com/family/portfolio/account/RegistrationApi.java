@@ -51,11 +51,7 @@ public class RegistrationApi {
     public Map<String,Object> options(){
         return Map.of("email",mail!=null&&!from.isEmpty(),"client",google()?client:"","redirect",google()?redirect:"");
     }
-    private String email(String raw){
-        String value=accounts.clean(raw,254).toLowerCase(Locale.ROOT);
-        if(!value.matches("[a-z0-9._+%-]+@[a-z0-9.-]+[.][a-z]{2,63}"))throw bad("Invalid email");
-        return value;
-    }
+    private String email(String raw){return accounts.email(raw);}
     @PostMapping("/send")
     @Operation(summary="Send a short-lived email verification code")
     public Map<String,Boolean> send(@RequestBody Signup input,HttpServletRequest http){

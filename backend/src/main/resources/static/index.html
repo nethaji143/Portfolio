@@ -25,6 +25,7 @@
     <button type="submit" class="primary" data-i18n="Sign in">Sign in</button>
     <button type="button" id="googleSign" hidden data-i18n="Continue with Google">Continue with Google</button>
     <button type="button" id="newAccount" class="ghost" hidden data-i18n="Create account">Create account</button>
+    <button type="button" id="forgotPassword" class="ghost" hidden data-i18n="Forgot password?">Forgot password?</button>
     <button type="button" id="installApp" class="ghost" hidden data-i18n="Install Portfolio">Install Portfolio</button>
   </form>
   <form id="register" class="login-card" hidden>
@@ -38,6 +39,16 @@
     <p role="status" id="verification"></p>
     <button class="primary" data-i18n="Verify and sign in">Verify and sign in</button>
     <button type="button" id="backLogin" data-i18n="Back to sign in">Back to sign in</button>
+  </form>
+  <form id="passwordReset" class="login-card" hidden>
+    <h1 data-i18n="Reset password">Reset password</h1>
+    <label><span data-i18n="Email">Email</span> *<input name="email" required type="email" maxlength="254" autocomplete="email"></label>
+    <button type="button" id="sendResetCode" data-i18n="Send reset code">Send reset code</button>
+    <label><span data-i18n="Email code">Email code</span> *<input name="code" required autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"></label>
+    <label><span data-i18n="New password">New password</span> *<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="12–128 characters" data-i18n-placeholder="12–128 characters"></label>
+    <p id="resetStatus" role="status"></p>
+    <button type="submit" class="primary" data-i18n="Reset password">Reset password</button>
+    <button type="button" id="backFromReset" data-i18n="Back to sign in">Back to sign in</button>
   </form>
 </div>
 

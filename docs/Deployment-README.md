@@ -1,16 +1,16 @@
 # Deployment — Portfolio 0.5.0
 
-Portfolio runs as two containers: the Spring Boot app (`backend/Dockerfile`) and PostgreSQL 17 (`postgres:17`), sharing a named volume `portfolio_data`. See [Architecture](Architecture.md), [Development Standards](Development-Standards.md) and the [deployment diagram](diagrams/portfolio-docker-deployment.mmd).
+Portfolio runs as two application/database containers in development; production adds Caddy: the Spring Boot app (`backend/Dockerfile`) and PostgreSQL 17 (`postgres:17`), sharing a named volume `portfolio_data`. See [Architecture](Architecture.md), [Development Standards](Development-Standards.md) and the [deployment diagram](diagrams/portfolio-docker-deployment.mmd).
 
 ## Compose modes
 
 | Mode | Compose files | App port | PostgreSQL host port | Swagger |
 |---|---|---|---|---|
 | Development (default) | `compose.yaml` + `compose.override.yaml` | `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}` | `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432` | enabled by default (`PORTFOLIO_SWAGGER_ENABLED=true`) |
-| Production | `compose.yaml` + `compose.prod.yaml` | `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}` | not published | forced `false` |
+| Production | `compose.yaml` + `compose.prod.yaml` | not published; Caddy 80/443 | not published | forced `false` |
 | Isolated QA | `test/compose.qa.yaml` | `127.0.0.1:${QA_PORT}:8080` | none | enabled only for QA |
 
-`compose.yaml` defines the `db` health check (`pg_isready`), app health check, `depends_on` condition `service_healthy`, 30s stop grace period, restart policy and `127.0.0.1` app publish. `PORTFOLIO_IMAGE` overrides the app image tag (default `portfolio-app:0.5.0`). Production must not publish PostgreSQL on the host; the app remains bound to loopback and should sit behind a trusted HTTPS reverse proxy for remote/LAN access.
+`compose.yaml` defines the `db` health check (`pg_isready`), app health check, `depends_on` condition `service_healthy`, 30s stop grace period, restart policy and `127.0.0.1` app publish. `PORTFOLIO_IMAGE` overrides the app image tag (default `portfolio-app:0.5.0`). Production must not publish PostgreSQL on the host; the production override removes the app host port and puts Caddy on a dedicated proxy network.
 
 ## MacBook Air M5 — local development
 
@@ -27,7 +27,7 @@ Expected `arm64`. No separate Java, Maven or PostgreSQL host install is required
 
 ## Ubuntu — local testing or private VM production
 
-Install Docker Engine and the Compose plugin following <https://docs.docker.com/engine/install/ubuntu/>; verify `docker version` and `docker compose version`. For production use a reverse proxy with trusted HTTPS and LAN/VPN access; the app defaults to `127.0.0.1:8080`. SSH tunnel for local verification: `ssh -N -L 8081:127.0.0.1:8080 user@vm`, then open `http://127.0.0.1:8081`. Never expose PostgreSQL or plain HTTP directly to the network.
+Install Docker Engine and the Compose plugin following <https://docs.docker.com/engine/install/ubuntu/>; verify `docker version` and `docker compose version`. For production use the supplied Caddy service with a real DNS name and trusted HTTPS. The loopback app port and SSH tunnel are development-only. Never expose PostgreSQL or plain HTTP directly to the network.
 
 ## New deployment
 
@@ -42,7 +42,7 @@ bash scripts/stop.sh   # stop later; containers, images and volumes are preserve
 
 `.env` is gitignored and must never be committed. The scripts never generate, rotate or print credentials; they refuse missing/placeholder `REPLACE_WITH` values for the two required passwords. The bootstrap admin is created only when `members` is empty; changing `.env` later does not reset an existing database password or admin hash.
 
-`scripts/run.sh` validates Docker/Compose/env, checks Compose config, builds with `--pull --no-cache`, removes old containers of the selected project (`down --remove-orphans`, never `-v`), starts with `--wait` (one retry for released loopback ports), and verifies `http://127.0.0.1:${PORTFOLIO_APP_PORT:-8080}/api/version`. Manual equivalent for development:
+`scripts/run.sh` validates Docker/Compose/env, checks Compose config, builds with `--pull --no-cache`, removes old containers of the selected project (`down --remove-orphans`, never `-v`), starts with `--wait` (one retry for released loopback ports), and verifies the loopback version endpoint in dev or `https://$PORTFOLIO_DOMAIN/api/version` in production. Manual equivalent for development:
 
 ```bash
 docker compose build --pull --no-cache app
@@ -101,13 +101,19 @@ Do not query or export `pass_hash` or `secret_envelope`.
 Explicitly name both files to skip the automatic development override:
 
 ```bash
-docker compose -f compose.yaml -f compose.prod.yaml build --pull --no-cache app
-docker compose -f compose.yaml -f compose.prod.yaml up -d --wait
+bash scripts/run.sh --prod   # only after launch authorization; builds and scans Caddy before startup
 docker compose -f compose.yaml -f compose.prod.yaml ps
 docker compose -f compose.yaml -f compose.prod.yaml port db 5432   # should show no published port
 ```
 
-`compose.prod.yaml` forces `PORTFOLIO_SWAGGER_ENABLED: "false"` and does not publish PostgreSQL. Use the same `-f` flags for all commands or set `COMPOSE_FILE=compose.yaml:compose.prod.yaml`. App port stays loopback (`127.0.0.1`). Configure Nginx/Caddy HTTPS at a private hostname, proxy to `http://127.0.0.1:8080`, use a trusted certificate, firewall and request limits, and configure the reverse proxy header behavior if needed (`server.forward-headers-strategy=none` is set). Native devices enter the HTTPS server URL. Keep the vault disabled (`PORTFOLIO_VAULT_ENABLED=false`) with real credentials until independent review. API integration server key is optional; see [API-Integration.md](API-Integration.md). Test with dummy data first.
+`compose.prod.yaml` forces `PORTFOLIO_SWAGGER_ENABLED: "false"` and does not publish PostgreSQL. Use the same `-f` flags for all commands or set `COMPOSE_FILE=compose.yaml:compose.prod.yaml`. The app port is unpublished. Set `PORTFOLIO_DOMAIN` to a real hostname pointing to the host, allow 80/443, and use the supplied Caddyfile. Caddy and the app join the dedicated proxy network at separately reserved addresses: `PORTFOLIO_PROXY_IP` (Caddy, default 172.30.250.2) and `PORTFOLIO_APP_PROXY_IP` (app, default 172.30.250.3), both in `PORTFOLIO_PROXY_SUBNET` (default 172.30.250.0/28). This avoids allocation collisions when the app starts first. If the subnet overlaps, change all three consistently; do not reuse the network gateway or either service address. Only Caddy's address is trusted. Caddy replaces the custom client-IP header with its direct socket peer; the app ignores it unless the source is precisely that IP. Do not attach untrusted containers or add an upstream CDN/proxy without review. Compose must support `!reset`. Keep automatic certificate data persistent; verify TLS and per-client rate limits in staging. The default `PORTFOLIO_CADDY_IMAGE` is the local tag `portfolio-caddy:2.11.9`, built by `caddy/Dockerfile` from digest-pinned official Caddy builder and runtime images. This is a local build tag, not a third-party image. The Caddy health check checks its loopback admin endpoint; hosted CI separately starts the actual production Compose files using a disposable project and verifies HTTPS using Caddy's local CA, login, identity, logout and forged-header throttling. The running container's image ID must match the exact rebuilt image scanned without HIGH/CRITICAL exceptions. Localhost CI TLS is not a substitute for the public-domain certificate and firewall check in staging. Native devices enter the HTTPS server URL. Keep the vault disabled (`PORTFOLIO_VAULT_ENABLED=false`) with real credentials until independent review. API integration server key is optional; see [API-Integration.md](API-Integration.md). Test with dummy data first.
+
+### Custom Caddy build and security maintenance
+
+The approved custom build uses the standard Caddy 2.11.9 CLI (no extra modules/plugins) in the official builder. It selects Go 1.27.5 using Go's verified toolchain download and updates the upstream dependencies `github.com/klauspost/compress` to `v1.20.2`, `golang.org/x/net` to `v0.65.0`, `github.com/smallstep/certificates` to `v0.31.0` (upstream JOSE migration), and `github.com/go-jose/go-jose/v4` to `v4.1.9`. It upgrades Alpine packages in the final official runtime image using the existing signed release repositories. No fork, module replacement, scanner exclusion or claim that Go JOSE v3 is removed is made; inspect the actual binary build information and Trivy result. See the [Caddy build documentation](https://caddyserver.com/docs/build), [Go release history](https://go.dev/doc/devel/release), [Smallstep releases](https://github.com/smallstep/certificates/releases), and [Go JOSE advisory](https://github.com/advisories/GHSA-mgcc-cww5-fp2q). The Dockerfile pins the two official multi-platform image index digests; only explicitly reviewed changes may update them. Alpine package updates can change the image ID between builds, so scan each fresh build.
+
+`bash scripts/run.sh --prod` requires [Trivy](https://trivy.dev/latest/getting-started/installation/) on the server, builds both the app and proxy, and fails on any Caddy HIGH/CRITICAL finding **before** stopping existing containers. Do not use an older unscanned image or bypass the scan. The weekly hosted CI schedule starts after this workflow is present on the default branch; it rebuilds and tests a disposable stack, scans the exact proxy ID, retains the report for 14 days, and neither publishes images nor deploys. See [CI](CI-README.md). If any scan remains red, review the package, advisory and fixed version and hold release approval.
+
 
 ## Operations
 
@@ -137,14 +143,18 @@ docker compose restart app
 4. Set GOOGLE_CLIENT_ID to the web OAuth client ID, GOOGLE_CLIENT_SECRET on the server only, and GOOGLE_REDIRECT_URI to the exact HTTPS root including trailing slash registered with Google. The browser checks state and supplies PKCE. For Android and iOS configure the signed package and bundle identifiers, native client IDs and the iOS reversed client URL scheme with the Google sign-in SDK. Build with `--dart-define=GOOGLE_CLIENT_ID=<web-client-id>`. Never supply the web secret to Flutter.
 5. Upgrade the clients and server together. Run tests in [Testing](Testing.md). Old admin-managed family visibility is intentionally retired. Members must explicitly invite each other. Rolling back to older code restores the old permissions model, so restore only in isolation for investigation.
 
+### Session behavior during maintenance
+
+Portfolio uses volatile in-memory bearer sessions, email challenges and rate-limit buckets on a single running app instance. A restart or container replacement clears them and signs all users out. Notify users before upgrades, ask them to finish saving changes, and have them sign in again afterward. Saved records and database-backed sharing grants persist if the volume is preserved. Restarting is not a substitute for durable rate limiting; do not scale to multiple instances without redesigning shared session/challenge and throttling state.
+
 
 ## Production launch checklist (preparation only)
 
-The steps below assume the production proxy and vault-disabled changes have been reviewed and merged by the owner, all checks pass on the final main commit, and staging has passed. They are **not authorization to deploy**. Use a dedicated Linux server (Ubuntu LTS suggested), an agreed domain, and a single app instance. No production install, DNS change or secret rotation is performed by this PR.
+The production proxy, custom Caddy build, vault-disabled override, email password reset and restart documentation are merged. The steps below assume all checks pass on the final main commit and staging has passed. They are **not authorization to deploy**. Use a dedicated Linux server (Ubuntu LTS suggested), an agreed domain, and a single app instance. No production install, DNS change or secret rotation is performed as part of this documentation update.
 
 ### 1. Prepare the host and DNS
 
-- Use a supported OS, non-root sudo operator, SSH key authentication, automatic security updates, encrypted disk, reliable time sync, Docker Engine with Compose v2 and GPG. Install Docker from the [official Linux instructions](https://docs.docker.com/engine/install/ubuntu/).
+- Use a supported OS, non-root sudo operator, SSH key authentication, automatic security updates, encrypted disk, reliable time sync, Docker Engine with Compose v2 (supporting `!reset`), Trivy and GPG. Install Docker from the [official Linux instructions](https://docs.docker.com/engine/install/ubuntu/).
 - Size CPU, memory and disk after staging load/backup measurements. Record the owner/operator, recovery contacts, domain expiry and incident process.
 - Point the domain's A record at the public server IPv4. Add AAAA only if IPv6 is configured and reachable. Confirm DNS resolves to the intended host; allow only necessary SSH and public TCP 80/443 (optional UDP 443 for HTTP/3).
 - Do not expose PostgreSQL, the Java app port or Caddy's administration interface. Check actual Docker-published ports and firewall from an external test host; host firewall rules alone may not constrain Docker-published ports.
@@ -160,14 +170,14 @@ test -f .env || (umask 077; cp .env.example .env)
 chmod 600 .env
 ```
 
-Substitute the reviewed commit SHA only after final CI. Edit the protected `.env` locally using [Environment setup](ENV_SETUP.md); do not commit or share it. Configure unique generated database/bootstrap passwords, a protected integration key if integrations are used, and the production domain (the proxy PR introduces `PORTFOLIO_DOMAIN`). Keep Swagger and vault off; the production override must enforce both. Keep the existing database volume and passwords during upgrades. No real keys are shown here.
+Substitute the reviewed commit SHA only after final CI. Edit the protected `.env` locally using [Environment setup](ENV_SETUP.md); do not commit or share it. Configure unique generated database/bootstrap passwords, a protected integration key if integrations are used, and the production domain (`PORTFOLIO_DOMAIN`). Keep Swagger and vault off; the production override must enforce both. Keep the existing database volume and passwords during upgrades. No real keys are shown here.
 
-Use a reviewed, scanned Caddy image/tag or pinned digest; the proxy PR supports `PORTFOLIO_CADDY_IMAGE`. Confirm the fixed proxy IP/subnet does not conflict with any Docker/host network. Caddy must be the only public entry point and overwrite the dedicated client-IP header; never point the trust setting at an arbitrary public address. See [Security](Security.md). Do not expose the direct app endpoint to the internet.
+Use the repository’s reviewed custom Caddy build (default local tag `portfolio-caddy:2.11.9`; `PORTFOLIO_CADDY_IMAGE` changes its local tag), not a third-party image. The official base images are digest-pinned and every fresh build must pass Trivy. Confirm that the Caddy and app IPs (`PORTFOLIO_PROXY_IP`, `PORTFOLIO_APP_PROXY_IP`) are distinct valid addresses in `PORTFOLIO_PROXY_SUBNET` and that the subnet does not conflict with any Docker/host network. Caddy must be the only public entry point and overwrite the dedicated client-IP header; never point the trust setting at an arbitrary public address. See [Security](Security.md). Do not expose the direct app endpoint to the internet.
 
 ### 3. Email sign-up and OAuth
 
 - Use the dedicated Portfolio mailbox with SMTP authentication, required STARTTLS and certificate verification. Set the existing SMTP variables and the sender address as described in [Environment setup](ENV_SETUP.md). Verify mail authentication, delivery, bounce handling and provider limits in staging. Use synthetic accounts, not existing personal records.
-- For Google OAuth, register the exact production HTTPS root including its final slash, configure the matching origin if needed and set the server-only client secret. Keep staging and production credentials separate. Test both new and existing account sign-in, user privacy and verified-email recovery (when the reset PR is approved).
+- For Google OAuth, register the exact production HTTPS root including its final slash, configure the matching origin if needed and set the server-only client secret. Keep staging and production credentials separate. Test both new and existing account sign-in, user privacy and verified-email recovery for ordinary password accounts.
 - Test sign-up/verify, duplicate and invalid email, expired and reused codes, brute-force limits from distinct client IPs, spoofed client-IP headers, successful reset, old password rejection, old-session revocation and Google-only recovery handling. Do not log codes or tokens.
 
 ### 4. Validate before the authorized startup
@@ -180,7 +190,7 @@ Confirm there is no host port for application/PostgreSQL, Caddy listens only as 
 
 ### 5. Backup and restore drill
 
-Use the existing [Backup and recovery](Backup-and-Recovery.md) commands and scripts, not separate duplicates. Export the same Compose files and project name as deployment; use `bash scripts/backup.sh` with a separately protected GPG passphrase file. Verify the encrypted output, copy it securely off-host, store recovery credentials separately and perform a `bash scripts/restore.sh <encrypted-backup>` drill into the separate restore database. Check schema releases, row counts and sample-account functionality in isolated staging; never switch or overwrite the live database as part of this drill. Record timestamp, tested backup checksum, recovered data scope, restore duration and operator. Agree backup frequency/retention and recovery objectives before launch (suggest daily and before upgrades); test restore periodically. Encrypted backups also contain private data and need access controls and retention.
+Use the existing [Backup and recovery](Backup-and-Recovery.md) commands and scripts, not separate duplicates. Export `COMPOSE_FILE=compose.yaml:compose.prod.yaml` and the same `COMPOSE_PROJECT_NAME` as deployment; use `bash scripts/backup.sh` with a separately protected GPG passphrase file. Verify the encrypted output, copy it securely off-host, store recovery credentials separately and perform a `bash scripts/restore.sh <encrypted-backup>` drill into the separate restore database. Check schema releases, row counts and sample-account functionality in isolated staging; never switch or overwrite the live database as part of this drill. Record timestamp, tested backup checksum, recovered data scope, restore duration and operator. Agree backup frequency/retention and recovery objectives before launch (suggest daily and before upgrades); test restore periodically. Encrypted backups also contain private data and need access controls and retention.
 
 ### 6. Controlled updates and rollback
 
@@ -191,4 +201,4 @@ Use the existing [Backup and recovery](Backup-and-Recovery.md) commands and scri
 
 ### Launch gates still outstanding
 
-Live public domain/TLS and firewall verification; production-like proxy spoof/throttle QA; actual full image scans including Caddy; staging email and OAuth; a verified restore using the actual existing scripts; independent privacy and access review; account deletion and published privacy policy (see [PRD](Portfolio-PRD.md)); and owner approval. No production deployment or merge is approved by this document.
+Live public domain/TLS and firewall verification; staging proxy spoof/throttle QA; fresh image scans including Caddy on the approved revision; staging email and OAuth; a verified restore using the existing scripts; independent privacy and access review; account deletion and published privacy policy (see [PRD](Portfolio-PRD.md)); and owner approval. Hosted CI validates the disposable production Compose stack, including verified local-CA HTTPS, login, spoofed-header throttling and the built Caddy image; this does not establish live deployment readiness. This document does not authorize production deployment.

@@ -33,3 +33,5 @@ bash scripts/restore.sh backups/portfolio-YYYYMMDD-HHMMSS.dump.gpg
 - Database rollback requires an operator-approved restore from a validated backup; never run `docker compose down -v` unless you intend to erase data.
 - Preserve `PORTFOLIO_INTEGRATION_KEY` in a separate protected backup if integrations are used; losing it makes stored provider credentials undecryptable (connections must be recreated). The Password Vault additionally requires the user's master password; neither the database backup alone nor a server admin can decrypt vault plaintext.
 - Test restore and encrypted backup round trips in isolated QA (`test/run-qa.sh` covers PostgreSQL dump/restore into a second QA database and, when GPG is installed, AES-256 encrypt/decrypt byte comparison). Production backup/recovery remains an operator responsibility.
+
+Before an approved upgrade or rollback, notify members that the app restart signs them out and invalidates pending email codes. Request confirmation that important edits are saved; then verify fresh sign-in after maintenance. Encrypted backup alone does not preserve in-memory sessions.

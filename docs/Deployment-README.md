@@ -101,8 +101,7 @@ Do not query or export `pass_hash` or `secret_envelope`.
 Explicitly name both files to skip the automatic development override:
 
 ```bash
-docker compose -f compose.yaml -f compose.prod.yaml build --pull --no-cache app
-docker compose -f compose.yaml -f compose.prod.yaml up -d --wait
+bash scripts/run.sh --prod   # only after launch authorization; builds and scans Caddy before startup
 docker compose -f compose.yaml -f compose.prod.yaml ps
 docker compose -f compose.yaml -f compose.prod.yaml port db 5432   # should show no published port
 ```
@@ -147,3 +146,59 @@ docker compose restart app
 ### Session behavior during maintenance
 
 Portfolio uses volatile in-memory bearer sessions, email challenges and rate-limit buckets on a single running app instance. A restart or container replacement clears them and signs all users out. Notify users before upgrades, ask them to finish saving changes, and have them sign in again afterward. Saved records and database-backed sharing grants persist if the volume is preserved. Restarting is not a substitute for durable rate limiting; do not scale to multiple instances without redesigning shared session/challenge and throttling state.
+
+
+## Production launch checklist (preparation only)
+
+The production proxy, custom Caddy build, vault-disabled override, email password reset and restart documentation are merged. The steps below assume all checks pass on the final main commit and staging has passed. They are **not authorization to deploy**. Use a dedicated Linux server (Ubuntu LTS suggested), an agreed domain, and a single app instance. No production install, DNS change or secret rotation is performed as part of this documentation update.
+
+### 1. Prepare the host and DNS
+
+- Use a supported OS, non-root sudo operator, SSH key authentication, automatic security updates, encrypted disk, reliable time sync, Docker Engine with Compose v2 (supporting `!reset`), Trivy and GPG. Install Docker from the [official Linux instructions](https://docs.docker.com/engine/install/ubuntu/).
+- Size CPU, memory and disk after staging load/backup measurements. Record the owner/operator, recovery contacts, domain expiry and incident process.
+- Point the domain's A record at the public server IPv4. Add AAAA only if IPv6 is configured and reachable. Confirm DNS resolves to the intended host; allow only necessary SSH and public TCP 80/443 (optional UDP 443 for HTTP/3).
+- Do not expose PostgreSQL, the Java app port or Caddy's administration interface. Check actual Docker-published ports and firewall from an external test host; host firewall rules alone may not constrain Docker-published ports.
+
+### 2. Check out an approved revision and configure secrets
+
+```bash
+git clone https://github.com/nethaji143/Portfolio.git
+cd Portfolio
+git fetch origin main
+git checkout --detach APPROVED_COMMIT_SHA
+test -f .env || (umask 077; cp .env.example .env)
+chmod 600 .env
+```
+
+Substitute the reviewed commit SHA only after final CI. Edit the protected `.env` locally using [Environment setup](ENV_SETUP.md); do not commit or share it. Configure unique generated database/bootstrap passwords, a protected integration key if integrations are used, and the production domain (`PORTFOLIO_DOMAIN`). Keep Swagger and vault off; the production override must enforce both. Keep the existing database volume and passwords during upgrades. No real keys are shown here.
+
+Use the repository’s reviewed custom Caddy build (default local tag `portfolio-caddy:2.11.9`; `PORTFOLIO_CADDY_IMAGE` changes its local tag), not a third-party image. The official base images are digest-pinned and every fresh build must pass Trivy. Confirm that the Caddy and app IPs (`PORTFOLIO_PROXY_IP`, `PORTFOLIO_APP_PROXY_IP`) are distinct valid addresses in `PORTFOLIO_PROXY_SUBNET` and that the subnet does not conflict with any Docker/host network. Caddy must be the only public entry point and overwrite the dedicated client-IP header; never point the trust setting at an arbitrary public address. See [Security](Security.md). Do not expose the direct app endpoint to the internet.
+
+### 3. Email sign-up and OAuth
+
+- Use the dedicated Portfolio mailbox with SMTP authentication, required STARTTLS and certificate verification. Set the existing SMTP variables and the sender address as described in [Environment setup](ENV_SETUP.md). Verify mail authentication, delivery, bounce handling and provider limits in staging. Use synthetic accounts, not existing personal records.
+- For Google OAuth, register the exact production HTTPS root including its final slash, configure the matching origin if needed and set the server-only client secret. Keep staging and production credentials separate. Test both new and existing account sign-in, user privacy and verified-email recovery for ordinary password accounts.
+- Test sign-up/verify, duplicate and invalid email, expired and reused codes, brute-force limits from distinct client IPs, spoofed client-IP headers, successful reset, old password rejection, old-session revocation and Google-only recovery handling. Do not log codes or tokens.
+
+### 4. Validate before the authorized startup
+
+```bash
+docker compose --env-file .env -f compose.yaml -f compose.prod.yaml config -q
+```
+
+Confirm there is no host port for application/PostgreSQL, Caddy listens only as intended, certificates are valid, the final image and proxy are scanned, and Swagger/vault are disabled. Verify the staging backup and restore procedure before exposing any user data. Only after explicit launch authorization, use the existing `bash scripts/run.sh --prod` (do not create a second deployment script). It uses the production Compose override and preserves the database volume. After startup, verify the HTTPS URL and `/api/version`, HTTP-to-HTTPS redirects, login, registration, user data isolation, admin aggregate-only access, scope-limited sharing and all web modules on mobile/desktop. Do not turn real public sign-up on if any security, backup or privacy gate fails.
+
+### 5. Backup and restore drill
+
+Use the existing [Backup and recovery](Backup-and-Recovery.md) commands and scripts, not separate duplicates. Export `COMPOSE_FILE=compose.yaml:compose.prod.yaml` and the same `COMPOSE_PROJECT_NAME` as deployment; use `bash scripts/backup.sh` with a separately protected GPG passphrase file. Verify the encrypted output, copy it securely off-host, store recovery credentials separately and perform a `bash scripts/restore.sh <encrypted-backup>` drill into the separate restore database. Check schema releases, row counts and sample-account functionality in isolated staging; never switch or overwrite the live database as part of this drill. Record timestamp, tested backup checksum, recovered data scope, restore duration and operator. Agree backup frequency/retention and recovery objectives before launch (suggest daily and before upgrades); test restore periodically. Encrypted backups also contain private data and need access controls and retention.
+
+### 6. Controlled updates and rollback
+
+- Review the PRs and actual CI on the final main SHA. Validate that same revision on isolated staging first. Notify users of maintenance; restarts sign them out, including administrators. Ask them to finish saving before proceeding.
+- Back up with the existing script; verify the restore drill and record the previous known-good commit, image and schema compatibility. Fetch and check out the reviewed new revision; use the existing production run script only when authorized.
+- Verify HTTPS/version, sign-in, signup/reset, data ownership and sample records. Inspect logs without exposing user data. Do not automatically roll back across incompatible security or schema changes; follow the existing rollback guide and use an isolated restore if necessary.
+- Never run `docker compose down -v` or delete/rename live databases during ordinary updates. Keep a documented incident rollback decision and escalate failed health/security checks.
+
+### Launch gates still outstanding
+
+Live public domain/TLS and firewall verification; staging proxy spoof/throttle QA; fresh image scans including Caddy on the approved revision; staging email and OAuth; a verified restore using the existing scripts; independent privacy and access review; account deletion and published privacy policy (see [PRD](Portfolio-PRD.md)); and owner approval. Hosted CI validates the disposable production Compose stack, including verified local-CA HTTPS, login, spoofed-header throttling and the built Caddy image; this does not establish live deployment readiness. This document does not authorize production deployment.

@@ -176,9 +176,9 @@ const ovDate = value => {
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtDay(s, {month: 'short', day: 'numeric', year: 'numeric'}) : s;
 };
 const ovAmount = (value, currency) => Number.isFinite(Number(value)) ? moneyC(Number(value), currency) : '—';
-const ovCategory = (d, id) => {
+const ovCategory = (d, id, stored = false) => {
   const found = (d.categories || []).find(c => c.id === id);
-  return found ? found.name : (id || 'General');
+  return found ? (stored ? found.name : categoryLabel(found)) : (id || (stored ? 'General' : t('General')));
 };
 const ovClamp = value => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
 const ovMonthKey = (month, delta) => {
@@ -226,8 +226,18 @@ const ovDonut = (slices, opts) => {
   const circles = [];
   const wrap = h('div', {className: 'donutWrap'});
   const centerText = value => h('strong', {className: String(value).length > 9 ? 'wideValue' : ''}, value);
-  const center = h('div', {className: 'donutCenter', 'aria-live': 'polite'},
-    centerText(opts.centerValue), h('small', {}, tr(opts.centerLabel)));
+  const center = h('div', {className: 'donutCenter', 'aria-live': 'polite'});
+  const caption = h('div', {className: 'donutMobileCaption', 'aria-live': 'polite'});
+  // The small-screen ring always contains a short code or percentage. Keep
+  // exact amounts and the complete label outside the ring rather than clipping them.
+  const updateCenter = (value, label, compact) => {
+    center.replaceChildren(centerText(value), h('small', {}, label),
+      h('span', {className: 'donutShort'}, compact));
+    caption.replaceChildren(h('span', {}, label),
+      ...(String(compact) !== String(value) ? [h('strong', {}, value)] : []));
+  };
+  const resetCenter = () => updateCenter(opts.centerValue, tr(opts.centerLabel), opts.centerCompact ?? opts.centerValue);
+  resetCenter();
   const legendButtons = [];
   const focus = index => {
     const current = wrap.dataset.active === undefined || wrap.dataset.active === '' ? -1 : Number(wrap.dataset.active);
@@ -237,8 +247,8 @@ const ovDonut = (slices, opts) => {
     circles.forEach((circle, i) => circle.classList.toggle('active', i === next));
     legendButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === next ? 'true' : 'false'));
     const slice = next >= 0 ? slices[next] : null;
-    center.replaceChildren(centerText(slice ? opts.format(slice.value) : opts.centerValue),
-      h('small', {}, slice ? slice.label : tr(opts.centerLabel)));
+    if (slice) updateCenter(opts.format(slice.value), slice.label, Math.round(slice.value * 100 / total) + '%');
+    else resetCenter();
   };
   slices.forEach((slice, i) => {
     const value = Math.max(0, Number(slice.value || 0));
@@ -270,7 +280,7 @@ const ovDonut = (slices, opts) => {
     legendButtons.push(item);
     return item;
   }));
-  return h('div', {className: 'donutLayout'}, wrap, legend);
+  return h('div', {className: 'donutLayout'}, wrap, legend, caption);
 };
 
 const ovGauge = (score, color, ariaLabel, label) => {
@@ -341,7 +351,8 @@ const ovOpen = (view, date) => {
 function ovSearch(d, items, legacy) {
   const results = h('div', {className: 'ovResults', hidden: true});
   const status = h('small', {role: 'status', className: 'muted'});
-  const search = input('overview', t('Search tasks, events, goals or money'), {type: 'search', autocomplete: 'off'});
+  const search = input('overview', 'Search records', {type: 'search', autocomplete: 'off',
+    'aria-label': t('Search tasks, events, goals or money'), title: t('Search tasks, events, goals or money')});
   search.oninput = () => {
     const query = search.value.trim().toLocaleLowerCase();
     results.replaceChildren();
@@ -355,10 +366,10 @@ function ovSearch(d, items, legacy) {
       results.append(btn(h('span', {}, h('strong', {}, title || kind), ovMeta(kind, date)),
         () => ovOpen(page, date), 'ovLink'));
     };
-    d.tasks.forEach(k => match(k.title, t('Task'), 'today', k.date, ovCategory(d,k.cat), k.priority));
-    d.events.forEach(e => match(e.title, t('Calendar'), 'calendar', e.date, ovCategory(d,e.cat)));
+    d.tasks.forEach(k => match(k.title, t('Task'), 'today', k.date, ovCategory(d,k.cat), ovCategory(d,k.cat,true), k.priority));
+    d.events.forEach(e => match(e.title, t('Calendar'), 'calendar', e.date, ovCategory(d,e.cat), ovCategory(d,e.cat,true)));
     d.goals.forEach(g => match(g.title, t('Goals'), 'goals', null, ...(g.milestones || []).map(m => m.title)));
-    d.expenses.forEach(e => match(e.what, t('Expense'), 'money', e.date, e.cat, e.amount));
+    d.expenses.forEach(e => match(e.what, t('Expense'), 'money', e.date, e.cat, SPEND.includes(e.cat) ? t(e.cat) : e.cat, e.amount));
     d.bills.forEach(b => match(b.name, t('Bill'), 'money', today(), b.amount));
     Object.entries(d.income || {}).forEach(([month, amount]) => match(t('Income'), t('Money'), 'money', month + '-01', amount));
     items?.forEach(i => match(i.label, i.module, Object.keys(MODULE_ROUTES).find(k => MODULE_ROUTES[k] === i.module),
@@ -401,7 +412,7 @@ function ovToday(d, date) {
     return h('label', {className: 'taskCheck' + (done(k) ? ' checked' : '')},
       check(done(k), () => { overviewGroup = key; toggle(k); Life.changed(); },
         msg(done(k) ? 'Mark not done: %1' : 'Mark done: %1',label)),
-      ovGrow(label), ovMeta(fmtTime(k.time), k.cat && ovCategory(d,k.cat)));
+      h('span', {className: 'ovTaskText'}, ovGrow(label), ovMeta(fmtTime(k.time), k.cat && ovCategory(d,k.cat))));
   });
   return ovWidget('ov-today', head(tr('Today'), btn(t('Open plan'), () => ovOpen('today', date), 'ghost')),
     h('div', {className: 'ovGroups', role: 'group', 'aria-label': t('Today')}, controls),
@@ -476,7 +487,7 @@ function ovLearning(topics, report) {
   const minutes = report?.learning?.minutes;
   return ovWidget('ov-learning', head(tr('Learning'), btn(t('Study & reports'), () => Life.go('study'), 'ghost')),
     h('div', {className:'ovFacts'}, ovFact(t('Topics'), topics?.length ?? '—'),
-      ovFact(t('Last 30 days'), minutes == null ? '—' : minutes + ' min')),
+      ovFact(t('Last 30 days'), minutes == null ? '—' : minutes + ' ' + tr('min'))),
     (!topics || minutes == null) && muted(t('Some records unavailable')),
     topics?.length ? muted(topics.slice(0,2).map(topic => topic.name).join(' · ')) :
       topics && muted(t('No study topics yet.')));
@@ -609,11 +620,12 @@ V.overview = async () => {
   monthExpenses.forEach(e => { const key = e.cat || 'Other'; budgetCats[key] = (budgetCats[key] || 0) + Number(e.amount || 0); });
   if (paidBills.length) budgetCats.Bills = (budgetCats.Bills || 0) + paidBills.reduce((sum, b) => sum + Number(b.amount || 0), 0);
   const budgetSlices = ovFoldSlices(Object.entries(budgetCats)).map(([label, value]) =>
-    ({label: tr(label), value, color: OV_BUDGET_COLORS[label] || 'var(--chart-8)'}));
+    ({label: Object.hasOwn(OV_BUDGET_COLORS, label) ? tr(label) : label, value, color: OV_BUDGET_COLORS[label] || 'var(--chart-8)'}));
   const budgetUsed = budgetLimit > 0 ? ovClamp(spent * 100 / budgetLimit) : null;
   const budgetChart = ovDonut(budgetSlices, {
     format: value => ovAmount(value, plannerCurrency),
     centerValue: budgetUsed !== null ? budgetUsed + '%' : ovAmount(spent, plannerCurrency),
+    centerCompact: budgetUsed !== null ? budgetUsed + '%' : '—',
     centerLabel: budgetUsed !== null ? tr('of budget used') : tr(spent ? 'spent' : 'no spending yet'),
     ariaLabel: msg('Budget spending by category for %1. Spent %2.',monthName,ovAmount(spent,plannerCurrency)),
     empty: 'Set a budget or add an expense to see the breakdown.'
@@ -684,7 +696,7 @@ V.overview = async () => {
         Object.entries(MODULE_ROUTES).map(([route, module]) => selectedTotals[module] !== undefined &&
           btn(module + ' · ' + currencyFormat(selectedTotals[module], selectedCurrency), () => Life.go(route), 'ovLink'))),
       familyLink()),
-    dashboard && muted((data.unvaluedItems || 0) + ' ' + t('unvalued') + ' · ' + (data.notice || '')));
+    dashboard && muted((data.unvaluedItems || 0) + ' ' + t('unvalued') + ' · ' + tr(data.notice || '')));
 
   const jump = btn(t('Assistant') + ' ↓', () => {
     const el = $('ov-assistant');

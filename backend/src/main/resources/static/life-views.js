@@ -10,8 +10,8 @@ const drop = (list, item, after = () => {}) => {
   list.splice(index, 1); after(); changed();
 };
 const cat = id => D().categories.find(c => c.id === id) || D().categories[0];
-const catTag = id => h('span', {className: 'tag', style: {borderLeftColor: cat(id).color}}, t(cat(id).name));
-const catSelect = () => select('cat', D().categories.map(c => [c.id, t(c.name)]));
+const catTag = id => h('span', {className: 'tag', style: {borderLeftColor: cat(id).color}}, categoryLabel(cat(id)));
+const catSelect = () => select('cat', D().categories.map(c => [c.id, categoryLabel(c)]), undefined, {translateLabels: false});
 const byTime = (a, b) => (a.time || '99').localeCompare(b.time || '99');
 const x = (fn, label, message = 'Delete this item?') => btn('×', () => {
   if (confirm(t(message))) fn();
@@ -388,7 +388,6 @@ V.notebook = async () => {
   ];
 };
 
-const SPEND = ['Food', 'Transport', 'Shopping', 'Home', 'Health', 'Fun', 'Other'];
 // Reuse the same record shapes and save queue for inline and quick entry.
 function addTask(fields, date) {
   D().tasks.push({id: uid(), ...fields, date, done: false, priority: 'Medium', projectId: ''});

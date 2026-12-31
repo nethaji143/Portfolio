@@ -468,6 +468,113 @@ try{
    }
   }finally{await member.setViewportSize({width:1440,height:900});await open('overview','en',false)}
  });
+ await test('Phase 2 text: localized categories and unclipped Overview search at 320px',member,async()=>{
+  const original=await member.evaluate(()=>({data:Life.data,date:Life.date}));
+  const locales=[
+   ['en',['Work','Fitness','Self-care','Home','Personal'],'Search records','Bills','min'],
+   ['hi',['काम','फिटनेस','स्व-देखभाल','घर','निजी'],'रिकॉर्ड खोजें','बिल','मिनट'],
+   ['es',['Trabajo','Ejercicio','Autocuidado','Hogar','Personal'],'Buscar registros','Facturas','minutos']
+  ];
+  const open=async(route)=>{
+   await member.evaluate(r=>Life.go(r),route);
+   await member.waitForFunction(r=>document.querySelector('#view')?.dataset.renderedRoute===r&&!document.querySelector('#view').hasAttribute('aria-busy'),route);
+  };
+  try{
+   await member.setViewportSize({width:320,height:900});
+   await member.evaluate(()=>{
+    Life.data=sample('Sample','INR');Life.date=today();Life.resetOverview();
+    Life.data.categories.push({id:'custom-test',name:'Food',color:'#777777'});
+    Life.data.tasks.push({id:'custom-task',title:'Bills',cat:'custom-test',date:today(),done:false});
+   });
+   for(const [lang,labels,placeholder,bills,minutes] of locales){
+    for(const dark of [false,true]){
+     await member.evaluate(({lang,dark})=>{Life.data.lang=lang;Life.data.dark=dark;Life.resetOverview()},{lang,dark});
+     await open('overview');
+     const field=member.locator('.ovSearch input');
+     assert.equal(await field.getAttribute('placeholder'),placeholder);
+     assert.equal(await field.getAttribute('aria-label'),await member.evaluate(()=>tr('Search tasks, events, goals or money')));
+     const fit=await field.evaluate(async e=>{
+      await document.fonts.ready;
+      const style=getComputedStyle(e),placeholderStyle=getComputedStyle(e,'::placeholder');
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      ctx.font=[placeholderStyle.fontWeight||style.fontWeight,placeholderStyle.fontSize||style.fontSize,placeholderStyle.fontFamily||style.fontFamily].join(' ');
+      const width=ctx.measureText(e.placeholder).width;
+      const available=e.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-24;
+      return {width,available,height:e.getBoundingClientRect().height,font:parseFloat(style.fontSize),scroll:document.documentElement.scrollWidth};
+     });
+     assert.ok(fit.width<=fit.available&&fit.height>=44&&fit.font>=14&&fit.scroll<=320,'search text clipped: '+JSON.stringify(fit));
+     const today=member.locator('#ov-today');
+     for(const label of [labels[0],labels[3],'Food'])assert.ok((await today.innerText()).includes(label),lang+' missing '+label);
+     for(const query of [labels[0],'Work',labels[3],'Home','Food']){
+      await field.fill(query);assert.ok(await member.locator('.ovResults button').count()>0,lang+' search '+query);
+     }
+     await field.fill('');
+     // Every Quick add label is an intact line, not just a fitting outer box.
+     const actions=await member.locator('#ov-quick .ovActions button').evaluateAll(els=>els.map(e=>{
+      const range=document.createRange();range.selectNodeContents(e);
+      const rect=range.getBoundingClientRect(),box=e.getBoundingClientRect();
+      return {lines:range.getClientRects().length,fits:rect.left>=box.left&&rect.right<=box.right,
+       font:parseFloat(getComputedStyle(e).fontSize),height:box.height,width:box.width};
+     }));
+     assert.ok(actions.length===3&&actions.every(a=>a.lines===1&&a.fits&&a.font>=14&&a.height>=44&&a.width>=44),'Quick add wraps '+JSON.stringify(actions));
+     assert.ok((await today.innerText()).includes('Bills'),'user-authored task name was translated');
+     const taskLayout=await today.locator('.ovTaskText').evaluateAll(els=>els.filter(e=>e.querySelector('.meta')).map(e=>{
+      const name=e.querySelector('.grow').getBoundingClientRect(),meta=e.querySelector('.meta').getBoundingClientRect(),box=e.getBoundingClientRect();
+      return {vertical:meta.top>=name.bottom-1,aligned:Math.abs(meta.left-name.left)<=1,fullWidth:name.width>=box.width-1};
+     }));
+     assert.ok(taskLayout.length>=2&&taskLayout.every(x=>x.vertical&&x.aligned&&x.fullWidth),'Today metadata not under task '+JSON.stringify(taskLayout));
+     assert.ok((await member.locator('#ov-learning').innerText()).includes(' '+minutes),'learning unit not localized');
+     const warning='Recorded totals only; reconcile legacy entries and overlapping holdings before relying on net worth.';
+     const translated=await member.evaluate(s=>tr(s),warning);
+     assert.ok((await member.locator('#ov-money').innerText()).includes(translated));
+     if(lang!=='en')assert.notEqual(translated,warning);
+     const ringFits=async(chart)=>{
+      const metrics=await chart.evaluate(async e=>{
+       await document.fonts.ready;
+       const svg=e.querySelector('.donutSvg').getBoundingClientRect(),short=e.querySelector('.donutShort'),range=document.createRange();
+       range.selectNodeContents(short);
+       const text=range.getBoundingClientRect(),cx=svg.left+svg.width/2,cy=svg.top+svg.height/2;
+       // Inner radius of a selected 17-unit stroke on the 42-unit ring.
+       const radius=Math.min(svg.width,svg.height)*(42-17/2)/120;
+       const inside=[text.left,text.right].every(x=>[text.top,text.bottom].every(y=>Math.hypot(x-cx,y-cy)<=radius+1));
+       const caption=e.querySelector('.donutMobileCaption').getBoundingClientRect();
+       return {inside,lines:range.getClientRects().length,font:parseFloat(getComputedStyle(short).fontSize),
+        captionBelow:caption.top>=svg.bottom-1,captionFont:parseFloat(getComputedStyle(e.querySelector('.donutMobileCaption')).fontSize),
+        width:document.documentElement.scrollWidth};
+      });
+      assert.ok(metrics.inside&&metrics.lines===1&&metrics.font===14&&metrics.captionBelow&&metrics.captionFont===14&&metrics.width<=320,'ring text overflows '+JSON.stringify(metrics));
+     };
+     const charts=[member.locator('#ov-money .donutLayout'),member.locator('#ov-budget .donutLayout')];
+     for(const chart of charts)await ringFits(chart);
+     assert.equal(await charts[1].locator('.legendLabel').filter({hasText:new RegExp('^'+bills+'$')}).count(),1);
+     await member.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)});
+     await member.screenshot({path:path.join(output,engine+'-phase2-text-'+lang+'-320-'+(dark?'dark':'light')+'.png'),fullPage:true});
+     // Select each segment with the legend: exact values remain visible outside
+     // the ring, and the compact selection percentage is still within its hole.
+     for(const chart of charts){
+      const legend=chart.locator('.legendItem');
+      for(let i=0;i<await legend.count();i++){
+       const item=legend.nth(i),label=await item.locator('.legendLabel').innerText(),amount=await item.locator('.legendFigures strong').innerText();
+       await item.click();
+       assert.equal(await item.getAttribute('aria-pressed'),'true');
+       await ringFits(chart);
+       assert.equal(await chart.locator('.donutMobileCaption span').innerText(),label);
+       assert.equal(await chart.locator('.donutMobileCaption strong').innerText(),amount);
+      }
+     }
+     await member.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)});
+     await member.screenshot({path:path.join(output,engine+'-phase2-polish-'+lang+'-320-'+(dark?'dark':'light')+'.png'),fullPage:true});
+    }
+    await open('today');
+    const options=await member.locator('select[name=cat] option').evaluateAll(els=>els.map(e=>[e.value,e.textContent]));
+    assert.deepEqual(options,[...['work','fitness','selfcare','home','personal','custom-test'].map((id,i)=>[id,[...labels,'Food'][i]])]);
+   }
+  }finally{
+   await member.setViewportSize({width:1440,height:900});
+   await member.evaluate(({data,date})=>{Life.data=data;Life.date=date;Life.resetOverview()},original);
+   await open('overview');
+  }
+ });
  await test('Phase 2: keyboard menu and labeled dialog',member,async()=>{
   await member.setViewportSize({width:320,height:850});
   try{

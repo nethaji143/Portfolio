@@ -1909,8 +1909,8 @@ const muted = text => h('p', {className: 'muted'}, text);
 const bar = pct => h('div', {className: 'bar'}, h('i', {style: {width: Math.min(100, pct || 0) + '%'}}));
 const pct = (done, total) => total ? Math.round(done * 100 / total) : 0;
 const check = (checked, onchange, label) => h('input', {type: 'checkbox', checked: !!checked, onchange, 'aria-label': label});
-const select = (name, options, value, props = {}) => {
-  const s = h('select', {name, 'aria-label': name, ...props}, options.map(o => h('option', {value: o[0]}, t(o[1]))));
+const select = (name, options, value, {translateLabels = true, ...props} = {}) => {
+  const s = h('select', {name, 'aria-label': name, ...props}, options.map(o => h('option', {value: o[0]}, translateLabels ? t(o[1]) : o[1])));
   if (value !== undefined) s.value = value;
   return s;
 };
@@ -1973,6 +1973,9 @@ function editor(title, fields, save, remove, extra = []) {
 
 /* ---------- data ---------- */
 const CATEGORIES = [['work', 'Work', '#D98E4A'], ['fitness', 'Fitness', '#8DA585'], ['selfcare', 'Self-care', '#D9A0A6'], ['home', 'Home', '#E58872'], ['personal', 'Personal', '#F0B893']];
+// Localize only unchanged built-in categories; preserve user-edited names and IDs.
+const categoryLabel = c => CATEGORIES.some(([id, name]) => c.id === id && c.name === name) ? tr(c.name) : c.name;
+const SPEND = ['Food', 'Transport', 'Shopping', 'Home', 'Health', 'Fun', 'Other'];
 const step = (time, title) => ({id: uid(), time, title});
 function blank(name = '', currency = 'INR') {
   return {schema: 1, onboarded: false, sample: false, name, currency, lang: 'en', dark: false, waterGoal: 6, budget: 0,

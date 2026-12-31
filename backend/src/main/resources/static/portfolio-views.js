@@ -176,9 +176,9 @@ const ovDate = value => {
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? fmtDay(s, {month: 'short', day: 'numeric', year: 'numeric'}) : s;
 };
 const ovAmount = (value, currency) => Number.isFinite(Number(value)) ? moneyC(Number(value), currency) : '—';
-const ovCategory = (d, id) => {
+const ovCategory = (d, id, stored = false) => {
   const found = (d.categories || []).find(c => c.id === id);
-  return found ? found.name : (id || 'General');
+  return found ? (stored ? found.name : categoryLabel(found)) : (id || (stored ? 'General' : t('General')));
 };
 const ovClamp = value => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
 const ovMonthKey = (month, delta) => {
@@ -341,7 +341,8 @@ const ovOpen = (view, date) => {
 function ovSearch(d, items, legacy) {
   const results = h('div', {className: 'ovResults', hidden: true});
   const status = h('small', {role: 'status', className: 'muted'});
-  const search = input('overview', t('Search tasks, events, goals or money'), {type: 'search', autocomplete: 'off'});
+  const search = input('overview', 'Search records', {type: 'search', autocomplete: 'off',
+    'aria-label': t('Search tasks, events, goals or money'), title: t('Search tasks, events, goals or money')});
   search.oninput = () => {
     const query = search.value.trim().toLocaleLowerCase();
     results.replaceChildren();
@@ -355,10 +356,10 @@ function ovSearch(d, items, legacy) {
       results.append(btn(h('span', {}, h('strong', {}, title || kind), ovMeta(kind, date)),
         () => ovOpen(page, date), 'ovLink'));
     };
-    d.tasks.forEach(k => match(k.title, t('Task'), 'today', k.date, ovCategory(d,k.cat), k.priority));
-    d.events.forEach(e => match(e.title, t('Calendar'), 'calendar', e.date, ovCategory(d,e.cat)));
+    d.tasks.forEach(k => match(k.title, t('Task'), 'today', k.date, ovCategory(d,k.cat), ovCategory(d,k.cat,true), k.priority));
+    d.events.forEach(e => match(e.title, t('Calendar'), 'calendar', e.date, ovCategory(d,e.cat), ovCategory(d,e.cat,true)));
     d.goals.forEach(g => match(g.title, t('Goals'), 'goals', null, ...(g.milestones || []).map(m => m.title)));
-    d.expenses.forEach(e => match(e.what, t('Expense'), 'money', e.date, e.cat, e.amount));
+    d.expenses.forEach(e => match(e.what, t('Expense'), 'money', e.date, e.cat, SPEND.includes(e.cat) ? t(e.cat) : e.cat, e.amount));
     d.bills.forEach(b => match(b.name, t('Bill'), 'money', today(), b.amount));
     Object.entries(d.income || {}).forEach(([month, amount]) => match(t('Income'), t('Money'), 'money', month + '-01', amount));
     items?.forEach(i => match(i.label, i.module, Object.keys(MODULE_ROUTES).find(k => MODULE_ROUTES[k] === i.module),

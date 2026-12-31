@@ -147,6 +147,39 @@ Life.changed = Life.render = () => {};
     assert.equal(cls(panel,'taskCheck').length,count);
     assert.equal(text(panel).includes('Past personal'),key!=='Done');
   }
+  // Built-in labels localize at the point of display, not in saved records.
+  const previousData=Life.data;
+  Life.data=sample('Sample','INR');
+  const localized=Life.data;
+  localized.categories.push({id:'custom',name:'Food',color:'#777777'});
+  localized.tasks.push({id:'custom-task',title:'Custom entry',cat:'custom',date:today(),done:false});
+  for(const [lang,labels,placeholder] of [
+    ['en',['Work','Fitness','Self-care','Home','Personal'],'Search records'],
+    ['hi',['काम','फिटनेस','स्व-देखभाल','घर','निजी'],'रिकॉर्ड खोजें'],
+    ['es',['Trabajo','Ejercicio','Autocuidado','Hogar','Personal'],'Buscar registros']
+  ]) {
+    localized.lang=lang;
+    const before=JSON.stringify(localized);
+    Life.resetOverview();
+    const [, localizedGrid]=await Life.views.overview();
+    const todayCard=byId(localizedGrid,'ov-today');
+    assert.ok(text(todayCard).includes(labels[0]));
+    assert.ok(text(todayCard).includes(labels[3]));
+    assert.ok(text(todayCard).includes('Food'));
+    const plan=Life.views.today().flatMap(all);
+    const categoryOptions=plan.find(el=>el.name==='cat').children;
+    assert.deepEqual(Array.from(categoryOptions,el=>text(el)),[...labels,'Food']);
+    assert.deepEqual(Array.from(categoryOptions,el=>el.value),['work','fitness','selfcare','home','personal','custom']);
+    const field=all(localizedGrid).find(el=>el.type==='search');
+    assert.equal(field.placeholder,placeholder);
+    assert.equal(field['aria-label'],vm.runInContext("tr('Search tasks, events, goals or money')",ctx));
+    for(const query of [labels[0],'Work',labels[3],'Home','Food']) {
+      field.value=query;field.oninput();
+      assert.ok(cls(byId(localizedGrid,'ov-quick'),'ovLink').length>0,lang+' '+query);
+    }
+    assert.equal(JSON.stringify(localized), before);
+  }
+  Life.data=previousData;
   const realDate=vm.runInContext('Date',ctx);
   ctx.Date=class extends Date { constructor(...args) { super(...(args.length ? args : ['2028-02-28T12:00:00'])); } };
   d.bills=[{name:'Month end',day:31,amount:1},{name:'Paid',day:27,paid:{'2028-02':true,'2028-03':true}}];

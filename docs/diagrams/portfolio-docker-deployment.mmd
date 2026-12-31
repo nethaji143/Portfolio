@@ -8,7 +8,7 @@ flowchart TB
         end
         PORT["Development app port: 127.0.0.1:${PORTFOLIO_APP_PORT:-8080}"]
         USER -->|"development only"| PORT
-        USER -->|"production HTTPS 443"| CADDY["Caddy (fixed proxy IP .2)"]
+        USER -->|"production HTTPS 443"| CADDY["Custom Caddy 2.11.9 (fixed proxy IP .2)"]
         CADDY -->|"dedicated proxy network; app fixed IP .3; replaced client-IP header"| APP
         PORT --> APP
         DEVPORT["Development-only DB port: 127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432"]

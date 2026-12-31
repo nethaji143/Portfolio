@@ -19,6 +19,10 @@ export SPRING_MAIL_HOST= SPRING_MAIL_USERNAME= SPRING_MAIL_PASSWORD= PORTFOLIO_I
 # Exercise the production defaults themselves, not a test-only network replacement.
 unset PORTFOLIO_PROXY_IP PORTFOLIO_APP_PROXY_IP PORTFOLIO_PROXY_SUBNET PORTFOLIO_CADDY_IMAGE
 compose=(docker compose --env-file /dev/null -p "$project" -f compose.yaml -f compose.prod.yaml)
+# CI passes the exact built and scanned image identity, not just a mutable tag.
+expected_caddy_id="${CADDY_IMAGE_ID:?Build production Caddy before the smoke test}"
+[[ "$expected_caddy_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+test "$(docker image inspect --format '{{.Id}}' portfolio-caddy:2.11.9)" = "$expected_caddy_id"
 # Never take over an existing project's containers or volumes.
 if [[ -n "$(docker ps -aq --filter "label=com.docker.compose.project=$project")" || -n "$(docker volume ls -q --filter "label=com.docker.compose.project=$project")" ]]; then
   echo "Refusing to reuse an existing smoke-test project." >&2
@@ -45,12 +49,12 @@ app_id="$("${compose[@]}" ps -q app)"
 proxy_id="$("${compose[@]}" ps -q caddy)"
 test -n "$db_id" && test -n "$app_id" && test -n "$proxy_id"
 # Confirm the actual running containers, IPs, health statuses and port mappings.
-python3 - "$project" "$db_id" "$app_id" "$proxy_id" <<'PY'
+python3 - "$project" "$db_id" "$app_id" "$proxy_id" "$expected_caddy_id" <<'PY'
 import json
 import subprocess
 import sys
 
-project, *ids = sys.argv[1:]
+project, *ids, expected_caddy_id = sys.argv[1:]
 db, app, caddy = json.loads(subprocess.check_output(["docker", "inspect", *ids]))
 for name, item in (("db", db), ("app", app), ("caddy", caddy)):
     assert item["State"]["Health"]["Status"] == "healthy", f"{name} not healthy"
@@ -60,7 +64,9 @@ network = project + "_proxy"
 assert app["NetworkSettings"]["Networks"][network]["IPAddress"] == "172.30.250.3", "app proxy IP mismatch"
 assert caddy["NetworkSettings"]["Networks"][network]["IPAddress"] == "172.30.250.2", "Caddy proxy IP mismatch"
 assert "PORTFOLIO_TRUSTED_PROXY_IP=172.30.250.2" in app["Config"]["Env"], "untrusted peer config"
-assert caddy["Config"]["Image"] == "caddy:2.11.9-alpine", "Caddy image mismatch"
+assert caddy["Config"]["Image"] == "portfolio-caddy:2.11.9", "Caddy image tag mismatch"
+assert caddy["Image"] == expected_caddy_id, "Running Caddy image ID differs from CI scan target"
+print("PASS: Production container uses exact custom Caddy image " + expected_caddy_id)
 print("PASS: PostgreSQL, app and Caddy healthy; dedicated addresses and no published app/DB ports")
 PY
 

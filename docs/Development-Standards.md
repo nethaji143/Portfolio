@@ -52,7 +52,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
   - API smoke/security coverage in `test/smoke.py`, `test/extended-api.py`, `test/restart-check.py` and browser tests in `test/ui.cjs` or `test/browser-smoke.cjs` where relevant.
   - Vault crypto/CSV checks in `test/vault-unit.cjs` when touching vault code.
 - Run focused checks while developing (`mvn -B test` in `backend/`, `node --check` on changed static JS, `node test/vault-unit.cjs`), then the isolated full QA runner `bash test/run-qa.sh` for release-quality validation. Use synthetic data only; the QA runner must never touch the normal application database.
-- Validate Compose files with `docker compose config -q` using the same flags as CI; test actual production-mode startup, HTTPS login and the pinned Caddy image vulnerability scan in disposable hosted CI, and keep `scripts/*.sh` syntax valid with `bash -n`.
+- Validate Compose files with `docker compose config -q` using the same flags as CI; test actual production-mode startup, HTTPS login and the exact rebuilt Caddy image vulnerability scan in disposable hosted CI (including weekly rebuild/scan on the default branch, no HIGH/CRITICAL exclusions), and keep `scripts/*.sh` syntax valid with `bash -n`.
 - Record actual observed results and unresolved/blocked checks in [Testing.md](Testing.md). Never report unexecuted or blocked checks as passed. Treat dependency/container scans, live provider checks, native packaging and independent security review as explicit release gates.
 
 ## Documentation conventions

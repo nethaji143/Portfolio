@@ -12,7 +12,11 @@ services:
         ipv4_address: ${PORTFOLIO_APP_PROXY_IP:-172.30.250.3}
 
   caddy:
-    image: ${PORTFOLIO_CADDY_IMAGE:-caddy:2.11.9-alpine}
+    image: ${PORTFOLIO_CADDY_IMAGE:-portfolio-caddy:2.11.9}
+    build:
+      context: ./caddy
+      dockerfile: Dockerfile
+    pull_policy: never
     environment:
       PORTFOLIO_DOMAIN: ${PORTFOLIO_DOMAIN:-localhost}
     ports:

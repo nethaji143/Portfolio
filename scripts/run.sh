@@ -26,8 +26,9 @@ Environment overrides:
   PORTFOLIO_APP_PORT    Host loopback port for the app (default: 8080)
   PORTFOLIO_DB_PORT     Host loopback port for dev PostgreSQL (default: 5432)
 
-The script rebuilds the image with --pull --no-cache and removes old
-containers of the selected project. It never deletes the database volume.
+The script rebuilds images with --pull --no-cache and removes old
+containers of the selected project. Production also builds and scans Caddy
+before replacing containers. It never deletes the database volume.
 EOF
 }
 
@@ -93,7 +94,15 @@ compose config -q || { echo "Compose configuration is invalid; nothing was chang
 
 echo "Project: $PROJECT ($MODE mode) — $ROOT"
 echo "Step 1/4: Building fresh application image (--pull --no-cache)..."
-compose build --pull --no-cache app
+if [ "$MODE" = "prod" ]; then
+  command -v trivy >/dev/null 2>&1 || { echo "Production requires Trivy to scan the freshly built Caddy image." >&2; exit 2; }
+  compose build --pull --no-cache app caddy
+  caddy_image="$(compose config --images caddy)"
+  caddy_id="$(docker image inspect --format '{{.Id}}' "$caddy_image")"
+  trivy image --exit-code 1 --severity HIGH,CRITICAL "$caddy_id"
+else
+  compose build --pull --no-cache app
+fi
 
 echo "Step 2/4: Removing old project containers (database volume is preserved)..."
 compose down --remove-orphans
@@ -101,10 +110,10 @@ compose down --remove-orphans
 sleep 2
 
 echo "Step 3/4: Starting fresh containers..."
-if ! compose up -d --wait; then
+if ! compose up -d --no-build --wait; then
   echo "Start attempt failed; retrying once after allowing ports to be released..." >&2
   sleep 3
-  if ! compose up -d --wait; then
+  if ! compose up -d --no-build --wait; then
     echo "Deployment failed while starting services. Recent logs:" >&2
     compose logs --no-color --tail=80 app db >&2 || true
     exit 1

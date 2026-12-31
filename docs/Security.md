@@ -27,7 +27,7 @@
 
 ## Remaining release gates
 
-OWASP ASVS/Top 10 review; CVE/SBOM scans of actual final dependencies/images (including the version-pinned Caddy image) (rerun after Dockerfile/package remediation and require passing Trivy HIGH/CRITICAL gate); XSS/CSRF/IDOR and malicious upload tests; rate-limit/reverse-proxy test; credential rotation; logging privacy; independent browser/vault crypto review; native platform and live-provider validation. No claim of vulnerability-free software.
+OWASP ASVS/Top 10 review; CVE/SBOM scans of actual final dependencies/images (including the custom Caddy 2.11.9 build from digest-pinned official bases; CI verifies the running image ID before scanning it, and weekly rebuilds recheck for new findings) (rerun after Dockerfile/package remediation and require passing Trivy HIGH/CRITICAL gate); XSS/CSRF/IDOR and malicious upload tests; rate-limit/reverse-proxy test; credential rotation; logging privacy; independent browser/vault crypto review; native platform and live-provider validation. No claim of vulnerability-free software.
 
 References: <https://owasp.org/www-project-top-ten/> and <https://owasp.org/www-project-application-security-verification-standard/>. See [Testing.md](Testing.md) and [CI-README.md](CI-README.md) for observed evidence and outstanding gates.
 

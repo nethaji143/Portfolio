@@ -206,3 +206,7 @@ CI renders the production Compose configuration with `PORTFOLIO_VAULT_ENABLED=tr
 ### Verified email password recovery (proposed)
 
 Run Maven tests including `PasswordResetApiTest`: new salted password and old-session revocation, single-use/expired codes, five incorrect tries, generic response for unknown address, resend limits across client IPs, superseded codes, concurrent credential-epoch changes and failure to deliver. Test a real email delivery, recovery after restart, login with old/new passwords, and multiple client IPs in disposable staging. No actual mailbox or production account is used by unit tests.
+
+### CI runner HTTP/HTTPS port collision diagnostics
+
+The production smoke job failed on PR #10 run 52944146751 and post-PR #12 main run 52948184153 because the hosted runner could not bind TCP port 443. The single PR #10 job retry and its post-merge main run passed unchanged; the recurring listener's identity has not yet been established. CI records TCP/UDP listeners for ports 80 and 443 and running Docker containers/published ports immediately before the production smoke test and again if it fails. This is diagnostic only; the production Compose ports, HTTPS verification, smoke assertions and Trivy failure gate remain unchanged. Do not stop an unidentified service or claim remediation without evidence.

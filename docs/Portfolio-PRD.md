@@ -121,3 +121,7 @@ Registration, administrator summary, owner invitations and scoped shared views r
 ### Easy UI Phase 2 (unreleased)
 
 Shared web action styles, readable text, 44px targets, keyboard focus, dialog names, acknowledgement-based save states and expanded Hindi/Spanish UI copy, including built-in task and event category labels and a compact, localized Overview search placeholder with its full accessible search scope. Phone Money and Budget charts keep a readable short centre and complete label/amount below, Today puts time and category under the task title, and Quick add labels do not break. Built-in Bills, minutes and the recorded-totals notice are localized without translating user-authored names. No schema, API contracts, currency formulas, module layout redesign or Phase 1 feature removals. Uncertain create outcomes must not be retried automatically. Hosted Playwright and Docker QA results determine completion; see [Testing](Testing.md).
+
+### Password recovery (proposed)
+
+Verified ordinary password accounts can request an expiring single-use email code and set a new password without signing in. Responses do not disclose account existence; reset attempts are limited, password hashes retain independent salts, and old sessions are invalidated. Google-only and administrator accounts are not reset through the public email form. No schema change; native-client recovery remains a follow-up.

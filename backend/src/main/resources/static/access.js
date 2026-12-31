@@ -94,7 +94,8 @@ Life.views.family = async () => {
 
 Life.setupSignIn = async () => {
   const form=$('register'), status=$('verification');
-  const toggle=show=>{form.hidden=!show;$('loginForm').hidden=show;};
+  const reset=$('passwordReset'), resetStatus=$('resetStatus');
+  const toggle=show=>{form.hidden=!show;reset.hidden=true;$('loginForm').hidden=show;};
   const finish=data=>{
     sessionStorage.setItem('portfolio_token',data.token);
     location.replace('/#overview'); location.reload();
@@ -117,11 +118,42 @@ Life.setupSignIn = async () => {
     const fields=Object.fromEntries(new FormData(form));
     try{finish(await send('verify',{...fields,name:fields.display}));}catch(err){status.textContent=tr(err.message);}
   });
+  const resetRequest=async(path,body)=>{
+    let r;
+    try{r=await fetch('/api/password-reset/'+path,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+    catch{throw Error('Could not reset password. Try again later.');}
+    if(!r.ok)throw Error(r.status===429?'Too many attempts. Try later.':r.status===400&&path==='confirm'?'Invalid or expired reset code. Request a new code.':'Could not reset password. Try again later.');
+  };
+  $('forgotPassword').onclick=()=>{
+    const entered=$('loginForm').elements.username.value;
+    toggle(false);$('loginForm').hidden=true;reset.hidden=false;
+    reset.reset();resetStatus.textContent='';if(entered.includes('@'))reset.elements.email.value=entered;
+    reset.elements.email.focus();
+  };
+  $('backFromReset').onclick=()=>{reset.reset();resetStatus.textContent='';toggle(false);$('forgotPassword').focus();};
+  $('sendResetCode').onclick=async()=>{
+    if(!reset.elements.email.reportValidity())return;
+    $('sendResetCode').disabled=true;
+    try{await resetRequest('send',{email:reset.elements.email.value});resetStatus.textContent=tr('If this account can be reset, check your email for a code.');}
+    catch(e){resetStatus.textContent=tr(e.message);}finally{$('sendResetCode').disabled=false;}
+  };
+  reset.onsubmit=guardedSubmit(async e=>{
+    e.preventDefault();
+    const fields=Object.fromEntries(new FormData(reset));
+    try{
+      await resetRequest('confirm',fields);
+      reset.reset();resetStatus.textContent='';toggle(false);
+      $('loginForm').elements.password.value='';
+      $('loginError').textContent=tr('Password reset. Sign in with your new password.');
+      $('loginForm').elements.username.focus();
+    }catch(err){resetStatus.textContent=tr(err.message);}
+  });
   const params=new URLSearchParams(location.search);
   if(params.has('state'))history.replaceState({},'', '/');
   try{
     const options=await (await fetch('/api/signup')).json();
     $('newAccount').hidden=!options.email;
+    $('forgotPassword').hidden=!options.email;
     $('googleSign').hidden=!options.client;
     const encode=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
     $('googleSign').onclick=async()=>{

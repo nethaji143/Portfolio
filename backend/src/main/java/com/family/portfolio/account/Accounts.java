@@ -23,16 +23,22 @@ public class Accounts {
 
  public Accounts(JdbcTemplate db){this.db=db;}
 
- synchronized void limit(String key){
+ synchronized void limit(String key){limit(key,10,Duration.ofMinutes(5));}
+ synchronized void limit(String key,int maximum,Duration window){
   Instant now=Instant.now();attempts.entrySet().removeIf(e->e.getValue().until().isBefore(now));
   Attempt a=attempts.get(key);
-  if(a!=null && a.count()>=10)throw ApiErrors.fail(HttpStatus.TOO_MANY_REQUESTS,"Retry later");
+  if(a!=null && a.count()>=maximum)throw ApiErrors.fail(HttpStatus.TOO_MANY_REQUESTS,"Retry later");
   if(a==null && attempts.size()>=10000)throw ApiErrors.fail(HttpStatus.TOO_MANY_REQUESTS,"Retry later");
-  attempts.put(key,new Attempt(a==null?1:a.count()+1,a==null?now.plusSeconds(300):a.until()));
+  attempts.put(key,new Attempt(a==null?1:a.count()+1,a==null?now.plus(window):a.until()));
  }
  public void audit(long owner,String action,String target){db.update("INSERT INTO audit_events(actor_id,action,target) VALUES(?,?,?)",owner,action,target);}
  public String currency(long owner){return db.queryForObject("SELECT currency FROM members WHERE id=?",String.class,owner).trim();}
  String clean(String v,int max){v=v==null?"":v.strip(); if(v.length()>max)throw ApiErrors.bad("Text too long");return v;}
+ String email(String raw){
+  String value=clean(raw,254).toLowerCase(Locale.ROOT);
+  if(!value.matches("[a-z0-9._+%-]+@[a-z0-9.-]+[.][a-z]{2,63}"))throw ApiErrors.bad("Invalid email");
+  return value;
+ }
  String username(String v){v=clean(v,64).toLowerCase(Locale.ROOT);if(!v.matches("[a-z0-9_.-]{3,64}"))throw ApiErrors.bad("Invalid username");return v;}
  String password(String v){if(v==null||v.length()<12||v.length()>128)throw ApiErrors.bad("Password must be 12–128 characters");return v;}
  private String hash(String secret,byte[] salt){

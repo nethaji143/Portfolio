@@ -4,3 +4,5 @@ services:
   app:
     environment:
       PORTFOLIO_SWAGGER_ENABLED: "false"
+      # Production remains disabled until the owner explicitly approves a separate change.
+      PORTFOLIO_VAULT_ENABLED: "false"

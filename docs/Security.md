@@ -40,3 +40,7 @@ The 30 December 2026 [Advanced QA evidence](https://github.com/nethaji143/Portfo
 | `com.google.guava:guava` | `33.1.0-jre` | CVE-2026-102554 / GHSA-xxph-c9ww-hj94 | `33.7.2-android` | `33.7.2-jre` |
 
 The [upstream release](https://github.com/google/guava/releases/tag/v33.7.2) explicitly documents the fix for this CVE and offers JRE and Android artifacts. [Maven Central](https://central.sonatype.com/artifact/com.google.guava/guava/33.7.2-jre) lists the JRE version, selected for the Java 17 server. Both scans remain mandatory with no suppressions. A fresh resolved dependency tree, image scan and hosted QA must confirm the remediation.
+
+### Production vault gate (proposed)
+
+Production Compose explicitly sets `PORTFOLIO_VAULT_ENABLED=false` even if the host or `.env` requests true. The owner must approve a separate reviewed change after vault security review before production activation. Experimental development and isolated QA using synthetic secrets are unchanged; do not place genuine passwords in the experimental vault.

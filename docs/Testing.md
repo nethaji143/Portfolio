@@ -194,3 +194,7 @@ Run the existing Overview unit checks, vault unit checks and the Advanced QA wor
 The legacy v0.2 disposable seed uses distinct 16-byte salts and matching PBKDF2-HMAC-SHA256 hashes for all seven synthetic users. The known dummy password is unchanged; the runtime password algorithm and database schema are unchanged. Run `python3 test/fixture-passwords.py` before seeding. The PostgreSQL security storage assertion is retained without modification.
 
 PR #6 Advanced QA run 52794063165 reported a duplicate fixture salt and one Guava advisory in both OSV and Trivy (see [Security.md](Security.md)). The fix pins the corrected server-side JRE version through Maven dependency management. This is not a scan exception. Hosted Maven, PostgreSQL, Chromium/WebKit, OSV and Trivy checks must pass on the new commit; do not infer pass status from the version pin.
+
+### Production vault gate (proposed)
+
+CI renders the production Compose configuration with `PORTFOLIO_VAULT_ENABLED=true` in the calling environment and asserts the effective app setting is false. Existing vault unit and QA tests with dummy secrets are retained.

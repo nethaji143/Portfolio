@@ -188,3 +188,9 @@ Run `node test/overview-unit.cjs` for blank and populated planners, failed sourc
 ### Easy UI Phase 2 regression gate (unreleased)
 
 Run the existing Overview unit checks, vault unit checks and the Advanced QA workflow. Unit coverage includes ambiguous create rejection and server-confirmed planner save status. Authenticated Chromium/WebKit suites check labeled dialogs, menu keyboard interactions, each route and study tabs at 320px in Hindi and Spanish, unbroken 14px navigation labels inside 44px targets, localized Assistant guidance and sample screenshots (including Hindi and Spanish Overview and Assistant) in light/dark at 320/1280px. The Phase 2 text regression checks localized built-in category labels and unchanged custom labels/IDs, search by stored or translated category, and measured placeholder fit (including native search decoration space) at 320px in English, Hindi and Spanish, both themes; generates browser screenshots. Existing Phase 1 checks remain enabled. Inspect actual hosted job results; do not treat this description as executed evidence.
+
+### QA security fixture and Guava remediation (unreleased)
+
+The legacy v0.2 disposable seed uses distinct 16-byte salts and matching PBKDF2-HMAC-SHA256 hashes for all seven synthetic users. The known dummy password is unchanged; the runtime password algorithm and database schema are unchanged. Run `python3 test/fixture-passwords.py` before seeding. The PostgreSQL security storage assertion is retained without modification.
+
+PR #6 Advanced QA run 52794063165 reported a duplicate fixture salt and one Guava advisory in both OSV and Trivy (see [Security.md](Security.md)). The fix pins the corrected server-side JRE version through Maven dependency management. This is not a scan exception. Hosted Maven, PostgreSQL, Chromium/WebKit, OSV and Trivy checks must pass on the new commit; do not infer pass status from the version pin.

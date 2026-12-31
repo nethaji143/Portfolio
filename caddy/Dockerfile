@@ -6,6 +6,7 @@ ENV GOTOOLCHAIN=go1.27.5 \
     GOPROXY=https://proxy.golang.org \
     CGO_ENABLED=0
 WORKDIR /build
+COPY main.go ./main.go
 # Build Caddy as a dependency to preserve its real version in Go build info.
 # Select upstream releases, not forked replacements or additional plugins.
 # The Smallstep upgrade attempts to remove unpatched go-jose/v3 from the graph.
@@ -20,7 +21,7 @@ RUN set -eux; \
     test "$(go list -m -f '{{.Version}}' github.com/caddyserver/caddy/v2)" = v2.11.9; \
     go mod verify; \
     mkdir -p /out; \
-    go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/caddy github.com/caddyserver/caddy/v2/cmd/caddy; \
+    go build -mod=readonly -trimpath -ldflags="-s -w" -o /out/caddy .; \
     go version -m /out/caddy; \
     /out/caddy version | grep -E '^v2[.]11[.]9( |$)'
 

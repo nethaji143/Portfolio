@@ -1,6 +1,55 @@
 # Explicit production override: use with -f compose.yaml -f compose.prod.yaml.
-# PostgreSQL is not published on the host; Swagger UI/API docs are disabled.
+# Caddy is the only published service; DB and app have no host ports.
 services:
   app:
+    ports: !reset []
     environment:
       PORTFOLIO_SWAGGER_ENABLED: "false"
+      # Production remains disabled until the owner explicitly approves a separate change.
+      PORTFOLIO_VAULT_ENABLED: "false"
+      PORTFOLIO_TRUSTED_PROXY_IP: ${PORTFOLIO_PROXY_IP:-172.30.250.2}
+    networks:
+      default: {}
+      proxy:
+        ipv4_address: ${PORTFOLIO_APP_PROXY_IP:-172.30.250.3}
+
+  caddy:
+    image: ${PORTFOLIO_CADDY_IMAGE:-portfolio-caddy:2.11.9}
+    build:
+      context: ./caddy
+      dockerfile: Dockerfile
+    pull_policy: never
+    environment:
+      PORTFOLIO_DOMAIN: ${PORTFOLIO_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      proxy:
+        ipv4_address: ${PORTFOLIO_PROXY_IP:-172.30.250.2}
+    healthcheck:
+      # Caddy's loopback-only admin API confirms the config is running. CI also tests TLS and login.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: ${PORTFOLIO_PROXY_SUBNET:-172.30.250.0/28}
+
+volumes:
+  caddy_data:
+  caddy_config:

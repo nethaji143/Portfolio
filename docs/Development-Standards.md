@@ -42,7 +42,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 
 - Keep configuration in `backend/src/main/resources/application.properties`, Compose files and documented environment variables. Never commit `.env`, real passwords, tokens, provider keys, database dumps, backups or `test/results/`.
 - `.env.example` must contain placeholders only. Deployment scripts validate required passwords and reject `REPLACE_WITH` placeholders; they never generate, rotate or print credentials.
-- Development Compose publishes PostgreSQL only on `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`; production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL unpublished and forces `PORTFOLIO_SWAGGER_ENABLED=false`.
+- Development Compose publishes PostgreSQL only on `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`; production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL and app unpublished, uses Caddy at a single explicitly trusted peer IP and the app at a separate configured fixed IP on a dedicated network, and forces `PORTFOLIO_SWAGGER_ENABLED=false`.
 - Document any new environment variable in `README.md`, the relevant deployment/operations document and `.env.example` when appropriate, without including secret values.
 
 ## Testing and quality gates
@@ -52,7 +52,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
   - API smoke/security coverage in `test/smoke.py`, `test/extended-api.py`, `test/restart-check.py` and browser tests in `test/ui.cjs` or `test/browser-smoke.cjs` where relevant.
   - Vault crypto/CSV checks in `test/vault-unit.cjs` when touching vault code.
 - Run focused checks while developing (`mvn -B test` in `backend/`, `node --check` on changed static JS, `node test/vault-unit.cjs`), then the isolated full QA runner `bash test/run-qa.sh` for release-quality validation. Use synthetic data only; the QA runner must never touch the normal application database.
-- Validate Compose files with `docker compose config -q` using the same flags as CI and keep `scripts/*.sh` syntax valid with `bash -n`.
+- Validate Compose files with `docker compose config -q` using the same flags as CI; test actual production-mode startup, HTTPS login and the exact rebuilt Caddy image vulnerability scan in disposable hosted CI (including weekly rebuild/scan on the default branch, no HIGH/CRITICAL exclusions), and keep `scripts/*.sh` syntax valid with `bash -n`.
 - Record actual observed results and unresolved/blocked checks in [Testing.md](Testing.md). Never report unexecuted or blocked checks as passed. Treat dependency/container scans, live provider checks, native packaging and independent security review as explicit release gates.
 
 ## Documentation conventions

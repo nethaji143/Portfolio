@@ -80,7 +80,7 @@ bash scripts/run.sh --prod    # fresh production deployment
 bash scripts/stop.sh --prod   # stop production stack
 ```
 
-`--prod` uses `compose.yaml` + `compose.prod.yaml`: Swagger/OpenAPI disabled and PostgreSQL not published on the host. The app still binds `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}`; put a trusted HTTPS reverse proxy in front for remote/LAN access. Never expose PostgreSQL or plain HTTP directly to the network.
+`--prod` uses `compose.yaml` + `compose.prod.yaml`: Swagger/OpenAPI disabled and PostgreSQL not published on the host. The production override removes the app host port and publishes only Caddy on 80/443. Set `PORTFOLIO_DOMAIN` and follow the [deployment guide](docs/Deployment-README.md). Never expose PostgreSQL or plain HTTP directly to the network.
 
 ### Manual Compose alternative
 
@@ -110,6 +110,11 @@ No secret values belong in this repository. `.env` is gitignored and untracked; 
 | `PORTFOLIO_ADMIN_USER` | `admin` | Bootstrap administrator username created only when `members` is empty. |
 | `PORTFOLIO_ADMIN_PASSWORD` | required, `.env` | Bootstrap administrator password (12–128 characters; use a unique long value). |
 | `PORTFOLIO_INTEGRATION_KEY` | empty | Base64-encoded 32-byte server key for encrypting stored API provider credentials. Connections return `503` until configured. |
+| `PORTFOLIO_DOMAIN` | `localhost` for config validation; required real DNS name for production script | HTTPS hostname for Caddy. |
+| `PORTFOLIO_PROXY_SUBNET` / `PORTFOLIO_PROXY_IP` | `172.30.250.0/28` / `172.30.250.2` | Dedicated proxy network and fixed Caddy peer; change with app proxy IP if subnet overlaps. |
+| `PORTFOLIO_APP_PROXY_IP` | `172.30.250.3` | Fixed app IP on the proxy network; must differ from Caddy and the network gateway. |
+| `PORTFOLIO_TRUSTED_PROXY_IP` | unset in dev; assigned from proxy IP in production | Exact proxy address; never trust a subnet. |
+| `PORTFOLIO_CADDY_IMAGE` | `portfolio-caddy:2.11.9` | Local tag for the custom Caddy build from digest-pinned official bases; production builds and scans the exact local image before replacing containers. |
 | `PORTFOLIO_SWAGGER_ENABLED` | `true` (dev), forced `false` in production override | Enables OpenAPI JSON and Swagger UI. |
 | `PORTFOLIO_VAULT_ENABLED` | `false` | Enable the experimental client-encrypted Password vault. |
 | `PORTFOLIO_DB_PORT` | `5432` | Host loopback port for PostgreSQL in development. |

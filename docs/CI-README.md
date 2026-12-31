@@ -7,7 +7,7 @@ Two workflows exist in `.github/workflows/`:
 - `portfolio-ci.yml` — basic CI: Java build/unit tests, Password Vault tests and Docker/Compose/script validation.
 - `portfolio-advanced-ci.yml` — advanced QA: isolated full QA runner (integration) and Flutter analysis/web compile.
 
-Both run on pushes to `main`, pull requests targeting `main`, and manual dispatch (`workflow_dispatch`). Workflows use read-only repository permissions and disable checkout credential persistence in the advanced jobs. Do not configure production passwords, live provider keys, personal database connections or password exports for these tests.
+Both run on pushes to `main`, pull requests targeting `main`, and manual dispatch (`workflow_dispatch`). Basic CI also runs weekly on Mondays at 03:17 UTC (08:47 IST) once its schedule is on the default branch. It rebuilds the proxy without cache, runs the production Compose smoke test and scans the exact image ID; the schedule never publishes or deploys an image. Workflows use read-only repository permissions and disable checkout credential persistence in the advanced jobs. Do not configure production passwords, live provider keys, personal database connections or password exports for these tests.
 
 ## Automated test scope
 
@@ -17,6 +17,8 @@ Both run on pushes to `main`, pull requests targeting `main`, and manual dispatc
 | Password vault encryption and CSV tests | Basic CI `vault`; advanced integration |
 | Docker image build (`backend/Dockerfile`) | Basic CI `docker` |
 | Compose config validation and `bash -n` scripts | Basic CI `docker`; advanced QA runs scripts |
+| Actual production Compose startup, health, HTTPS login/logout and header spoof rate limit smoke test | Basic CI `docker`; disposable GitHub-hosted runner, synthetic credentials, Caddy local CA |
+| Rebuild custom Caddy 2.11.9 from digest-pinned official images, update packages, scan the exact running proxy image ID (HIGH/CRITICAL) | Basic CI `docker`, including weekly rebuild; scan report retained for 14 days even on findings |
 | PostgreSQL synthetic v0.2 migration | Advanced integration |
 | API smoke: formulas, workbook preview/commit, Swagger, Notes, vault envelope, connections | Advanced integration |
 | Chromium and WebKit unified UI tests | Advanced integration |
@@ -47,7 +49,7 @@ Treat an advisory result as a finding to investigate. A matching dependency/imag
 ## Release checklist
 
 - Confirm `.gitignore` and placeholder-only `.env.example` exist in the source tree; never commit `.env`, databases, API keys, personal financial data or password exports.
-- Check basic CI and advanced QA workflows on the commit intended for release; confirm Trivy HIGH/CRITICAL gate passes.
+- Check basic CI and advanced QA workflows on the commit intended for release; confirm both application and production proxy Trivy HIGH/CRITICAL gates pass.
 - Record actual local/QA execution evidence in [Testing.md](Testing.md).
 - Review all manual/separate tests and document outstanding validation.
 - Apply schema releases additively, back up first and confirm the production Compose composition disables Swagger and does not publish PostgreSQL.

@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Weekly fresh build and security scan (Monday 03:17 UTC; default branch only).
+    - cron: '17 3 * * 1'
 
 permissions:
   contents: read
@@ -52,7 +55,7 @@ jobs:
   docker:
     name: Docker Image Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
 
     steps:
       - uses: actions/checkout@v6
@@ -71,3 +74,63 @@ jobs:
           PORTFOLIO_VAULT_ENABLED=true docker compose --env-file /dev/null -f compose.yaml -f compose.prod.yaml config --format json | python3 -c 'import json,sys; assert str(json.load(sys.stdin)["services"]["app"]["environment"]["PORTFOLIO_VAULT_ENABLED"]).lower()=="false"'
           QA_DB_PASSWORD=ci QA_PROJECT=ci QA_SOURCE="$PWD" PORTFOLIO_TEST_ADMIN_PASSWORD=ci QA_INTEGRATION_KEY=ci QA_PORT=18080 \
             docker compose --env-file /dev/null --project-directory test -f test/compose.qa.yaml config -q
+
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
+        with:
+          version: v0.77.0
+
+      - name: Rebuild the digest-pinned production Caddy image
+        id: caddy_build
+        env:
+          POSTGRES_PASSWORD: ci-config-placeholder
+          PORTFOLIO_ADMIN_PASSWORD: ci-config-placeholder
+        run: |
+          set -euo pipefail
+          compose=(docker compose --env-file /dev/null -f compose.yaml -f compose.prod.yaml)
+          image="$("${compose[@]}" config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["caddy"]["image"])')"
+          test "$image" = portfolio-caddy:2.11.9
+          "${compose[@]}" build --pull --no-cache caddy
+          image_id="$(docker image inspect --format '{{.Id}}' "$image")"
+          echo "image_id=$image_id" >> "$GITHUB_OUTPUT"
+          echo "Built production Caddy: $image_id"
+
+      - name: Validate the custom production Caddy image and configurable addresses
+        env:
+          CADDY_IMAGE_ID: ${{ steps.caddy_build.outputs.image_id }}
+          POSTGRES_PASSWORD: ci-config-placeholder
+          PORTFOLIO_ADMIN_PASSWORD: ci-config-placeholder
+        run: |
+          set -euo pipefail
+          compose=(docker compose --env-file /dev/null -f compose.yaml -f compose.prod.yaml)
+          image="$("${compose[@]}" config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["caddy"]["image"])')"
+          test "$image" = portfolio-caddy:2.11.9
+          test "$(docker image inspect --format '{{.Id}}' "$image")" = "$CADDY_IMAGE_ID"
+          docker run --rm -e PORTFOLIO_DOMAIN=localhost -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" "$CADDY_IMAGE_ID" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          # Exercise alternate configuration; assert trust follows Caddy, not the app.
+          PORTFOLIO_PROXY_SUBNET=172.30.251.0/28 PORTFOLIO_PROXY_IP=172.30.251.4 PORTFOLIO_APP_PROXY_IP=172.30.251.5 \
+            "${compose[@]}" config --format json | python3 -c 'import json,sys; c=json.load(sys.stdin); a=c["services"]["app"]; p=c["services"]["caddy"]; assert a["networks"]["proxy"]["ipv4_address"]=="172.30.251.5"; assert p["networks"]["proxy"]["ipv4_address"]=="172.30.251.4"; assert a["environment"]["PORTFOLIO_TRUSTED_PROXY_IP"]=="172.30.251.4"; assert c["networks"]["proxy"]["ipam"]["config"][0]["subnet"]=="172.30.251.0/28"'
+
+      - name: Start and smoke-test the production Compose stack
+        env:
+          CADDY_IMAGE_ID: ${{ steps.caddy_build.outputs.image_id }}
+        run: bash test/production-compose-smoke.sh
+
+      - name: Scan the exact production Caddy image (HIGH/CRITICAL)
+        if: always() && steps.caddy_build.outcome == 'success'
+        env:
+          CADDY_IMAGE_ID: ${{ steps.caddy_build.outputs.image_id }}
+        run: |
+          set -euo pipefail
+          test -n "$CADDY_IMAGE_ID"
+          echo "Scanning the exact production image: $CADDY_IMAGE_ID"
+          trivy image --exit-code 1 --severity HIGH,CRITICAL "$CADDY_IMAGE_ID" | tee caddy-trivy.txt
+
+      - name: Upload Caddy scan report
+        if: always() && steps.caddy_build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-caddy-trivy
+          path: caddy-trivy.txt
+          if-no-files-found: error
+          retention-days: 14

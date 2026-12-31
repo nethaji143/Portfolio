@@ -30,3 +30,13 @@
 OWASP ASVS/Top 10 review; CVE/SBOM scans of actual final dependencies/images (rerun after Dockerfile/package remediation and require passing Trivy HIGH/CRITICAL gate); XSS/CSRF/IDOR and malicious upload tests; rate-limit/reverse-proxy test; credential rotation; logging privacy; independent browser/vault crypto review; native platform and live-provider validation. No claim of vulnerability-free software.
 
 References: <https://owasp.org/www-project-top-ten/> and <https://owasp.org/www-project-application-security-verification-standard/>. See [Testing.md](Testing.md) and [CI-README.md](CI-README.md) for observed evidence and outstanding gates.
+
+### QA dependency remediation (unreleased)
+
+The 30 December 2026 [Advanced QA evidence](https://github.com/nethaji143/Portfolio/actions/runs/52794063165/artifacts/18259985681) reported one HIGH Java archive finding in Trivy and the same advisory in OSV:
+
+| Package | Resolved vulnerable version | Advisory | Scanner-reported fixed version | Selected server version |
+|---|---|---|---|---|
+| `com.google.guava:guava` | `33.1.0-jre` | CVE-2026-102554 / GHSA-xxph-c9ww-hj94 | `33.7.2-android` | `33.7.2-jre` |
+
+The [upstream release](https://github.com/google/guava/releases/tag/v33.7.2) explicitly documents the fix for this CVE and offers JRE and Android artifacts. [Maven Central](https://central.sonatype.com/artifact/com.google.guava/guava/33.7.2-jre) lists the JRE version, selected for the Java 17 server. Both scans remain mandatory with no suppressions. A fresh resolved dependency tree, image scan and hosted QA must confirm the remediation.

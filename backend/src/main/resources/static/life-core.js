@@ -372,6 +372,7 @@ Object.assign(WORDS.hi, {
   "Delete expense": "खर्च हटाएँ",
   "Where it went": "खर्च का विवरण",
   "Nothing spent yet.": "अभी कोई खर्च नहीं।",
+  "Bills": "बिल",
   "Bills & subscriptions": "बिल और सदस्यताएँ",
   "No deadline": "कोई समय सीमा नहीं",
   "Edit goal": "लक्ष्य संपादित करें",
@@ -841,6 +842,7 @@ Object.assign(WORDS.es, {
   "Delete expense": "Eliminar gasto",
   "Where it went": "Destino del gasto",
   "Nothing spent yet.": "Aún no hay gastos.",
+  "Bills": "Facturas",
   "Bills & subscriptions": "Facturas y suscripciones",
   "No deadline": "Sin plazo",
   "Edit goal": "Editar meta",
@@ -1457,6 +1459,7 @@ Object.assign(WORDS.hi, {
   "Set a budget or add an expense to see the breakdown.": "विवरण देखने के लिए बजट सेट करें या खर्च जोड़ें।",
   "No recorded assets in this currency yet.": "इस मुद्रा में कोई संपत्ति दर्ज नहीं है।",
   "No financial records yet.": "अभी कोई वित्तीय रिकॉर्ड नहीं।",
+  "Recorded totals only; reconcile legacy entries and overlapping holdings before relying on net worth.": "केवल दर्ज कुल राशि; शुद्ध संपत्ति पर भरोसा करने से पहले पुराने रिकॉर्ड और दोहराई गई होल्डिंग्स का मिलान करें।",
   "Reconcile legacy entries and overlapping holdings before relying on net worth.": "कुल संपत्ति पर भरोसा करने से पहले पुराने और दोहराए गए रिकॉर्ड का मिलान करें।",
   "Please try again.": "कृपया फिर कोशिश करें।",
   "A request is already in progress. Please wait.": "एक अनुरोध पहले से चल रहा है। कृपया प्रतीक्षा करें।",
@@ -1700,6 +1703,7 @@ Object.assign(WORDS.es, {
   "Set a budget or add an expense to see the breakdown.": "Define un presupuesto o añade un gasto para ver el desglose.",
   "No recorded assets in this currency yet.": "Todavía no hay activos registrados en esta moneda.",
   "No financial records yet.": "Todavía no hay registros financieros.",
+  "Recorded totals only; reconcile legacy entries and overlapping holdings before relying on net worth.": "Solo totales registrados; concilia los registros anteriores y las posiciones duplicadas antes de confiar en el patrimonio neto.",
   "Reconcile legacy entries and overlapping holdings before relying on net worth.": "Concilia los registros anteriores y las posiciones duplicadas antes de usar el patrimonio neto.",
   "Please try again.": "Inténtalo de nuevo.",
   "A request is already in progress. Please wait.": "Ya hay una solicitud en curso. Espera.",
@@ -1736,7 +1740,7 @@ Object.assign(WORDS.es, {
   "breakfast": "desayuno",
   "lunch": "almuerzo",
   "dinner": "cena",
-  "min": "min",
+  "min": "minutos",
   "Minutes this week": "Minutos esta semana",
   "Left this month": "Restante este mes",
   "Portfolio / Administration": "Portfolio / Administración",
@@ -1909,8 +1913,8 @@ const muted = text => h('p', {className: 'muted'}, text);
 const bar = pct => h('div', {className: 'bar'}, h('i', {style: {width: Math.min(100, pct || 0) + '%'}}));
 const pct = (done, total) => total ? Math.round(done * 100 / total) : 0;
 const check = (checked, onchange, label) => h('input', {type: 'checkbox', checked: !!checked, onchange, 'aria-label': label});
-const select = (name, options, value, props = {}) => {
-  const s = h('select', {name, 'aria-label': name, ...props}, options.map(o => h('option', {value: o[0]}, t(o[1]))));
+const select = (name, options, value, {translateLabels = true, ...props} = {}) => {
+  const s = h('select', {name, 'aria-label': name, ...props}, options.map(o => h('option', {value: o[0]}, translateLabels ? t(o[1]) : o[1])));
   if (value !== undefined) s.value = value;
   return s;
 };
@@ -1973,6 +1977,9 @@ function editor(title, fields, save, remove, extra = []) {
 
 /* ---------- data ---------- */
 const CATEGORIES = [['work', 'Work', '#D98E4A'], ['fitness', 'Fitness', '#8DA585'], ['selfcare', 'Self-care', '#D9A0A6'], ['home', 'Home', '#E58872'], ['personal', 'Personal', '#F0B893']];
+// Localize only unchanged built-in categories; preserve user-edited names and IDs.
+const categoryLabel = c => CATEGORIES.some(([id, name]) => c.id === id && c.name === name) ? tr(c.name) : c.name;
+const SPEND = ['Food', 'Transport', 'Shopping', 'Home', 'Health', 'Fun', 'Other'];
 const step = (time, title) => ({id: uid(), time, title});
 function blank(name = '', currency = 'INR') {
   return {schema: 1, onboarded: false, sample: false, name, currency, lang: 'en', dark: false, waterGoal: 6, budget: 0,

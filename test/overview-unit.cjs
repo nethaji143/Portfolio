@@ -7,8 +7,9 @@ const root = path.join(__dirname, '../backend/src/main/resources/static');
 class Element {
   constructor() {
     this.children = [];
+    this.dataset = {};
     this.style = {setProperty(k,v) { this[k] = v; }};
-    this.classList = {add: name => { this.className += ' ' + name; }};
+    this.classList = {add: name => { this.className += ' ' + name; }, toggle() {}};
   }
   setAttribute(k, v) { this[k] = v; }
   append(...kids) { this.children.push(...kids); }
@@ -74,11 +75,13 @@ Life.changed = Life.render = () => {};
   d.tasks.push({title:'Past personal', date:'2024-01-01', cat:'personal',done:false});
   d.goals.push({title:'Finished',progress:100},{title:'Urgent',deadline:'2025-01-01'}, {title:'Later'});
   const original = JSON.stringify(d);
+  const recordedNotice='Recorded totals only; reconcile legacy entries and overlapping holdings before relying on net worth.';
   ctx.api = async path => {
     if (path.startsWith('/finance/dashboard')) return {currencies:{
       INR:{assets:800,liabilities:500,netWorth:300,BANK:800,LOAN:400},
       USD:{assets:42,liabilities:2,netWorth:40,BANK:42,LOAN:1}
-    },reminders:[]};
+    },reminders:[],notice:recordedNotice};
+    if (path === '/planner/topics') return [{name:'Bills'}];
     if (path === '/notes') return [{id:1,title:'Pinned',pinned:true},{id:2,title:'New',updated_at:'2026-01-01'}];
     if (path.startsWith('/planner/reports')) return {learning:{minutes:83}};
     if (path.startsWith('/finance/items')) return [{module:'LOAN',label:'Car loan'}];
@@ -147,6 +150,62 @@ Life.changed = Life.render = () => {};
     assert.equal(cls(panel,'taskCheck').length,count);
     assert.equal(text(panel).includes('Past personal'),key!=='Done');
   }
+  // Built-in labels localize at the point of display, not in saved records.
+  const previousData=Life.data;
+  Life.data=sample('Sample','INR');
+  const localized=Life.data;
+  localized.categories.push({id:'custom',name:'Food',color:'#777777'});
+  localized.tasks.push({id:'custom-task',title:'Bills',cat:'custom',date:today(),done:false});
+  localized.expenses.push({what:'Custom expense',cat:'Work',amount:1000,date:today()});
+  for(const [lang,labels,placeholder,bills,minutes] of [
+    ['en',['Work','Fitness','Self-care','Home','Personal'],'Search records','Bills','min'],
+    ['hi',['काम','फिटनेस','स्व-देखभाल','घर','निजी'],'रिकॉर्ड खोजें','बिल','मिनट'],
+    ['es',['Trabajo','Ejercicio','Autocuidado','Hogar','Personal'],'Buscar registros','Facturas','minutos']
+  ]) {
+    localized.lang=lang;
+    const before=JSON.stringify(localized);
+    Life.resetOverview();
+    const [, localizedGrid]=await Life.views.overview();
+    const todayCard=byId(localizedGrid,'ov-today');
+    assert.ok(text(todayCard).includes(labels[0]));
+    assert.ok(text(todayCard).includes(labels[3]));
+    assert.ok(text(todayCard).includes('Food'));
+    assert.ok(cls(todayCard,'ovTaskText').some(el=>text(el).includes('Bills')&&text(el).includes('Food')));
+    assert.ok(text(byId(localizedGrid,'ov-learning')).includes('83 '+minutes));
+    assert.ok(text(byId(localizedGrid,'ov-learning')).includes('Bills')); // user-authored topic
+    assert.ok(text(byId(localizedGrid,'ov-money')).includes(vm.runInContext('tr('+JSON.stringify(recordedNotice)+')',ctx)));
+    if(lang!=='en') assert.ok(!text(byId(localizedGrid,'ov-money')).includes(recordedNotice));
+    const budget=byId(localizedGrid,'ov-budget');
+    const billLegend=cls(budget,'legendItem').find(el=>text(cls(el,'legendLabel')[0])===bills);
+    assert.ok(billLegend,lang+' translated bills legend');
+    assert.ok(cls(budget,'legendLabel').some(el=>text(el)==='Work')); // custom expense category
+    billLegend.onclick();
+    assert.match(text(cls(budget,'donutShort')[0]),/^\d+%$/);
+    const caption=cls(budget,'donutMobileCaption')[0];
+    assert.ok(text(caption).includes(bills));
+    assert.equal(text(caption.children[1]),text(cls(billLegend,'legendFigures')[0].children[0]));
+    billLegend.onclick();
+    assert.equal(text(caption),vm.runInContext("tr('of budget used')",ctx));
+
+    const plan=Life.views.today().flatMap(all);
+    const categoryOptions=plan.find(el=>el.name==='cat').children;
+    assert.deepEqual(Array.from(categoryOptions,el=>text(el)),[...labels,'Food']);
+    assert.deepEqual(Array.from(categoryOptions,el=>el.value),['work','fitness','selfcare','home','personal','custom']);
+    const field=all(localizedGrid).find(el=>el.type==='search');
+    assert.equal(field.placeholder,placeholder);
+    assert.equal(field['aria-label'],vm.runInContext("tr('Search tasks, events, goals or money')",ctx));
+    for(const query of [labels[0],'Work',labels[3],'Home','Food']) {
+      field.value=query;field.oninput();
+      assert.ok(cls(byId(localizedGrid,'ov-quick'),'ovLink').length>0,lang+' '+query);
+    }
+    assert.equal(JSON.stringify(localized), before);
+  }
+  localized.budget=0;
+  Life.resetOverview();
+  const noBudget=byId((await Life.views.overview())[1],'ov-budget');
+  assert.equal(text(cls(noBudget,'donutShort')[0]),'—');
+  assert.ok(text(cls(noBudget,'donutMobileCaption')[0]).includes(vm.runInContext("moneyC(27539,'INR')",ctx)));
+  Life.data=previousData;
   const realDate=vm.runInContext('Date',ctx);
   ctx.Date=class extends Date { constructor(...args) { super(...(args.length ? args : ['2028-02-28T12:00:00'])); } };
   d.bills=[{name:'Month end',day:31,amount:1},{name:'Paid',day:27,paid:{'2028-02':true,'2028-03':true}}];

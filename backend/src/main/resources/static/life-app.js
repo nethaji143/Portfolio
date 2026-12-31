@@ -328,7 +328,7 @@ function settings() {
     labelled(tr('Your name'), input('name', '', {value: d.name, maxLength: 60})),
     labelled(tr('Water goal (glasses)'), input('water', '', {type: 'number', min: 1, max: 20, value: d.waterGoal})),
     h('h3', {}, tr('Categories and colours')),
-    d.categories.map(c => h('div', {className: 'row'}, input('color-' + c.id, '', {type: 'color', value: c.color, 'aria-label': msg('%1 colour',c.name)}), h('span', {className: 'grow'}, input('name-' + c.id, '', {value: c.name, maxLength: 30, 'aria-label': msg('%1 name',c.name)})))),
+    d.categories.map(c => h('div', {className: 'row'}, input('color-' + c.id, '', {type: 'color', value: c.color, 'aria-label': msg('%1 colour',categoryLabel(c))}), h('span', {className: 'grow'}, input('name-' + c.id, '', {value: c.name, maxLength: 30, 'aria-label': msg('%1 name',categoryLabel(c))})))),
     h('div', {className: 'form'}, btn(t('Cancel'), () => dialog.close()), h('button', {className: 'primary'}, t('Save'))),
     h('h3', {}, tr('Your data')),
     muted(tr('Your planner is saved privately in your Portfolio account. Export a copy now and then.')),

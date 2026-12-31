@@ -5,6 +5,8 @@ services:
     ports: !reset []
     environment:
       PORTFOLIO_SWAGGER_ENABLED: "false"
+      # Production remains disabled until the owner explicitly approves a separate change.
+      PORTFOLIO_VAULT_ENABLED: "false"
       PORTFOLIO_TRUSTED_PROXY_IP: ${PORTFOLIO_PROXY_IP:-172.30.250.2}
     networks:
       default: {}

@@ -202,3 +202,7 @@ PR #6 Advanced QA run 52794063165 reported a duplicate fixture salt and one Guav
 ### Production vault gate (proposed)
 
 CI renders the production Compose configuration with `PORTFOLIO_VAULT_ENABLED=true` in the calling environment and asserts the effective app setting is false. Existing vault unit and QA tests with dummy secrets are retained.
+
+### Verified email password recovery (proposed)
+
+Run Maven tests including `PasswordResetApiTest`: new salted password and old-session revocation, single-use/expired codes, five incorrect tries, generic response for unknown address, resend limits across client IPs, superseded codes, concurrent credential-epoch changes and failure to deliver. Test a real email delivery, recovery after restart, login with old/new passwords, and multiple client IPs in disposable staging. No actual mailbox or production account is used by unit tests.

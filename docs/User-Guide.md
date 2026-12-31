@@ -31,3 +31,7 @@ Portfolio is a private family workspace. Read [Business Rules](Business-Rules.md
 Open **Plan → Today** for daily tasks saved by the web planner. Refresh to see new changes, add a task or check one off. After a version conflict refresh before retrying. Study tasks remain in the separate study list. Use **More → Family sharing** for invitations. A Google account uses the same server identity across configured platforms. Native clients require provider setup before testing.
 
 **Saving and retrying:** Wait for Saved after the server confirms a write. If a create request fails without a definite response, inspect the record list before attempting a new create. A Try again button is only supplied for safe reads or a version-checked planner save.
+
+### Forgot password
+
+With email sign-up enabled, select **Forgot password?**, enter the verified sign-in email, request a code, enter the eight-digit code and choose a new 12–128-character password. If recovery is available, the code arrives by email and expires in ten minutes. Once the password is reset, sign in again; all old sessions are invalid. Google-only accounts should use Google recovery; contact the operator for legacy or administrator accounts. The web recovery form is available in English, Hindi and Spanish. Native Flutter recovery is not yet implemented; use the web app.

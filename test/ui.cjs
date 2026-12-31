@@ -65,6 +65,36 @@ try{
  browser=await impl.launch({executablePath:engine==='chromium'?process.env.QA_CHROMIUM_PATH:undefined,headless:process.env.QA_HEADLESS!=='0'});
  context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true,serviceWorkers:'block'});
  admin=await context.newPage();admin.setDefaultTimeout(12000);admin.on('pageerror',e=>errors.push(e.message));
+ await test('Password recovery form on 320px: generic response and server-confirmed reset',admin,async()=>{
+  const recovery=await context.newPage();recovery.setDefaultTimeout(12000);
+  try{
+   await recovery.setViewportSize({width:320,height:780});
+   await recovery.route('**/api/signup',route=>route.fulfill({json:{email:true,client:'',redirect:''}}));
+   await recovery.route('**/api/password-reset/send',async route=>{
+    assert.equal(route.request().postDataJSON().email,'dummy@example.test');
+    await route.fulfill({json:{ok:true}});
+   });
+   let confirms=0;
+   await recovery.route('**/api/password-reset/confirm',async route=>{
+    confirms++;
+    const body=route.request().postDataJSON();assert.equal(body.code,'12345678');
+    await route.fulfill({status:confirms===1?400:200,json:confirms===1?{error:'Invalid reset code'}:{ok:true}});
+   });
+   await recovery.goto(base);
+   await button(recovery,'Forgot password?').click();
+   const form=recovery.locator('#passwordReset');
+   await form.locator('[name=email]').fill('dummy@example.test');await button(form,'Send reset code').click();
+   await text(form,'If this account can be reset, check your email for a code.').waitFor();
+   await form.locator('[name=code]').fill('12345678');await form.locator('[name=password]').fill('dummy new password');
+   await button(form,'Reset password').click();
+   await text(form,'Invalid or expired reset code. Request a new code.').waitFor();
+   await button(form,'Reset password').click();
+   await text(recovery,'Password reset. Sign in with your new password.').waitFor();
+   assert.equal(confirms,2);
+   assert.equal(await recovery.evaluate(()=>sessionStorage.getItem('portfolio_token')),null);
+  }finally{await recovery.close();}
+ });
+
  const a=await test('Owner UI login and unified pill tabs',admin,async()=>{
   await login(admin,'ownerqa',process.env.PORTFOLIO_TEST_ADMIN_PASSWORD);
   assert.deepEqual(await admin.locator('#primaryNav button').allInnerTexts(),['Overview','Plan','Wellbeing','Money','Notebook','Workspace','Assistant']);

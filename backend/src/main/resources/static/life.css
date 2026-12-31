@@ -570,7 +570,7 @@ main#view>*{min-width:0;max-width:100%}
   .ovWidget .donutMobileCaption{display:grid;grid-column:1/-1;gap:2px;min-width:0;text-align:center;color:var(--muted);font-size:14px;overflow-wrap:normal}
   .ovWidget .donutMobileCaption>*{min-width:0;max-width:100%;font-size:14px;overflow-x:auto}
   .ovWidget .donutMobileCaption strong{color:var(--ink);white-space:nowrap}
-  #ov-today .ovTaskText{display:grid;gap:2px}
+  #ov-today .ovTaskText{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:2px}
   #ov-today .ovTaskText .meta{max-width:100%;overflow-wrap:normal;word-break:normal}
   #ov-quick .ovActions{grid-template-columns:repeat(3,minmax(max-content,1fr));gap:4px}
   #ov-quick .ovActions button{padding-inline:4px;white-space:nowrap;overflow-wrap:normal;word-break:normal}

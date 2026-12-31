@@ -111,10 +111,26 @@ jobs:
           PORTFOLIO_PROXY_SUBNET=172.30.251.0/28 PORTFOLIO_PROXY_IP=172.30.251.4 PORTFOLIO_APP_PROXY_IP=172.30.251.5 \
             "${compose[@]}" config --format json | python3 -c 'import json,sys; c=json.load(sys.stdin); a=c["services"]["app"]; p=c["services"]["caddy"]; assert a["networks"]["proxy"]["ipv4_address"]=="172.30.251.5"; assert p["networks"]["proxy"]["ipv4_address"]=="172.30.251.4"; assert a["environment"]["PORTFOLIO_TRUSTED_PROXY_IP"]=="172.30.251.4"; assert c["networks"]["proxy"]["ipam"]["config"][0]["subnet"]=="172.30.251.0/28"'
 
+      - name: Diagnose runner listeners before production smoke
+        run: |
+          echo "Host listeners for HTTP and HTTPS (TCP/UDP)"
+          sudo ss -ltnup '( sport = :80 or sport = :443 )'
+          echo "Running Docker containers and published ports"
+          docker ps --format 'table {{.ID}}\t{{.Names}}\t{{.Ports}}'
+
       - name: Start and smoke-test the production Compose stack
+        id: production_smoke
         env:
           CADDY_IMAGE_ID: ${{ steps.caddy_build.outputs.image_id }}
         run: bash test/production-compose-smoke.sh
+
+      - name: Diagnose runner listeners after failed production smoke
+        if: failure() && steps.production_smoke.outcome == 'failure'
+        run: |
+          echo "Host listeners after failed production startup"
+          sudo ss -ltnup '( sport = :80 or sport = :443 )'
+          echo "Running Docker containers and published ports"
+          docker ps --format 'table {{.ID}}\t{{.Names}}\t{{.Ports}}'
 
       - name: Scan the exact production Caddy image (HIGH/CRITICAL)
         if: always() && steps.caddy_build.outcome == 'success'

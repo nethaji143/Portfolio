@@ -1,6 +1,41 @@
 # Explicit production override: use with -f compose.yaml -f compose.prod.yaml.
-# PostgreSQL is not published on the host; Swagger UI/API docs are disabled.
+# Caddy is the only published service; DB and app have no host ports.
 services:
   app:
+    ports: !reset []
     environment:
       PORTFOLIO_SWAGGER_ENABLED: "false"
+      PORTFOLIO_TRUSTED_PROXY_IP: ${PORTFOLIO_PROXY_IP:-172.30.250.2}
+    networks:
+      - default
+      - proxy
+
+  caddy:
+    image: ${PORTFOLIO_CADDY_IMAGE:-caddy:2}
+    environment:
+      PORTFOLIO_DOMAIN: ${PORTFOLIO_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      proxy:
+        ipv4_address: ${PORTFOLIO_PROXY_IP:-172.30.250.2}
+    restart: unless-stopped
+
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: ${PORTFOLIO_PROXY_SUBNET:-172.30.250.0/28}
+
+volumes:
+  caddy_data:
+  caddy_config:

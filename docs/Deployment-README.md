@@ -1,16 +1,16 @@
 # Deployment — Portfolio 0.5.0
 
-Portfolio runs as two containers: the Spring Boot app (`backend/Dockerfile`) and PostgreSQL 17 (`postgres:17`), sharing a named volume `portfolio_data`. See [Architecture](Architecture.md), [Development Standards](Development-Standards.md) and the [deployment diagram](diagrams/portfolio-docker-deployment.mmd).
+Portfolio runs as two application/database containers in development; production adds Caddy: the Spring Boot app (`backend/Dockerfile`) and PostgreSQL 17 (`postgres:17`), sharing a named volume `portfolio_data`. See [Architecture](Architecture.md), [Development Standards](Development-Standards.md) and the [deployment diagram](diagrams/portfolio-docker-deployment.mmd).
 
 ## Compose modes
 
 | Mode | Compose files | App port | PostgreSQL host port | Swagger |
 |---|---|---|---|---|
 | Development (default) | `compose.yaml` + `compose.override.yaml` | `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}` | `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432` | enabled by default (`PORTFOLIO_SWAGGER_ENABLED=true`) |
-| Production | `compose.yaml` + `compose.prod.yaml` | `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}` | not published | forced `false` |
+| Production | `compose.yaml` + `compose.prod.yaml` | not published; Caddy 80/443 | not published | forced `false` |
 | Isolated QA | `test/compose.qa.yaml` | `127.0.0.1:${QA_PORT}:8080` | none | enabled only for QA |
 
-`compose.yaml` defines the `db` health check (`pg_isready`), app health check, `depends_on` condition `service_healthy`, 30s stop grace period, restart policy and `127.0.0.1` app publish. `PORTFOLIO_IMAGE` overrides the app image tag (default `portfolio-app:0.5.0`). Production must not publish PostgreSQL on the host; the app remains bound to loopback and should sit behind a trusted HTTPS reverse proxy for remote/LAN access.
+`compose.yaml` defines the `db` health check (`pg_isready`), app health check, `depends_on` condition `service_healthy`, 30s stop grace period, restart policy and `127.0.0.1` app publish. `PORTFOLIO_IMAGE` overrides the app image tag (default `portfolio-app:0.5.0`). Production must not publish PostgreSQL on the host; the production override removes the app host port and puts Caddy on a dedicated proxy network.
 
 ## MacBook Air M5 — local development
 
@@ -27,7 +27,7 @@ Expected `arm64`. No separate Java, Maven or PostgreSQL host install is required
 
 ## Ubuntu — local testing or private VM production
 
-Install Docker Engine and the Compose plugin following <https://docs.docker.com/engine/install/ubuntu/>; verify `docker version` and `docker compose version`. For production use a reverse proxy with trusted HTTPS and LAN/VPN access; the app defaults to `127.0.0.1:8080`. SSH tunnel for local verification: `ssh -N -L 8081:127.0.0.1:8080 user@vm`, then open `http://127.0.0.1:8081`. Never expose PostgreSQL or plain HTTP directly to the network.
+Install Docker Engine and the Compose plugin following <https://docs.docker.com/engine/install/ubuntu/>; verify `docker version` and `docker compose version`. For production use the supplied Caddy service with a real DNS name and trusted HTTPS. The loopback app port and SSH tunnel are development-only. Never expose PostgreSQL or plain HTTP directly to the network.
 
 ## New deployment
 
@@ -42,7 +42,7 @@ bash scripts/stop.sh   # stop later; containers, images and volumes are preserve
 
 `.env` is gitignored and must never be committed. The scripts never generate, rotate or print credentials; they refuse missing/placeholder `REPLACE_WITH` values for the two required passwords. The bootstrap admin is created only when `members` is empty; changing `.env` later does not reset an existing database password or admin hash.
 
-`scripts/run.sh` validates Docker/Compose/env, checks Compose config, builds with `--pull --no-cache`, removes old containers of the selected project (`down --remove-orphans`, never `-v`), starts with `--wait` (one retry for released loopback ports), and verifies `http://127.0.0.1:${PORTFOLIO_APP_PORT:-8080}/api/version`. Manual equivalent for development:
+`scripts/run.sh` validates Docker/Compose/env, checks Compose config, builds with `--pull --no-cache`, removes old containers of the selected project (`down --remove-orphans`, never `-v`), starts with `--wait` (one retry for released loopback ports), and verifies the loopback version endpoint in dev or `https://$PORTFOLIO_DOMAIN/api/version` in production. Manual equivalent for development:
 
 ```bash
 docker compose build --pull --no-cache app
@@ -107,7 +107,7 @@ docker compose -f compose.yaml -f compose.prod.yaml ps
 docker compose -f compose.yaml -f compose.prod.yaml port db 5432   # should show no published port
 ```
 
-`compose.prod.yaml` forces `PORTFOLIO_SWAGGER_ENABLED: "false"` and does not publish PostgreSQL. Use the same `-f` flags for all commands or set `COMPOSE_FILE=compose.yaml:compose.prod.yaml`. App port stays loopback (`127.0.0.1`). Configure Nginx/Caddy HTTPS at a private hostname, proxy to `http://127.0.0.1:8080`, use a trusted certificate, firewall and request limits, and configure the reverse proxy header behavior if needed (`server.forward-headers-strategy=none` is set). Native devices enter the HTTPS server URL. Keep the vault disabled (`PORTFOLIO_VAULT_ENABLED=false`) with real credentials until independent review. API integration server key is optional; see [API-Integration.md](API-Integration.md). Test with dummy data first.
+`compose.prod.yaml` forces `PORTFOLIO_SWAGGER_ENABLED: "false"` and does not publish PostgreSQL. Use the same `-f` flags for all commands or set `COMPOSE_FILE=compose.yaml:compose.prod.yaml`. The app port is unpublished. Set `PORTFOLIO_DOMAIN` to a real hostname pointing to the host, allow 80/443, and use the supplied Caddyfile. Caddy alone joins the dedicated proxy network at `PORTFOLIO_PROXY_IP` (default 172.30.250.2 in `PORTFOLIO_PROXY_SUBNET`, default 172.30.250.0/28); change both together if the subnet overlaps. Caddy replaces the custom client-IP header with its direct socket peer; the app ignores it unless the source is precisely that IP. Do not attach untrusted containers or add an upstream CDN/proxy without review. Compose must support `!reset`. Keep automatic certificate data persistent; verify TLS and per-client rate limits in staging. `PORTFOLIO_CADDY_IMAGE` can pin the inspected Caddy image digest. Native devices enter the HTTPS server URL. Keep the vault disabled (`PORTFOLIO_VAULT_ENABLED=false`) with real credentials until independent review. API integration server key is optional; see [API-Integration.md](API-Integration.md). Test with dummy data first.
 
 ## Operations
 

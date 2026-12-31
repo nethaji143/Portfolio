@@ -42,7 +42,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 
 - Keep configuration in `backend/src/main/resources/application.properties`, Compose files and documented environment variables. Never commit `.env`, real passwords, tokens, provider keys, database dumps, backups or `test/results/`.
 - `.env.example` must contain placeholders only. Deployment scripts validate required passwords and reject `REPLACE_WITH` placeholders; they never generate, rotate or print credentials.
-- Development Compose publishes PostgreSQL only on `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`; production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL unpublished and forces `PORTFOLIO_SWAGGER_ENABLED=false`.
+- Development Compose publishes PostgreSQL only on `127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`; production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL and app unpublished, uses Caddy at a single explicitly trusted peer IP on a dedicated network, and forces `PORTFOLIO_SWAGGER_ENABLED=false`.
 - Document any new environment variable in `README.md`, the relevant deployment/operations document and `.env.example` when appropriate, without including secret values.
 
 ## Testing and quality gates

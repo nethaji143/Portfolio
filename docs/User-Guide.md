@@ -35,3 +35,7 @@ Open **Plan → Today** for daily tasks saved by the web planner. Refresh to see
 ### Forgot password
 
 With email sign-up enabled, select **Forgot password?**, enter the verified sign-in email, request a code, enter the eight-digit code and choose a new 12–128-character password. If recovery is available, the code arrives by email and expires in ten minutes. Once the password is reset, sign in again; all old sessions are invalid. Google-only accounts should use Google recovery; contact the operator for legacy or administrator accounts. The web recovery form is available in English, Hindi and Spanish. Native Flutter recovery is not yet implemented; use the web app.
+
+### Sign in after maintenance
+
+Application restarts and deployments sign every user out, including administrators. Sign in again using your usual method. Unsaved edits may be lost; wait for the confirmed saved message before planned maintenance. Saved records and active family sharing grants remain in PostgreSQL. Any pending registration or password-reset code must be requested again after a restart.

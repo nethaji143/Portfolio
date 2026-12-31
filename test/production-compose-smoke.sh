@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hosted CI only. Exercise the real production Compose files on a disposable runner.
+# Hosted CI only. Exercise production Compose with loopback-only runner port bindings.
 set -euo pipefail
 if [[ "${GITHUB_ACTIONS:-}" != "true" || "${RUNNER_ENVIRONMENT:-}" != "github-hosted" ]]; then
   echo "Run only on a disposable GitHub-hosted CI runner; production ports and data must never be touched." >&2
@@ -18,7 +18,36 @@ export GOOGLE_CLIENT_ID= GOOGLE_CLIENT_SECRET= GOOGLE_REDIRECT_URI= PORTFOLIO_FR
 export SPRING_MAIL_HOST= SPRING_MAIL_USERNAME= SPRING_MAIL_PASSWORD= PORTFOLIO_INTEGRATION_KEY=
 # Exercise the production defaults themselves, not a test-only network replacement.
 unset PORTFOLIO_PROXY_IP PORTFOLIO_APP_PROXY_IP PORTFOLIO_PROXY_SUBNET PORTFOLIO_CADDY_IMAGE
-compose=(docker compose --env-file /dev/null -p "$project" -f compose.yaml -f compose.prod.yaml)
+production=(docker compose --env-file /dev/null -p "$project" -f compose.yaml -f compose.prod.yaml)
+compose=("${production[@]}" -f test/compose.prod-ci.yaml)
+# Check both rendered configurations: production keeps its public 80/443 bindings;
+# CI replaces only the host bind address, never port numbers, protocols or services.
+python3 - "$project" <<'PY_CONFIG'
+import json
+import subprocess
+import sys
+
+base = ["docker", "compose", "--env-file", "/dev/null", "-p", sys.argv[1],
+        "-f", "compose.yaml", "-f", "compose.prod.yaml"]
+production = json.loads(subprocess.check_output(base + ["config", "--format", "json"]))
+ci = json.loads(subprocess.check_output(base + ["-f", "test/compose.prod-ci.yaml",
+                                                "config", "--format", "json"]))
+expected = [(80, 80, "tcp"), (443, 443, "tcp"), (443, 443, "udp")]
+
+def check_ports(config, expected_host):
+    ports = config["services"]["caddy"]["ports"]
+    actual = [(int(p["target"]), int(p["published"]), p.get("protocol", "tcp")) for p in ports]
+    assert sorted(actual) == sorted(expected), "Caddy published port set differs"
+    for p in ports:
+        host = p.pop("host_ip", None) or "0.0.0.0"
+        assert host == expected_host, f"Unexpected Caddy host bind: {host}"
+    ports.sort(key=lambda p: (int(p["target"]), int(p["published"]), p.get("protocol", "tcp")))
+
+check_ports(production, "0.0.0.0")
+check_ports(ci, "127.0.0.1")
+assert production == ci, "CI override changed more than Caddy host bindings"
+print("PASS: production keeps public 80/443; CI changes only host bind IP to 127.0.0.1")
+PY_CONFIG
 # CI passes the exact built and scanned image identity, not just a mutable tag.
 expected_caddy_id="${CADDY_IMAGE_ID:?Build production Caddy before the smoke test}"
 [[ "$expected_caddy_id" =~ ^sha256:[0-9a-f]{64}$ ]]
@@ -29,6 +58,7 @@ if [[ -n "$(docker ps -aq --filter "label=com.docker.compose.project=$project")"
   exit 2
 fi
 work="$(mktemp -d)"
+fixture_id=""
 cleanup() {
   local result=$?
   trap - EXIT
@@ -38,11 +68,29 @@ cleanup() {
   fi
   # Only this uniquely named synthetic CI project is removed.
   "${compose[@]}" down -v --remove-orphans || result=1
+  if [[ -n "$fixture_id" ]]; then
+    docker rm -f "$fixture_id" >/dev/null || result=1
+  fi
   rm -rf "$work"
   exit "$result"
 }
 trap cleanup EXIT
 
+# Regression: hold TCP 443 on a DIFFERENT loopback address while the real
+# stack starts. The runner's observed outbound-proxy uses 127.0.0.2; never
+# stop, replace, or bind its address. Use our own named disposable fixture
+# and the already-built Caddy image (no additional image or privileges).
+fixture_id="$(docker create --name "$project-port-fixture" \
+  --label "com.family.portfolio.ci-port-fixture=$project" \
+  --publish 127.0.0.3:443:8080/tcp --entrypoint caddy "$expected_caddy_id" \
+  file-server --listen :8080 --root /srv)"
+docker start "$fixture_id" >/dev/null
+check_fixture() {
+  test "$(docker inspect --format '{{.State.Running}}' "$fixture_id")" = true
+  test "$(docker port "$fixture_id" 8080/tcp)" = "127.0.0.3:443"
+}
+check_fixture
+echo "PASS: controlled regression listener occupies TCP 443 on 127.0.0.3"
 "${compose[@]}" up -d --no-build --pull missing --wait --wait-timeout 180
 db_id="$("${compose[@]}" ps -q db)"
 app_id="$("${compose[@]}" ps -q app)"
@@ -66,6 +114,13 @@ assert caddy["NetworkSettings"]["Networks"][network]["IPAddress"] == "172.30.250
 assert "PORTFOLIO_TRUSTED_PROXY_IP=172.30.250.2" in app["Config"]["Env"], "untrusted peer config"
 assert caddy["Config"]["Image"] == "portfolio-caddy:2.11.9", "Caddy image tag mismatch"
 assert caddy["Image"] == expected_caddy_id, "Running Caddy image ID differs from CI scan target"
+published = {port: bindings for port, bindings in caddy["NetworkSettings"]["Ports"].items() if bindings}
+assert published == {
+    "80/tcp": [{"HostIp": "127.0.0.1", "HostPort": "80"}],
+    "443/tcp": [{"HostIp": "127.0.0.1", "HostPort": "443"}],
+    "443/udp": [{"HostIp": "127.0.0.1", "HostPort": "443"}],
+}, "Running CI Caddy does not have exactly the expected loopback ports"
+print("PASS: real Caddy publishes HTTP/HTTPS only on 127.0.0.1 at unchanged ports")
 print("PASS: Production container uses exact custom Caddy image " + expected_caddy_id)
 print("PASS: PostgreSQL, app and Caddy healthy; dedicated addresses and no published app/DB ports")
 PY
@@ -143,3 +198,6 @@ status, _ = call("/api/login", "POST", {"username": "qa-missing-limit", "passwor
 assert status == 429, "Forged client IP bypassed login rate limit"
 print("PASS: changing caller-supplied forwarded IP headers cannot bypass login rate limit")
 PY
+# Verify the other listener remained alive throughout all smoke assertions.
+check_fixture
+echo "PASS: production smoke and another loopback TCP 443 listener coexist"

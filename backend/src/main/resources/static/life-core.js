@@ -2117,3 +2117,24 @@ const store = {version: 0, gen: 0, timer: null, dirty: false, busy: false, block
     }
   }
 };
+
+Object.assign(WORDS.hi, {
+  "Forgot password?": "पासवर्ड भूल गए?",
+  "Reset password": "पासवर्ड रीसेट करें",
+  "Send reset code": "रीसेट कोड भेजें",
+  "New password": "नया पासवर्ड",
+  "If this account can be reset, check your email for a code.": "अगर इस खाते का पासवर्ड रीसेट हो सकता है, तो ईमेल में कोड देखें।",
+  "Password reset. Sign in with your new password.": "पासवर्ड बदल गया। नए पासवर्ड से साइन इन करें।",
+  "Invalid or expired reset code. Request a new code.": "कोड गलत है या समाप्त हो गया है। नया कोड माँगें।",
+  "Could not reset password. Try again later.": "पासवर्ड रीसेट नहीं हो सका। बाद में फिर कोशिश करें।"
+});
+Object.assign(WORDS.es, {
+  "Forgot password?": "¿Olvidaste tu contraseña?",
+  "Reset password": "Restablecer contraseña",
+  "Send reset code": "Enviar código de restablecimiento",
+  "New password": "Nueva contraseña",
+  "If this account can be reset, check your email for a code.": "Si esta cuenta admite el restablecimiento, revisa tu correo para obtener un código.",
+  "Password reset. Sign in with your new password.": "Contraseña restablecida. Inicia sesión con tu nueva contraseña.",
+  "Invalid or expired reset code. Request a new code.": "Código no válido o caducado. Solicita uno nuevo.",
+  "Could not reset password. Try again later.": "No se pudo restablecer la contraseña. Inténtalo más tarde."
+});

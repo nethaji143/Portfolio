@@ -177,6 +177,7 @@ function resetSession() {
   $('banner').replaceChildren();
   $('banner').hidden = true;
   $('register').hidden = true; $('loginForm').hidden = false; $('register').reset();
+  $('passwordReset').hidden = true; $('passwordReset').reset(); $('resetStatus').textContent = '';
   $('loginForm').reset();
   $('loginError').textContent = '';
   document.title = tr('Portfolio | Plans, notes and family finance');

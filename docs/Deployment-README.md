@@ -136,3 +136,59 @@ docker compose restart app
 3. Email requires PORTFOLIO_FROM, SPRING_MAIL_HOST, SPRING_MAIL_PORT (587 by default), SPRING_MAIL_USERNAME and SPRING_MAIL_PASSWORD. Use authenticated SMTP with required STARTTLS and hostname verification. Test delivery on staging.
 4. Set GOOGLE_CLIENT_ID to the web OAuth client ID, GOOGLE_CLIENT_SECRET on the server only, and GOOGLE_REDIRECT_URI to the exact HTTPS root including trailing slash registered with Google. The browser checks state and supplies PKCE. For Android and iOS configure the signed package and bundle identifiers, native client IDs and the iOS reversed client URL scheme with the Google sign-in SDK. Build with `--dart-define=GOOGLE_CLIENT_ID=<web-client-id>`. Never supply the web secret to Flutter.
 5. Upgrade the clients and server together. Run tests in [Testing](Testing.md). Old admin-managed family visibility is intentionally retired. Members must explicitly invite each other. Rolling back to older code restores the old permissions model, so restore only in isolation for investigation.
+
+
+## Production launch checklist (preparation only)
+
+The steps below assume the production proxy and vault-disabled changes have been reviewed and merged by the owner, all checks pass on the final main commit, and staging has passed. They are **not authorization to deploy**. Use a dedicated Linux server (Ubuntu LTS suggested), an agreed domain, and a single app instance. No production install, DNS change or secret rotation is performed by this PR.
+
+### 1. Prepare the host and DNS
+
+- Use a supported OS, non-root sudo operator, SSH key authentication, automatic security updates, encrypted disk, reliable time sync, Docker Engine with Compose v2 and GPG. Install Docker from the [official Linux instructions](https://docs.docker.com/engine/install/ubuntu/).
+- Size CPU, memory and disk after staging load/backup measurements. Record the owner/operator, recovery contacts, domain expiry and incident process.
+- Point the domain's A record at the public server IPv4. Add AAAA only if IPv6 is configured and reachable. Confirm DNS resolves to the intended host; allow only necessary SSH and public TCP 80/443 (optional UDP 443 for HTTP/3).
+- Do not expose PostgreSQL, the Java app port or Caddy's administration interface. Check actual Docker-published ports and firewall from an external test host; host firewall rules alone may not constrain Docker-published ports.
+
+### 2. Check out an approved revision and configure secrets
+
+```bash
+git clone https://github.com/nethaji143/Portfolio.git
+cd Portfolio
+git fetch origin main
+git checkout --detach APPROVED_COMMIT_SHA
+test -f .env || (umask 077; cp .env.example .env)
+chmod 600 .env
+```
+
+Substitute the reviewed commit SHA only after final CI. Edit the protected `.env` locally using [Environment setup](ENV_SETUP.md); do not commit or share it. Configure unique generated database/bootstrap passwords, a protected integration key if integrations are used, and the production domain (the proxy PR introduces `PORTFOLIO_DOMAIN`). Keep Swagger and vault off; the production override must enforce both. Keep the existing database volume and passwords during upgrades. No real keys are shown here.
+
+Use a reviewed, scanned Caddy image/tag or pinned digest; the proxy PR supports `PORTFOLIO_CADDY_IMAGE`. Confirm the fixed proxy IP/subnet does not conflict with any Docker/host network. Caddy must be the only public entry point and overwrite the dedicated client-IP header; never point the trust setting at an arbitrary public address. See [Security](Security.md). Do not expose the direct app endpoint to the internet.
+
+### 3. Email sign-up and OAuth
+
+- Use the dedicated Portfolio mailbox with SMTP authentication, required STARTTLS and certificate verification. Set the existing SMTP variables and the sender address as described in [Environment setup](ENV_SETUP.md). Verify mail authentication, delivery, bounce handling and provider limits in staging. Use synthetic accounts, not existing personal records.
+- For Google OAuth, register the exact production HTTPS root including its final slash, configure the matching origin if needed and set the server-only client secret. Keep staging and production credentials separate. Test both new and existing account sign-in, user privacy and verified-email recovery (when the reset PR is approved).
+- Test sign-up/verify, duplicate and invalid email, expired and reused codes, brute-force limits from distinct client IPs, spoofed client-IP headers, successful reset, old password rejection, old-session revocation and Google-only recovery handling. Do not log codes or tokens.
+
+### 4. Validate before the authorized startup
+
+```bash
+docker compose --env-file .env -f compose.yaml -f compose.prod.yaml config -q
+```
+
+Confirm there is no host port for application/PostgreSQL, Caddy listens only as intended, certificates are valid, the final image and proxy are scanned, and Swagger/vault are disabled. Verify the staging backup and restore procedure before exposing any user data. Only after explicit launch authorization, use the existing `bash scripts/run.sh --prod` (do not create a second deployment script). It uses the production Compose override and preserves the database volume. After startup, verify the HTTPS URL and `/api/version`, HTTP-to-HTTPS redirects, login, registration, user data isolation, admin aggregate-only access, scope-limited sharing and all web modules on mobile/desktop. Do not turn real public sign-up on if any security, backup or privacy gate fails.
+
+### 5. Backup and restore drill
+
+Use the existing [Backup and recovery](Backup-and-Recovery.md) commands and scripts, not separate duplicates. Export the same Compose files and project name as deployment; use `bash scripts/backup.sh` with a separately protected GPG passphrase file. Verify the encrypted output, copy it securely off-host, store recovery credentials separately and perform a `bash scripts/restore.sh <encrypted-backup>` drill into the separate restore database. Check schema releases, row counts and sample-account functionality in isolated staging; never switch or overwrite the live database as part of this drill. Record timestamp, tested backup checksum, recovered data scope, restore duration and operator. Agree backup frequency/retention and recovery objectives before launch (suggest daily and before upgrades); test restore periodically. Encrypted backups also contain private data and need access controls and retention.
+
+### 6. Controlled updates and rollback
+
+- Review the PRs and actual CI on the final main SHA. Validate that same revision on isolated staging first. Notify users of maintenance; restarts sign them out, including administrators. Ask them to finish saving before proceeding.
+- Back up with the existing script; verify the restore drill and record the previous known-good commit, image and schema compatibility. Fetch and check out the reviewed new revision; use the existing production run script only when authorized.
+- Verify HTTPS/version, sign-in, signup/reset, data ownership and sample records. Inspect logs without exposing user data. Do not automatically roll back across incompatible security or schema changes; follow the existing rollback guide and use an isolated restore if necessary.
+- Never run `docker compose down -v` or delete/rename live databases during ordinary updates. Keep a documented incident rollback decision and escalate failed health/security checks.
+
+### Launch gates still outstanding
+
+Live public domain/TLS and firewall verification; production-like proxy spoof/throttle QA; actual full image scans including Caddy; staging email and OAuth; a verified restore using the actual existing scripts; independent privacy and access review; account deletion and published privacy policy (see [PRD](Portfolio-PRD.md)); and owner approval. No production deployment or merge is approved by this document.

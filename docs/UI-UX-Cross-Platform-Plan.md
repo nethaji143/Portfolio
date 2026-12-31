@@ -215,3 +215,22 @@ Each phase is a separate, reviewable change set. Web and Flutter move together p
 - [ ] Docs updated in the same change (`UI-Design.md`, user guide where flows changed).
 
 **Approved web Phase 1:** the web shell uses seven primary tabs, including standalone Assistant after Workspace, with two bottom rows on phones. The earlier proposed native information architecture above remains a planning proposal, not an implemented change.
+
+
+## Web launch: native parity snapshot (31 December 2026, main 4e4bb561)
+
+Source review of Flutter `features/home/home_screen.dart`, `features/planner/planner_screen.dart`, `features/finance/finance_workspace_screen.dart`, `features/notes/notes_screen.dart`, `features/home/access_screen.dart`, auth and app-shell files. Flutter web compilation is not a signed Android/iOS runtime test. Web production launch is independent of native store release.
+
+| Area | Flutter already has | Gap compared with web / next action |
+|---|---|---|
+| Overview & navigation | Five destinations, legacy records overview and quick add | Seven-tab navigation, Today/Due soon/Money/Wellbeing/Goals/Learning/Notes widgets and Assistant; ensure legacy totals never combine currency amounts. |
+| Plan | Today tasks, topic/goal/habit creation, task completion, habit check-ins and goal progress | Full Calendar, Work projects, Vision Board, richer task filters, schedule and editing parity; reconcile native REST planner data with web unified planner state. |
+| Wellbeing | Habit check-ins | Dedicated Fitness, Self-care and Groceries workflows, gauge and routines. |
+| Money | Module CRUD, currency-keyed dashboard summaries, charts and profile edit | Web budget/loan subtotals, reminders, search, quick expense, accessible/multilingual labels and previews; test each native module, avoid mixed-currency charts and sums. |
+| Notebook | Note list/edit | Confirm search, pinning, sync and feedback parity; native screen does not provide the web Notebook navigation and full pinned/recent widget. |
+| Workspace | Sharing grants/invitations and read-only shared content, admin summary, profile in Money | Dedicated Workspace layout, import/export and connections (web-only actions), Study features, consistent profile and privacy controls. |
+| Assistant | No standalone Assistant destination found | Port the existing local command UX without introducing an external AI provider; share consistent behavior. |
+| Auth & privacy | Local login, registration and Google sign-in code paths | Web password reset under separate PR; add native recovery, verify native Google configuration, revoke expired sessions, deletion and privacy controls. |
+| Accessibility & languages | Shared shell/theme and basic empty/error components | Run keyboard/screen-reader, 320px, Hindi/Spanish and light/dark review on real Android/iOS; native text remains substantially English. |
+
+Prioritize session/identity and currency correctness, then daily and finance parity, then Notebook/Workspace and Assistant, then signed Android and iOS release builds. Keep web-only capabilities explicitly labelled and do not advertise native parity until devices are tested.

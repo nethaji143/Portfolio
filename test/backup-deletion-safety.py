@@ -57,22 +57,108 @@ old=restore(f["old_backup"]);check(old,False)
 new=restore(f["reused_backup"]);check(new,True)
 print("PASS: actual encrypted restore removes old identity, retains reused numeric ID and all other owned rows",flush=True)
 
+def backup_degraded(override, expected):
+    # The command must alert the scheduler but still leave a complete encrypted
+    # database dump. The old backup script failed before creating anything.
+    time.sleep(1.1)
+    before=set((ops/"backups").glob("*.dump.gpg"))
+    result=subprocess.run(["bash",str(ops/"scripts"/"backup.sh")],cwd=ops,
+                          env=dict(env,**override),text=True,capture_output=True)
+    assert result.returncode!=0 and expected in result.stderr, result.stderr[-2000:]
+    created=set((ops/"backups").glob("*.dump.gpg"))-before
+    assert len(created)==1 and "Local encrypted backup saved:" in result.stdout
+    path=created.pop()
+    decrypted=subprocess.check_output(["gpg","--batch","--pinentry-mode","loopback",
+        "--passphrase-file",str(private/"backup-safety-key"),"--decrypt",str(path)])
+    assert decrypted.startswith(b"PGDMP")
+    listing=subprocess.run(compose+["exec","-T","db","pg_restore","--list"],input=decrypted,
+                           check=True,capture_output=True)
+    assert b"TABLE" in listing.stdout and b"members" in listing.stdout
+    return path
+
+# Off-site failure must not prevent a real local encrypted capture.
+unmounted=private/"unmounted-offsite";unmounted.mkdir()
+backup_degraded({"PORTFOLIO_BACKUP_OFFSITE_DIR":str(unmounted)},"off-site backup failed")
+assert not list(unmounted.iterdir())
+print("PASS: unmounted off-site backup fails nonzero after valid local encrypted dump",flush=True)
+
+# Explicitly unconfigured path on a disposable one-shot app container; do not
+# change the live QA service or enable a production local fallback.
+empty_config=private/"journal-unconfigured.yaml"
+empty_config.write_text('services:\n  app:\n    environment:\n      PORTFOLIO_DELETION_JOURNAL_PATH: ""\n')
+backup_degraded({"COMPOSE_FILE":env["COMPOSE_FILE"]+":"+str(empty_config)},
+                "deletion journal verification failed")
+print("PASS: unconfigured journal still produces encrypted backup with warning",flush=True)
+
 # Failed restore must not leave a usable database.
 before=count_restores()
 shell("mv /deletion-journal/journal.log /deletion-journal/journal.log.saved")
 try:
+    degraded=backup_degraded({},"deletion journal verification failed")
+    restore(degraded,success=False)
     restore(f["old_backup"],success=False)
     assert count_restores()==before
 finally:
     shell("mv /deletion-journal/journal.log.saved /deletion-journal/journal.log")
-print("PASS: missing remote journal refuses before creating restore database",flush=True)
+print("PASS: missing journal allows encrypted capture but refuses restore before creating database",flush=True)
 shell("cp -p /deletion-journal/journal.log /deletion-journal/journal.log.saved; printf invalid >> /deletion-journal/journal.log")
 try:
+    degraded=backup_degraded({},"deletion journal verification failed")
+    restore(degraded,success=False)
     restore(f["old_backup"],success=False)
     assert count_restores()==before
 finally:
     shell("mv /deletion-journal/journal.log.saved /deletion-journal/journal.log")
-print("PASS: corrupt journal/checkpoint refuses before creating restore database",flush=True)
+print("PASS: corrupt journal allows encrypted capture but refuses restore before creating database",flush=True)
+
+# Model the exact crash window: the committed C record reached storage, but
+# journal.head still describes the prefix ending in P. No process kill/NFS.
+cli=compose+["run","--rm","--no-deps","-T","app","--backup-safety"]
+def cli_refuses(*args):
+    result=subprocess.run(cli+list(args),capture_output=True)
+    assert result.returncode!=0
+def hashes():
+    return shell("cat /deletion-journal/journal.head"),shell("sha256sum /deletion-journal/journal.log").split()[0]
+candidate=shell("cat /deletion-journal/journal.head")
+assert shell("tail -n 1 /deletion-journal/journal.log").startswith("C ")
+stale=shell("head -n -1 /deletion-journal/journal.log | sha256sum").split()[0]
+shell(f"printf '%s\\n' {stale} > /deletion-journal/journal.head")
+assert hashes()==(stale,candidate)
+cli_refuses("verify")
+restore(f["old_backup"],success=False)
+cli_refuses("repair-checkpoint",stale,candidate) # no approval
+cli_refuses("repair-checkpoint","--owner-approved","0"*64,candidate)
+cli_refuses("repair-checkpoint","--owner-approved",stale,"0"*64)
+assert hashes()==(stale,candidate)
+run(cli+["repair-checkpoint","--owner-approved",stale,candidate])
+assert hashes()==(candidate,candidate)
+assert run(cli+["verify"])==candidate
+check(restore(f["old_backup"]),False)
+print("PASS: stale head repair needs explicit approval and both hashes; verified commit and restore",flush=True)
+
+# A complete record with matching hashes is not enough: pending deletion of
+# an unknown UUID has neither tombstone nor live-member evidence.
+import uuid
+unknown=str(uuid.uuid4())
+shell(f"cp -p /deletion-journal/journal.log /deletion-journal/journal.log.saved; printf 'P %s 2027-01-01T00:00:00Z\\n' {unknown} >> /deletion-journal/journal.log")
+try:
+    bad_head,bad_log=hashes()
+    cli_refuses("repair-checkpoint","--owner-approved",bad_head,bad_log)
+    assert hashes()==(bad_head,bad_log)
+finally:
+    shell("mv /deletion-journal/journal.log.saved /deletion-journal/journal.log")
+assert run(cli+["verify"])==candidate
+
+# A pending intent for a still-existing account must reconcile to abort,
+# without deleting that account or creating a tombstone.
+shell(f"printf 'P %s 2027-01-01T00:00:00Z\\n' {f['new_uuid']} >> /deletion-journal/journal.log")
+stale,pending=hashes()
+run(cli+["repair-checkpoint","--owner-approved",stale,pending])
+assert shell("tail -n 1 /deletion-journal/journal.log").startswith("A "+f["new_uuid"])
+run(cli+["verify"])
+check(restore(f["reused_backup"]),True)
+print("PASS: inconsistent repair refused without mutation; pending intent reconciled against live account",flush=True)
+before=count_restores()
 
 legacy=private/"pre-uuid.gpg"
 run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-file",str(private/"backup-safety-key"),
@@ -116,3 +202,17 @@ for directory in (local,remote):
 bad=dict(env,PORTFOLIO_BACKUP_OFFSITE_DIR=str(remote))
 assert subprocess.run(["bash",str(ops/"scripts"/"expire-backups.sh")],cwd=ops,env=bad,capture_output=True).returncode!=0
 print("PASS: 30-day expiry in both synthetic directories; fresh files, unrelated files and symlinks preserved; local off-site fallback refused",flush=True)
+
+for directory in (local,remote):
+    stale_dir=directory/"stale-only";stale_dir.mkdir()
+    old=stale_dir/"portfolio-20010101-000000.dump.gpg";old.write_bytes(b"synthetic")
+    os.utime(old,(time.time()-31*86400,)*2)
+    # Recent partial, empty complete file and symlink must not falsely count.
+    (stale_dir/"portfolio-20010101-000001.dump.gpg.part").write_bytes(b"partial")
+    (stale_dir/"portfolio-20010101-000002.dump.gpg").touch()
+    (stale_dir/"portfolio-20010101-000003.dump.gpg").symlink_to(old)
+    result=subprocess.run(["bash","-c",'source "$1"; expire "$2"',"expiry",
+        str(ops/"scripts"/"expire-backups.sh"),str(stale_dir)],cwd=ops,env=env,capture_output=True,text=True)
+    assert result.returncode!=0 and "no completed nonempty backup from the last 2 days" in result.stderr
+    assert old.exists()
+print("PASS: expiry refuses stale-only destinations and retains old copies when no fresh complete file exists",flush=True)

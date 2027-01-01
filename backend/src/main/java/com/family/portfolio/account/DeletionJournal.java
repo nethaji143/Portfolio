@@ -47,7 +47,11 @@ final class DeletionJournal implements AutoCloseable {
         return path;
     }
     static DeletionJournal open(boolean initialize) throws IOException {return new DeletionJournal(configuredDirectory(),initialize);}
-    DeletionJournal(Path dir,boolean initialize) throws IOException {
+    static DeletionJournal openRepair(String oldHead,String candidate) throws IOException {
+        return new DeletionJournal(configuredDirectory(),false,oldHead,candidate);
+    }
+    DeletionJournal(Path dir,boolean initialize) throws IOException {this(dir,initialize,null,null);}
+    private DeletionJournal(Path dir,boolean initialize,String oldHead,String candidate) throws IOException {
         this.dir=dir; log=dir.resolve("journal.log");head=dir.resolve("journal.head");
         Path lockPath=dir.resolve("journal.lock");
         if(initialize&&!Files.exists(lockPath,LinkOption.NOFOLLOW_LINKS)){
@@ -61,7 +65,8 @@ final class DeletionJournal implements AutoCloseable {
             acquired=lockChannel.tryLock();
             if(acquired==null)throw new IOException("Deletion journal is busy");
             boolean existing=Files.exists(log,LinkOption.NOFOLLOW_LINKS)||Files.exists(head,LinkOption.NOFOLLOW_LINKS);
-            if(existing||!initialize)read();
+            if(oldHead!=null)readRepair(oldHead,candidate);
+            else if(existing||!initialize)read();
         }catch(Exception e){
             if(acquired!=null)acquired.release();
             lockChannel.close();
@@ -89,6 +94,27 @@ final class DeletionJournal implements AutoCloseable {
         digest=sha(bytes);
         if(!Files.readString(head,StandardCharsets.US_ASCII).equals(digest+"\n"))
             throw new IOException("Journal checkpoint mismatch");
+        parse(bytes);
+    }
+    // Only a single, complete, appended record can be repaired. Never rebuild
+    // a missing head, accept truncation, or overwrite arbitrary corrupt history.
+    private void readRepair(String oldHead,String candidate) throws IOException {
+        regular(log);regular(head);
+        if(!oldHead.matches("[0-9a-f]{64}")||candidate==null||!candidate.matches("[0-9a-f]{64}")||
+            oldHead.equals(candidate)||Files.size(log)>MAX_BYTES||Files.size(head)!=65)
+            throw new IOException("Invalid repair evidence");
+        byte[] bytes=Files.readAllBytes(log);
+        if(!Files.readString(head,StandardCharsets.US_ASCII).equals(oldHead+"\n")||
+            !sha(bytes).equals(candidate)||bytes.length<2||bytes[bytes.length-1]!='\n')
+            throw new IOException("Repair evidence differs");
+        int previous=bytes.length-2;
+        while(previous>=0&&bytes[previous]!='\n')previous--;
+        if(previous<0||!sha(Arrays.copyOf(bytes,previous+1)).equals(oldHead))
+            throw new IOException("Not a single complete appended journal record");
+        parse(bytes);
+        digest=candidate;
+    }
+    private void parse(byte[] bytes) throws IOException {
         String raw=new String(bytes,StandardCharsets.US_ASCII);
         if(!raw.endsWith("\n")||!raw.startsWith(HEADER))throw new IOException("Incomplete journal");
         String[] lines=raw.substring(0,raw.length()-1).split("\n",-1);
@@ -165,10 +191,12 @@ final class DeletionJournal implements AutoCloseable {
         }
         return out;
     }
-    void verifyLive(JdbcTemplate db) throws IOException {
+    // Validate every terminal record, pending outcome and live identity
+    // before touching either journal file. The caller holds the ownership graph
+    // locks as well as this journal's exclusive lock.
+    private List<State> liveOutcomes(JdbcTemplate db) throws IOException {
         checkIdentity(db);
         Map<UUID,Entry> actual=tombstones(db);
-        // Verify all terminal outcomes before reconciling a pending intent.
         for(State s:states.values()){
             Entry e=s.entry();
             if(s.mode().equals("C")&&!e.equals(actual.get(e.id())))throw new IOException("Live deletion history differs");
@@ -178,17 +206,35 @@ final class DeletionJournal implements AutoCloseable {
             State s=states.get(e.id());
             if(s==null||s.mode().equals("A")||!s.entry().equals(e))throw new IOException("Journal is incomplete");
         }
-        for(State s:List.copyOf(states.values())){
+        if(Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS (SELECT 1 FROM members m JOIN deleted_accounts d USING(account_uuid))",Boolean.class)))
+            throw new IOException("Live deletion history differs");
+        List<State> outcomes=new ArrayList<>();
+        for(State s:states.values()){
             if(!s.mode().equals("P"))continue;
             Entry e=s.entry();
-            if(e.equals(actual.get(e.id())))append("C",e);
+            if(e.equals(actual.get(e.id())))outcomes.add(new State("C",e));
             else if(Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS (SELECT 1 FROM members WHERE account_uuid=?)",Boolean.class,e.id())))
-                append("A",e);
+                outcomes.add(new State("A",e));
             else throw new IOException("Cannot reconcile deletion intent");
         }
-        if(!actual.equals(committed())||
-            Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS (SELECT 1 FROM members m JOIN deleted_accounts d USING(account_uuid))",Boolean.class)))
-            throw new IOException("Live deletion history differs");
+        return outcomes;
+    }
+    private void finishLive(JdbcTemplate db,List<State> outcomes) throws IOException {
+        for(State s:outcomes)append(s.mode(),s.entry());
+        if(!tombstones(db).equals(committed()))throw new IOException("Live deletion history differs");
+    }
+    void verifyLive(JdbcTemplate db) throws IOException {
+        finishLive(db,liveOutcomes(db));
+    }
+    void repairLive(JdbcTemplate db,String oldHead,String candidate) throws IOException {
+        List<State> outcomes=liveOutcomes(db);
+        // Recheck the two approved hashes under the same exclusive lock.
+        regular(log);regular(head);
+        if(!digest.equals(candidate)||!sha(Files.readAllBytes(log)).equals(candidate)||
+            !Files.readString(head,StandardCharsets.US_ASCII).equals(oldHead+"\n"))
+            throw new IOException("Repair evidence changed");
+        checkpoint();
+        finishLive(db,outcomes);
     }
     @Override public void close() throws IOException {try{lock.release();}finally{lockChannel.close();}}
 }

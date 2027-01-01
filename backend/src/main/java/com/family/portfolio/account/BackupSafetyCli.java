@@ -45,6 +45,15 @@ public final class BackupSafetyCli {
         });
         return result[0];
     }
+    private static void repair(String oldHead,String candidate){
+        transaction("portfolio",db->{
+            AccountDeletionService.lockGraph(db);
+            try(var journal=DeletionJournal.openRepair(oldHead,candidate)){
+                journal.repairLive(db,oldHead,candidate);
+            }
+        });
+        System.out.println("Approved journal checkpoint repair completed; run verify before resuming");
+    }
     private static void approved(DeletionJournal journal,String digest) throws IOException{
         if(digest==null||!digest.matches("[0-9a-f]{64}")||!digest.equals(journal.digest()))
             throw new IOException("Approved independent journal checkpoint does not match");
@@ -83,6 +92,8 @@ public final class BackupSafetyCli {
         try{
             if(args.length==2&&args[1].equals("init"))init();
             else if(args.length==2&&args[1].equals("verify"))System.out.println(verifyLive());
+            else if(args.length==5&&args[1].equals("repair-checkpoint")&&args[2].equals("--owner-approved"))
+                repair(args[3],args[4]);
             else if(args.length==3&&args[1].equals("disaster-check")){
                 try(var journal=DeletionJournal.open(false)){approved(journal,args[2]);}
                 System.out.println(args[2]);

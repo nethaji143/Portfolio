@@ -72,3 +72,9 @@ Development DBeaver connection: `jdbc:postgresql://127.0.0.1:5432/portfolio`, us
 ## Private workspace migration
 
 `schema_releases` records 0.7.0. The migration adds nullable unique `login_email` and `google_subject` to members. Existing profile emails are unverified. Legacy family flags remain for data compatibility only. The `family_access` primary key is (owner_id, recipient_id). Both reference members. An invitation holds a section list, digest and expiry. Redemption clears digest and expiry. Revocation deletes that pair. See [upgrade steps](Deployment-README.md#private-workspace-upgrade).
+
+## Account-deletion transaction (unreleased)
+
+No schema migration is introduced. The service inventories every FK referencing `members` at runtime and refuses deletion if the inventory differs from its explicit supported list. In one short PostgreSQL transaction it locks the ownership graph, validates the signed-in non-admin member and checks for cross-owner planner/note links. It deletes `family_access` rows where either endpoint is the member, then explicitly deletes owner rows in `personal_notes`, `entries`, `financial_items`, `api_connections`, `vault_envelopes`, `planner_habit_logs`, `planner_goal_milestones`, `planner_sessions`, `planner_tasks`, `planner_habits`, `planner_goals`, `planner_topics` and `planner_state`. Delete `audit_events` by `actor_id`, then the `members` row. Insert one anonymous `ACCOUNT_DELETE` audit event (`actor_id NULL`, empty target) in the same transaction. `schema_releases`, sequences and all unrelated records remain unchanged. Any failure rolls back database changes; other sessions fail after commit because the member no longer exists.
+
+See [Backup and recovery](Backup-and-Recovery.md) for the pending external deletion ledger and restore/expiry release gate; a numeric member ID is not a stable restore identity.

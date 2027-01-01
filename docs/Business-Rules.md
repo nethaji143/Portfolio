@@ -34,6 +34,7 @@ This file is the single source of truth for Portfolio business rules. Every modu
 26. Only a signed-in non-admin owner may invite a specified non-admin account to read selected sections. Invitations expire after ten minutes and work once. Access is one-way, revocable and read-only. Sharing all sections excludes credentials, vault and integration secrets.
 27. Verified email registration and Google sign-in create ordinary accounts only. Keep verified identities separate from editable profile fields. Use one server identity across clients. Never use a sharing code for authentication.
 28. Preserve the existing interface and maintain these rules here only. Link affected guides to this document.
+29. Ordinary members may permanently delete only their own account after fresh password or same-identity Google verification and typed `DELETE` confirmation. Offer owner-only non-secret export first. Delete the ownership graph atomically; block inconsistent cross-owner links, unhandled member foreign keys and all administrator self-service deletions. Revoke all sessions and related grants/invitations after successful deletion. Record only one anonymous deletion audit event. No promise of immediate backup erasure; public launch requires verified backup expiry and deletion-safe restore.
 
 ## Compliance and change control
 

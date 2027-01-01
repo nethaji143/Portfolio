@@ -39,3 +39,7 @@ With email sign-up enabled, select **Forgot password?**, enter the verified sign
 ### Sign in after maintenance
 
 Application restarts and deployments sign every user out, including administrators. Sign in again using your usual method. Unsaved edits may be lost; wait for the confirmed saved message before planned maintenance. Saved records and active family sharing grants remain in PostgreSQL. Any pending registration or password-reset code must be requested again after a restart.
+
+## Delete your account (unreleased)
+
+Open **Workspace → Profile → Delete account**. Download your own non-secret data first; export the encrypted vault separately if the experimental feature is enabled. Enter your current password (or verify the same Google account), type `DELETE` and confirm. Deletion permanently removes your account and owned records from the active database, ends related family sharing and invalidates every session. It does not delete your family's own records, external provider accounts/keys or downloaded files. Administrators cannot self-delete. Older encrypted backups may still hold records; expiry and deletion-safe restoration are pending. Read the public privacy policy linked in Profile, sign-in and registration.

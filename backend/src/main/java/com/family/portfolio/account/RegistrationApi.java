@@ -45,6 +45,7 @@ public class RegistrationApi {
         this.db=db;
         this.mail=sender.getIfAvailable();
     }
+    void forgetAddress(String address){if(address!=null)challenges.remove(address);}
     private boolean google(){return !client.isEmpty() && !secret.isEmpty() && redirect.startsWith("https://");}
     @GetMapping
     @Operation(summary="Available registration providers")
@@ -117,6 +118,12 @@ public class RegistrationApi {
     public Map<String,Object> google(@RequestBody Google input,HttpServletRequest http){
         if(!google())throw fail(HttpStatus.SERVICE_UNAVAILABLE,"Google unavailable");
         accounts.limit("google:"+http.getRemoteAddr());
+        var info=exchangeGoogle(input);
+        return resolve(info.path("sub").asString(""),info.path("email").asString(""),info.path("name").asString("Member"));
+    }
+    // Provider exchange only: callers must explicitly choose login or reauthentication.
+    JsonNode exchangeGoogle(Google input){
+        if(!google())throw fail(HttpStatus.SERVICE_UNAVAILABLE,"Google unavailable");
         var body=new LinkedMultiValueMap<String,String>();
         body.add("grant_type","authorization_code");
         body.add("code",accounts.clean(input.code(),2048));
@@ -134,7 +141,7 @@ public class RegistrationApi {
                 .headers(h->h.setBearerAuth(token)).retrieve().body(JsonNode.class);
         }catch(RuntimeException e){throw fail(HttpStatus.UNAUTHORIZED,"Google sign-in failed");}
         if(info==null||!info.path("email_verified").asBoolean(false))throw bad("Unverified email");
-        return resolve(info.path("sub").asString(""),info.path("email").asString(""),info.path("name").asString("Member"));
+        return info;
     }
     private Map<String,Object> resolve(String subject,String rawEmail,String name){
         String sub=accounts.clean(subject,255);

@@ -234,3 +234,7 @@ Source review of Flutter `features/home/home_screen.dart`, `features/planner/pla
 | Accessibility & languages | Shared shell/theme and basic empty/error components | Run keyboard/screen-reader, 320px, Hindi/Spanish and light/dark review on real Android/iOS; native text remains substantially English. |
 
 Prioritize session/identity and currency correctness, then daily and finance parity, then Notebook/Workspace and Assistant, then signed Android and iOS release builds. Keep web-only capabilities explicitly labelled and do not advertise native parity until devices are tested.
+
+## Account deletion and privacy parity
+
+The web Profile deletion flow and public privacy page are introduced in the account-deletion PR. Flutter still needs native access to the same owner-only reauthentication/deletion APIs and the public policy, plus appropriate platform sign-in and device testing. Do not treat web UI verification as native release readiness.

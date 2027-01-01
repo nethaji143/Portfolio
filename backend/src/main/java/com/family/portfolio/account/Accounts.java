@@ -31,7 +31,12 @@ public class Accounts {
   if(a==null && attempts.size()>=10000)throw ApiErrors.fail(HttpStatus.TOO_MANY_REQUESTS,"Retry later");
   attempts.put(key,new Attempt(a==null?1:a.count()+1,a==null?now.plus(window):a.until()));
  }
- public void audit(long owner,String action,String target){db.update("INSERT INTO audit_events(actor_id,action,target) VALUES(?,?,?)",owner,action,target);}
+ public void audit(long owner,String action,String target){
+  // Lock the existing actor while recording an event. A request racing account
+  // deletion cannot recreate an audit reference after that member is gone.
+  db.update("INSERT INTO audit_events(actor_id,action,target) SELECT id,?,? FROM members WHERE id=? FOR KEY SHARE",action,target,owner);
+ }
+ void revokeSessions(long id){sessions.entrySet().removeIf(e->e.getValue().id()==id);}
  public String currency(long owner){return db.queryForObject("SELECT currency FROM members WHERE id=?",String.class,owner).trim();}
  String clean(String v,int max){v=v==null?"":v.strip(); if(v.length()>max)throw ApiErrors.bad("Text too long");return v;}
  String email(String raw){

@@ -91,6 +91,7 @@ jobs:
               "webkit browser UI tests",
               "Extended API security and access-control tests",
               "PostgreSQL security storage assertions",
+              "Account deletion isolation, rollback and schema guard",
               "Restart token invalidation and persisted data",
               "Database backup and restore into second QA database",
               "Resolved Maven dependency advisory scan (OSV)",

@@ -70,11 +70,14 @@ if ! dc up -d --wait db >"$QA_OUTPUT/db-start.log" 2>&1; then record "Start isol
 record "Start isolated PostgreSQL" PASS db-start.log
 if ! { python3 "$HERE/fixture-passwords.py" && dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/fixtures/v0.2-schema.sql" && dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/fixtures/v0.2-dummy-rows.sql"; } >"$QA_OUTPUT/seed.log" 2>&1; then record "Seed synthetic v0.2 schema" FAIL seed.log; exit 1; fi
 record "Seed synthetic v0.2 schema" PASS seed.log
+# Keep a true pre-UUID archive for the fail-closed restore regression.
+dc exec -T db pg_dump -U portfolio -Fc portfolio > "$QA_PRIVATE/pre-uuid.dump"
 if ! dc build --pull --no-cache app >"$QA_OUTPUT/build.log" 2>&1; then record "Java 17 Docker Maven build and unit tests" FAIL build.log; exit 1; fi
 record "Java 17 Docker Maven build and unit tests" PASS build.log
 wait_app(){ for i in $(seq 1 90); do if curl -fsS --max-time 2 "$PORTFOLIO_TEST_URL/api/version" >/dev/null 2>&1; then return 0; fi; sleep 2; done; return 1; }
 if ! dc up -d app >"$QA_OUTPUT/app-start.log" 2>&1 || ! wait_app; then record "Start QA app and migrate v0.2 data" FAIL app-start.log; exit 1; fi
 record "Start QA app and migrate v0.2 data" PASS app-start.log
+run "Initialize isolated deletion journal" journal-init.log dc exec -T app java -jar /app/app.jar --backup-safety init
 run "Backend smoke (migration, formulas, workbook, Swagger)" smoke.log python3 "$HERE/smoke.py"
 run "Vault crypto and CSV functions" vault-functions.log node "$HERE/vault-unit.cjs"
 run "Overview and finance route unit checks" overview-unit.log node "$HERE/overview-unit.cjs"
@@ -134,6 +137,7 @@ backup_restore(){
   echo 'PASS: dump/restore row count comparison for isolated QA DB'
 }
 run "Database backup and restore into second QA database" backup-restore.log backup_restore
+run "Deletion-safe restore and 30-day backup expiry" deletion-backup.log python3 "$HERE/backup-deletion-safety.py"
 if ! command -v gpg >/dev/null; then record "Encrypted backup round trip" BLOCKED "GPG not installed"; fi
 # Resolve the actual Maven tree in the Java 17 builder; query OSV. No project/source changes.
 if docker build --pull --target build -t "$QA_PROJECT-builder:qa" "$QA_SOURCE/backend" >"$QA_OUTPUT/builder.log" 2>&1 &&

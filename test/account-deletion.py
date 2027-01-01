@@ -5,6 +5,9 @@ import json
 import os
 import pathlib
 import secrets
+import shutil
+import time
+import uuid
 import subprocess
 import urllib.error
 import urllib.request
@@ -93,11 +96,41 @@ before_bc=snapshot(f"IN ({b},{c})")
 before_grants=sharing("true")
 other_grants=sharing(f"owner_id <> {a} AND recipient_id <> {a}")
 before_anonymous=anonymous()
+# Back up the exact pre-delete ownership graph through the shipped backup script,
+# working in a private scratch directory and targeting only the isolated QA DB.
+private=pathlib.Path(os.environ["QA_PRIVATE"])
+ops=private/"backup-ops"
+(ops/"scripts").mkdir(parents=True)
+for script in ("backup.sh","restore.sh","expire-backups.sh"):
+    shutil.copy2(here.parent/"scripts"/script,ops/"scripts"/script)
+key=private/"backup-safety-key"
+key.write_text(secrets.token_hex(32))
+key.chmod(0o600)
+ops_env=dict(os.environ,COMPOSE_FILE=str(here/"compose.qa.yaml"),
+             COMPOSE_PROJECT_NAME=project,COMPOSE_DISABLE_ENV_FILE="1",
+             PORTFOLIO_BACKUP_KEY_FILE=str(key),PORTFOLIO_BACKUP_OFFSITE_DIR="")
+def encrypted_backup():
+    before=set((ops/"backups").glob("*.dump.gpg"))
+    subprocess.run(["bash",str(ops/"scripts"/"backup.sh")],cwd=ops,env=ops_env,check=True)
+    created=set((ops/"backups").glob("*.dump.gpg"))-before
+    assert len(created)==1
+    return str(created.pop())
+account_uuid=sql(f"SELECT account_uuid FROM members WHERE id={a};")
+assert str(uuid.UUID(account_uuid))==account_uuid
+assert sql("SELECT count(*)=count(DISTINCT account_uuid) AND count(*)=count(account_uuid) FROM members;")=="t"
+try:
+    sql(f"UPDATE members SET account_uuid=gen_random_uuid() WHERE id={a};")
+    raise AssertionError("UUID changed")
+except subprocess.CalledProcessError: pass
+assert sql(f"SELECT account_uuid FROM members WHERE id={a};")==account_uuid
+old_backup=encrypted_backup()
+
 def unchanged(owned=before_a):
     assert snapshot(f"= {a}")==owned, "Deleting account changed on failure"
     assert snapshot(f"IN ({b},{c})")==before_bc, "Other user's rows changed"
     assert sharing("true")==before_grants, "Sharing changed on failure"
     assert anonymous()==before_anonymous, "Failed deletion wrote anonymous audit"
+    assert sql(f"SELECT count(*) FROM deleted_accounts WHERE account_uuid='{account_uuid}';")=="0", "Failed deletion wrote a tombstone"
 def delete(status=200,password=pw):
     return api("/account-deletion",ta,"POST",{"password":password,"confirmation":"DELETE"},status)
 
@@ -156,3 +189,28 @@ api(f"/sharing/{a}/NOTES",tb,status=403)
 assert anonymous()==before_anonymous+1
 assert snapshot(f"IN ({b},{c})")==before_bc
 print("PASS: every owned table deleted, both sessions immediately invalid, anonymous audit exactly once, all unrelated rows byte-equivalent as JSON",flush=True)
+
+assert sql(f"SELECT count(*) FROM deleted_accounts WHERE account_uuid='{account_uuid}';")=="1"
+# Reuse only the numeric ID, never the UUID. This is a new, unrelated user.
+salt=secrets.token_bytes(16)
+digest=hashlib.pbkdf2_hmac("sha256",pw.encode(),salt,600000,dklen=32)
+saved=":".join(base64.b64encode(v).decode() for v in (salt,digest))
+sql(f"INSERT INTO members(id,username,display_name,pass_hash) VALUES({a},'deleteqa-reused','Synthetic new identity','{saved}');")
+reused_uuid=sql(f"SELECT account_uuid FROM members WHERE id={a};")
+assert reused_uuid!=account_uuid
+sql(f"INSERT INTO personal_notes(owner_id,title,body) VALUES({a},'Reused ID note','Keep this');")
+try:
+    sql(f"INSERT INTO members(username,display_name,pass_hash,account_uuid) VALUES('forbidden-reuse','QA','{saved}','{account_uuid}');")
+    raise AssertionError("Deleted UUID reused")
+except subprocess.CalledProcessError: pass
+reused_snapshot=snapshot(f"= {a}")
+# Backup filename has a one-second timestamp; keep the two snapshots distinct.
+time.sleep(1.1)
+reused_backup=encrypted_backup()
+(private/"backup-safety-fixture.json").write_text(json.dumps({
+    "a":a,"b":b,"c":c,"old_uuid":account_uuid,"new_uuid":reused_uuid,
+    "old_backup":old_backup,"reused_backup":reused_backup,
+    "other_rows":before_bc,"other_grants":other_grants,
+    "reused_rows":reused_snapshot,"tables":tables
+}))
+print("PASS: tombstone, immutable UUID, deleted UUID reuse rejection and encrypted pre/post-deletion backups",flush=True)

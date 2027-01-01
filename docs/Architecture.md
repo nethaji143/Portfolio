@@ -11,6 +11,7 @@ The backend package root is `com.family.portfolio` with `PortfolioApplication` a
 | Module | Key classes | Responsibility |
 |---|---|---|
 | Core/accounts | `Accounts`, `AccountApi`, `RegistrationApi` | Session checks, bootstrap, verified identities, login and logout |
+| Account deletion and recovery | `AccountDeletionService`, `DeletionJournal`, `BackupSafetyCli` | Owner-graph purge, immutable UUID tombstones, durable externally mounted journal and isolated recovery CLI in the same image; no separate server service |
 | Legacy entries | `LegacyEntriesApi` | Preserves `/api/entries` CRUD and validation; delegates sessions, currency and owner/family scope checks to `Accounts` |
 | Profile and access | `ProfileApi`, `FamilyApi` | Owner profile, invitations, section projections and aggregate administration |
 | Finance | `FinanceApi`, `FinanceService`, `FinanceMath` | Module field metadata and validation, BigDecimal calculations, currency-separated dashboard, reminders, CRUD for `financial_items` |

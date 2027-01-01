@@ -2,6 +2,11 @@ package com.family.portfolio.account;
 
 import static com.family.portfolio.shared.ApiErrors.*;
 import java.util.*;
+import java.io.IOException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -41,13 +46,9 @@ public class AccountDeletionService {
         long id=accounts.auth(auth).id();
         // Short, infrequent maintenance transaction. Block concurrent writes to
         // the ownership graph; never hold these locks across external OAuth.
-        db.execute("SET LOCAL lock_timeout = '5s'");
-        db.execute("SET LOCAL search_path = public, pg_catalog");
-        db.execute("LOCK TABLE members, family_access, audit_events, "+String.join(", ",OWNER_TABLES)+" IN SHARE ROW EXCLUSIVE MODE");
-        if(!new HashSet<>(db.queryForList(FK_INVENTORY,String.class)).equals(MEMBER_REFERENCES))
-            throw fail(HttpStatus.CONFLICT,"Account deletion is temporarily unavailable");
+        lockGraph(db);
         if(accounts.auth(auth).id()!=id)throw fail(HttpStatus.FORBIDDEN,"Account deletion is unavailable");
-        var row=db.queryForMap("SELECT pass_hash, google_subject, login_email FROM members WHERE id=? AND NOT admin AND NOT blocked",id);
+        var row=db.queryForMap("SELECT pass_hash, google_subject, login_email, account_uuid FROM members WHERE id=? AND NOT admin AND NOT blocked",id);
         String subject=(String)row.get("google_subject");
         if(subject==null){
             if(verifiedGoogleSubject!=null || !accounts.verify(password,(String)row.get("pass_hash")))
@@ -55,28 +56,75 @@ public class AccountDeletionService {
         }else if(!subject.equals(verifiedGoogleSubject))
             throw fail(HttpStatus.FORBIDDEN,"Google identity does not match");
 
+        validateGraph(db,id);
+        var entry=new DeletionJournal.Entry((UUID)row.get("account_uuid"),Instant.now().truncatedTo(ChronoUnit.MICROS));
+        // Keep the remote lock until the database transaction has completed.
+        // A durable intent must exist before any user data can be deleted.
+        DeletionJournal journal=null;
+        try{
+            journal=DeletionJournal.open(false);
+            journal.verifyLive(db);
+            journal.append("P",entry);
+            DeletionJournal held=journal;
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){
+                @Override public void afterCompletion(int status){
+                    try{
+                        if(status==STATUS_COMMITTED)held.append("C",entry);
+                        else if(status==STATUS_ROLLED_BACK)held.append("A",entry);
+                        // Unknown outcome deliberately leaves an unresolved intent.
+                    }catch(IOException|RuntimeException e){
+                        // Never report an already committed deletion as rolled back.
+                        // The intent/checkpoint blocks restore until reconciled.
+                        System.getLogger(AccountDeletionService.class.getName()).log(System.Logger.Level.ERROR,
+                            "Deletion journal completion failed; operator reconciliation required");
+                    }finally{
+                        try{held.close();}catch(IOException e){
+                            System.getLogger(AccountDeletionService.class.getName()).log(System.Logger.Level.ERROR,
+                                "Deletion journal lock release failed");
+                        }
+                    }
+                }
+            });
+            journal=null; // synchronization owns the lock
+        }catch(IOException|RuntimeException e){
+            if(journal!=null)try{journal.close();}catch(IOException ignored){}
+            throw fail(HttpStatus.SERVICE_UNAVAILABLE,"Account deletion requires available backup protection");
+        }
+        db.update("INSERT INTO deleted_accounts(account_uuid,deleted_at) VALUES(?,?)",entry.id(),java.sql.Timestamp.from(entry.time()));
+        purge(db,id);
+        db.update("INSERT INTO audit_events(actor_id,action,target) VALUES(NULL,'ACCOUNT_DELETE','')");
+        return new Deleted(id,(String)row.get("login_email"));
+    }
+    static void lockGraph(JdbcTemplate db){
+        db.execute("SET LOCAL lock_timeout = '5s'");
+        db.execute("SET LOCAL search_path = public, pg_catalog");
+        db.execute("LOCK TABLE members, family_access, audit_events, deleted_accounts, backup_safety, "+
+            String.join(", ",OWNER_TABLES)+" IN SHARE ROW EXCLUSIVE MODE");
+        if(!new HashSet<>(db.queryForList(FK_INVENTORY,String.class)).equals(MEMBER_REFERENCES))
+            throw fail(HttpStatus.CONFLICT,"Account deletion is temporarily unavailable");
+    }
+    static void validateGraph(JdbcTemplate db,long id){
         // Existing single-column foreign keys can SET NULL or CASCADE across
         // malformed legacy ownership links. Refuse rather than touch another owner.
-        guard("personal_notes","task_id","planner_tasks",id);
-        guard("personal_notes","topic_id","planner_topics",id);
-        guard("personal_notes","goal_id","planner_goals",id);
-        guard("planner_topics","parent_id","planner_topics",id);
-        guard("planner_tasks","topic_id","planner_topics",id);
-        guard("planner_tasks","goal_id","planner_goals",id);
-        guard("planner_tasks","recurrence_parent_id","planner_tasks",id);
-        guard("planner_habit_logs","habit_id","planner_habits",id);
-        guard("planner_goal_milestones","goal_id","planner_goals",id);
-        guard("planner_sessions","topic_id","planner_topics",id);
-
+        guard(db,"personal_notes","task_id","planner_tasks",id);
+        guard(db,"personal_notes","topic_id","planner_topics",id);
+        guard(db,"personal_notes","goal_id","planner_goals",id);
+        guard(db,"planner_topics","parent_id","planner_topics",id);
+        guard(db,"planner_tasks","topic_id","planner_topics",id);
+        guard(db,"planner_tasks","goal_id","planner_goals",id);
+        guard(db,"planner_tasks","recurrence_parent_id","planner_tasks",id);
+        guard(db,"planner_habit_logs","habit_id","planner_habits",id);
+        guard(db,"planner_goal_milestones","goal_id","planner_goals",id);
+        guard(db,"planner_sessions","topic_id","planner_topics",id);
+    }
+    static void purge(JdbcTemplate db,long id){
         db.update("DELETE FROM family_access WHERE owner_id=? OR recipient_id=?",id,id);
         for(String table:OWNER_TABLES)db.update("DELETE FROM "+table+" WHERE owner_id=?",id);
         db.update("DELETE FROM audit_events WHERE actor_id=?",id);
         if(db.update("DELETE FROM members WHERE id=? AND NOT admin",id)!=1)
             throw fail(HttpStatus.CONFLICT,"Account deletion is temporarily unavailable");
-        db.update("INSERT INTO audit_events(actor_id,action,target) VALUES(NULL,'ACCOUNT_DELETE','')");
-        return new Deleted(id,(String)row.get("login_email"));
     }
-    private void guard(String child,String column,String parent,long id){
+    private static void guard(JdbcTemplate db,String child,String column,String parent,long id){
         if(Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS (SELECT 1 FROM "+child+" c JOIN "+parent+
             " p ON c."+column+"=p.id WHERE c.owner_id<>p.owner_id AND (c.owner_id=? OR p.owner_id=?))",Boolean.class,id,id)))
             throw fail(HttpStatus.CONFLICT,"Account deletion is temporarily unavailable");

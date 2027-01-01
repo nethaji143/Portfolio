@@ -36,6 +36,7 @@ RUN set -eux; \
     test ! -e /usr/bin/pebble; \
     test ! -L /usr/bin/pebble; \
     rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /deletion-journal && chown 10001:10001 /deletion-journal && chmod 0700 /deletion-journal
 WORKDIR /app
 COPY --from=build /app/target/portfolio-*.jar app.jar
 USER 10001

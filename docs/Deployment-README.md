@@ -202,3 +202,7 @@ Use the existing [Backup and recovery](Backup-and-Recovery.md) commands and scri
 ### Launch gates still outstanding
 
 Live public domain/TLS and firewall verification; staging proxy spoof/throttle QA; fresh image scans including Caddy on the approved revision; staging email and OAuth; a verified restore using the existing scripts; independent privacy and access review; account deletion and published privacy policy (see [PRD](Portfolio-PRD.md)); and owner approval. Hosted CI validates the disposable production Compose stack, including verified local-CA HTTPS, login, spoofed-header throttling and the built Caddy image; this does not establish live deployment readiness. This document does not authorize production deployment.
+
+## Account deletion and privacy launch gate
+
+The web privacy page is a draft, not a finalized statement. Fill operator name, privacy contact, hosting, server region, email/other configured providers and retention placeholders based on actual deployment. Test fresh Google reauthentication on the real domain. Do not expose publicly until backup expiry and the deletion-safe restore process in [Backup and recovery](Backup-and-Recovery.md) are implemented and tested, and the operator approves the reviewed policy. Production vault remains off.

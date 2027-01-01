@@ -157,6 +157,7 @@ Life.setupSignIn = async () => {
     $('googleSign').hidden=!options.client;
     const encode=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
     $('googleSign').onclick=async()=>{
+      sessionStorage.removeItem('accountDeleteFlow');
       const verifier=encode(crypto.getRandomValues(new Uint8Array(32)));
       const state=crypto.randomUUID();
       sessionStorage.setItem('googleFlow',JSON.stringify({state,verifier}));

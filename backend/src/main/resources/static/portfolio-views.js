@@ -839,7 +839,7 @@ V.profile = async () => {
   h('div', {className: 'form'}, h('button', {className: 'primary'}, tr('Save'))));
   return [
     h('div', {className: 'head'}, h('div', {}, h('h1', {}, tr('Profile')), muted(tr('Your account, region and default currency.')))),
-    card(form)
+    card(form), Life.accountDeletionCard()
   ];
 };
 

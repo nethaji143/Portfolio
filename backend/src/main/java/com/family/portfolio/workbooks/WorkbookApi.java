@@ -21,6 +21,7 @@ public class WorkbookApi {
  private final FinanceService finance;private final Accounts accounts;
  private final Map<String,Preview> previews=new ConcurrentHashMap<>();
  private record Preview(long owner,Instant expiry,String currency,List<FinanceService.Input> rows){}
+ public void forgetOwner(long id){previews.entrySet().removeIf(e->e.getValue().owner()==id);}
  public record Confirm(String previewId){}
  public WorkbookApi(FinanceService finance,Accounts accounts){this.finance=finance;this.accounts=accounts;ZipSecureFile.setMaxEntrySize(30_000_000);ZipSecureFile.setMaxTextSize(10_000_000);}
  @GetMapping("/export") public ResponseEntity<byte[]> export(@RequestHeader(value="Authorization",required=false) String a,@RequestParam(defaultValue="template")String mode,@RequestParam(required=false) List<String> modules,@RequestParam(required=false) List<String> fields){

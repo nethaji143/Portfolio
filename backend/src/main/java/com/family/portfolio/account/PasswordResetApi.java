@@ -47,6 +47,8 @@ public class PasswordResetApi {
     PasswordResetApi(Accounts accounts,JdbcTemplate db,JavaMailSender mail,String from,Clock clock,Executor delivery){
         this.accounts=accounts;this.db=db;this.mail=mail;this.from=from.strip();this.clock=clock;this.delivery=delivery;
     }
+    void forgetOwner(long id){challenges.entrySet().removeIf(e->e.getValue().id()==id);}
+
     @PreDestroy
     void close(){if(delivery instanceof ExecutorService service)service.shutdownNow();}
 

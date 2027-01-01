@@ -331,3 +331,7 @@ Today uses four selectors with completed and total counts. The list shows unfini
 ### Password recovery (proposed)
 
 Use the existing sign-in card style, labelled email/code/password fields, keyboard focus on entry/back, one primary reset button, generic status messages after server confirmation, and localized English/Hindi/Spanish strings. Never show whether a particular email is registered. Test at 320px and desktop.
+
+## Account deletion and public privacy (unreleased)
+
+Workspace → Profile includes a separate danger card with non-secret export, irreversible-action and backup warnings, typed DELETE confirmation and either password verification or a fresh Google authorization redirect. No ordinary sign-out request follows deletion. The public privacy page (`/privacy.html`) is linked from login, sign-up and Profile; its language selector supports English, Hindi and Spanish, and its theme control reuses the light/dark tokens. Keep all owner/provider/region/retention values as explicit placeholders until approved. Use 44px targets, readable text, visible focus and stacked/wrapping actions at 320px.

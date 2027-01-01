@@ -687,6 +687,58 @@ try{
   await goto(member,'Notebook');await member.locator('.notes').waitFor();const n=await member.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(n.scroll<=n.width+2,'notebook horizontal overflow');
   await member.screenshot({path:path.join(output,engine+'-mobile.png'),fullPage:true});
  });
+ await test('Account deletion and privacy at 320px in three languages and themes',member,async()=>{
+  const original=await member.evaluate(()=>({lang:Life.data.lang,dark:Life.data.dark}));
+  const pub=await context.newPage();
+  pub.on('pageerror',e=>errors.push(e.message));
+  pub.setDefaultTimeout(12000);
+  try{
+   await pub.route('**/api/signup',route=>route.fulfill({json:{email:true,client:'',redirect:''}}));
+   await pub.goto(base);
+   await pub.locator('#loginForm a[href="/privacy.html"]').waitFor();
+   await button(pub,'Create account').click();
+   await pub.locator('#register a[href="/privacy.html"]').waitFor();
+   await pub.locator('#register a[href="/privacy.html"]').click();
+   await pub.locator('#privacyTitle').waitFor();
+   assert.equal(await pub.evaluate(()=>sessionStorage.getItem('portfolio_token')),null);
+   for(const width of [320,1280]){
+    await member.setViewportSize({width,height:850});
+    await pub.setViewportSize({width,height:850});
+    for(const lang of (width===320?['en','hi','es']:['en'])){
+     for(const dark of [false,true]){
+      await member.evaluate(async ({lang,dark})=>{Life.data.lang=lang;Life.data.dark=dark;if(Life.route()==='profile')await Life.render();else Life.go('profile')},{lang,dark});
+      await member.waitForFunction(()=>document.querySelector('#view')?.dataset.renderedRoute==='profile');
+      const labels=await member.evaluate(()=>Object.fromEntries(['Delete account','Permanently delete account','Cancel','Type DELETE to confirm','Privacy policy'].map(k=>[k,tr(k)])));
+      await button(member,labels['Delete account']).click();
+      const input=member.locator('#view input[name=confirmation]');
+      await input.waitFor();
+      await member.locator('#view input[name=password]').fill('synthetic wrong password');
+      await input.fill('WRONG');
+      await button(member,labels['Permanently delete account']).click();
+      await member.locator('#view .formError').filter({hasText:labels['Type DELETE to confirm']}).waitFor();
+      await input.fill('DELETE');
+      assert.ok(await member.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      assert.ok(await button(member,labels['Permanently delete account']).evaluate(e=>e.getBoundingClientRect().height>=44&&parseFloat(getComputedStyle(e).fontSize)>=14));
+      await member.screenshot({path:path.join(output,engine+'-account-deletion-'+lang+'-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:true});
+      await button(member,labels.Cancel).click();
+      assert.equal(await input.count(),0);
+      await member.locator('#view a.privacyLink').waitFor();
+      await pub.goto(base+'/privacy.html?lang='+lang+'&theme='+(dark?'dark':'light'));
+      await pub.locator('#privacySections .card').last().waitFor();
+      assert.equal(await pub.locator('html').getAttribute('lang'),lang);
+      assert.ok(await pub.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+      assert.ok((await pub.locator('#privacySections').innerText()).includes('[BACKUP RETENTION PERIOD]'));
+      assert.equal(await pub.locator('#privacyTheme').getAttribute('aria-pressed'),String(dark));
+      await pub.screenshot({path:path.join(output,engine+'-privacy-'+lang+'-'+width+'-'+(dark?'dark':'light')+'.png'),fullPage:true});
+     }
+    }
+   }
+   assert.equal((await api(member,'/me')).status,200);
+  }finally{
+   await pub.close();await member.setViewportSize({width:390,height:844});
+   await member.evaluate(async original=>{Life.data.lang=original.lang;Life.data.dark=original.dark;await Life.render()},original);
+  }
+ });
  await test('No unhandled JS errors',member,async()=>assert.deepEqual(errors,[]));
  await test('Logout UI clears Overview and assistant session state',member,async()=>{
   await goto(member,'Overview');

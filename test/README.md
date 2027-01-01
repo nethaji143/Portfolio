@@ -32,3 +32,5 @@ Upload the generated `results/portfolio-qa-<timestamp>-<pid>.zip` in this chat. 
 - Actual Safari browser app (Playwright WebKit covers the engine, not the Safari application), clipboard (intentionally untouched), real phone/device tests and platform-specific native installer builds.
 - Dedicated, read-only live CoinGecko, Zerodha and Binance credentials and expiry/revocation; test in separate QA only. No live provider calls are made by the runner.
 - Production deployment/restore and independent security review. Container and Maven tests do not guarantee complete vulnerability coverage.
+
+The isolated runner also runs `account-deletion.py` after restart validation. It must never be invoked against an ordinary deployment; it creates synthetic accounts, foreign keys and a rollback trigger only in the uniquely named QA Compose database. It verifies every owned table, unrelated rows and two sessions. Browser tests capture deletion and privacy screenshots in all supported languages at 320px and desktop.

@@ -111,6 +111,10 @@ run "PostgreSQL security storage assertions" storage.log storage
 if [ -s "$QA_PRIVATE/restart-token" ] && dc restart app >"$QA_OUTPUT/restart.log" 2>&1 && wait_app; then
   run "Restart token invalidation and persisted data" restart-check.log python3 "$HERE/restart-check.py"
 else record "Restart token invalidation and persisted data" BLOCKED restart.log; fi
+# Separate login rate-limit window for the account-deletion scenarios.
+if dc restart app >"$QA_OUTPUT/restart-before-delete.log" 2>&1 && wait_app; then
+  run "Account deletion isolation, rollback and schema guard" account-deletion.log python3 "$HERE/account-deletion.py"
+else record "Account deletion isolation, rollback and schema guard" BLOCKED restart-before-delete.log; fi
 backup_restore(){
   local dump="$QA_PRIVATE/backup.dump" restore='portfolio_qa_restore'
   dc exec -T db pg_dump -U portfolio -Fc portfolio > "$dump" || return 1

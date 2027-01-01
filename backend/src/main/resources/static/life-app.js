@@ -260,6 +260,7 @@ $('loginForm').onsubmit = async e => {
 
 $('logout').onclick = async () => {
   const current = token;
+  sessionStorage.removeItem('accountDeleteFlow');
   try {
     await fetch('/api/logout', {method: 'POST', cache: 'no-store', headers: current ? {Authorization: 'Bearer ' + current} : {}});
   } catch (e) { /* local sign-out still proceeds */ }
@@ -414,10 +415,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Lif
 window.addEventListener('beforeunload', e => { if (store.dirty || store.busy || Life.book.pending) e.preventDefault(); });
 window.addEventListener('pagehide', () => { if (Life.book.pending) Life.book.flush(); });
 
-Life.setupSignIn();
-if (token) {
-  loadSession();
-} else {
+Life.finishAccountDeletion = lang => {
+  Life.uiLanguage = lang;
+  history.replaceState({}, '', '/');
+  showLogin('Account deleted. You have been signed out.');
+};
+Life.resumeDeletionFailure = async message => {
+  if (token) { await loadSession(); if (token) Life.error(message); }
+  else showLogin(message);
+};
+const callbackParams=new URLSearchParams(location.search);
+const deletionCallback=sessionStorage.getItem('accountDeleteFlow') &&
+  (callbackParams.has('state') || callbackParams.has('error'));
+if (deletionCallback) {
   showLogin();
+  Life.handleDeletionCallback(callbackParams).finally(()=>Life.setupSignIn());
+} else {
+  Life.setupSignIn();
+  if (token) loadSession();
+  else showLogin();
 }
 })();

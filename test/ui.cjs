@@ -436,7 +436,52 @@ try{
    Workspace:[['family','Family sharing'],['profile','Profile'],['workbooks','Import / export'],['connections','API connections'],['study','Study & reports']],
    Assistant:[['assistant','Assistant']]
   };
+  // Keep only non-secret request metadata for the current and preceding deep
+  // links. A login screen alone cannot tell us whether WebKit lost storage,
+  // the server rejected a session, or startup failed before rendering.
+  const trace=[];
+  const remember=event=>{trace.push(event);if(trace.length>80)trace.shift()};
+  const apiPath=request=>{
+   const url=new URL(request.url());
+   if(url.origin!==new URL(base).origin||!url.pathname.startsWith('/api/'))return null;
+   // Fixed labels only: never log query parameters, record IDs or headers.
+   return ['/api/me','/api/profile','/api/planner/state','/api/signup','/api/logout'].includes(url.pathname)
+    ?url.pathname:'/api/other';
+  };
+  const requestLabels=new WeakMap();
+  let currentRoute='before sweep';
+  const requestStarted=request=>{
+   const endpoint=apiPath(request);
+   if(endpoint)requestLabels.set(request,{route:currentRoute,endpoint,method:request.method()});
+  };
+  const requestFinished=response=>{
+   const meta=requestLabels.get(response.request());
+   if(meta)remember({...meta,status:response.status()});
+  };
+  const requestFailed=request=>{
+   const meta=requestLabels.get(request);
+   if(meta)remember({...meta,failed:true});
+  };
+  member.on('request',requestStarted);
+  member.on('response',requestFinished);
+  member.on('requestfailed',requestFailed);
+  await member.addInitScript(()=>{
+   // Read presence, not the credential itself, before the application scripts.
+   if(new URLSearchParams(location.search).has('qa-route')){
+    window.__qaRouteSessionAtDocumentStart=!!sessionStorage.getItem('portfolio_token');
+   }
+  });
+  const snapshot=()=>member.evaluate(()=>({
+   tokenAtDocumentStart:window.__qaRouteSessionAtDocumentStart??null,
+   tokenPresent:!!sessionStorage.getItem('portfolio_token'),
+   loginVisible:document.getElementById('login')?.hidden===false,
+   loginErrorPresent:!!document.getElementById('loginError')?.textContent.trim(),
+   appVisible:document.getElementById('app')?.hidden===false,
+   plannerLoaded:typeof Life!=='undefined'&&!!Life.data,
+   activeNavigation:!!document.querySelector('#primaryNav button[aria-current="page"]')
+  }));
   try{
+   remember({route:currentRoute,state:await snapshot()});
    for(const width of [1280,390]){
     await member.setViewportSize({width,height:900});
     for(const [group,routes] of Object.entries(groups)){
@@ -446,6 +491,7 @@ try{
       // satisfy this check even if the new view fails to render asynchronously.
       url.searchParams.set('qa-route',width+'-'+route);
       url.hash=route;
+      currentRoute=width+'px #'+route;
       await member.goto(url.href,{waitUntil:'domcontentloaded'});
       await member.locator('#primaryNav button[aria-current="page"]').waitFor();
       assert.equal(await member.evaluate(r=>typeof Life.views[r],route),'function','#'+route+' is not registered');
@@ -460,8 +506,11 @@ try{
        route:location.hash.slice(1),scroll:document.documentElement.scrollWidth,width:innerWidth,
        text:document.querySelector('#view').innerText,
        group:document.querySelector('#primaryNav button[aria-current="page"]')?.textContent.trim(),
-       tab:document.querySelector('#subNav button[aria-current="page"]')?.textContent.trim()
+       tab:document.querySelector('#subNav button[aria-current="page"]')?.textContent.trim(),
+       storageAtDocumentStart:window.__qaRouteSessionAtDocumentStart??null,
+       storageAfterRender:!!sessionStorage.getItem('portfolio_token')
       }));
+      remember({route:currentRoute,storageAtDocumentStart:info.storageAtDocumentStart,storageAfterRender:info.storageAfterRender});
       assert.equal(info.route,route,'Deep link did not stay on #'+route);
       assert.equal(info.group,group,'Wrong primary tab for #'+route);
       if(routes.length>1)assert.equal(info.tab,tab,'Wrong secondary tab for #'+route);
@@ -471,7 +520,17 @@ try{
      }
     }
    }
-  }finally{await member.setViewportSize({width:1440,height:900})}
+  }catch(error){
+   let state;
+   try{state=await snapshot()}catch{state={unavailable:true}}
+   console.log('  Deep-link session diagnostics:',JSON.stringify({route:currentRoute,state,trace}));
+   throw error; // Preserve the original assertion and failure.
+  }finally{
+   member.off('request',requestStarted);
+   member.off('response',requestFinished);
+   member.off('requestfailed',requestFailed);
+   await member.setViewportSize({width:1440,height:900});
+  }
  });
  await test('Phase 2 sample screenshots: desktop and 320px, light and dark',member,async()=>{
   async function open(route,lang,dark){

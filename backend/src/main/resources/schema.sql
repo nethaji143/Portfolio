@@ -160,3 +160,30 @@ CREATE TABLE IF NOT EXISTS family_access (
  CHECK ((digest IS NULL) = (expires_at IS NULL))
 );
 INSERT INTO schema_releases(version) VALUES ('0.7.0') ON CONFLICT DO NOTHING;
+
+-- 0.8.0: immutable random restore identity and minimal deletion tombstones.
+ALTER TABLE members ADD COLUMN IF NOT EXISTS account_uuid UUID NOT NULL DEFAULT gen_random_uuid();
+CREATE UNIQUE INDEX IF NOT EXISTS members_account_uuid_unique ON members(account_uuid);
+CREATE TABLE IF NOT EXISTS deleted_accounts (
+ account_uuid UUID PRIMARY KEY, deleted_at TIMESTAMPTZ NOT NULL
+);
+CREATE TABLE IF NOT EXISTS backup_safety (
+ singleton BOOLEAN PRIMARY KEY CHECK(singleton),
+ journal_id UUID NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+ initialized BOOLEAN NOT NULL DEFAULT false
+);
+INSERT INTO backup_safety(singleton) VALUES(true) ON CONFLICT DO NOTHING;
+CREATE OR REPLACE FUNCTION protect_account_uuid() RETURNS trigger LANGUAGE plpgsql AS '
+BEGIN
+ IF TG_OP = ''UPDATE'' AND NEW.account_uuid IS DISTINCT FROM OLD.account_uuid THEN
+   RAISE EXCEPTION ''Account UUID is immutable'';
+ END IF;
+ IF TG_OP = ''INSERT'' AND EXISTS (SELECT 1 FROM deleted_accounts WHERE account_uuid=NEW.account_uuid) THEN
+   RAISE EXCEPTION ''Deleted account UUID cannot be reused'';
+ END IF;
+ RETURN NEW;
+END;';
+DROP TRIGGER IF EXISTS protect_account_uuid ON members;
+CREATE TRIGGER protect_account_uuid BEFORE INSERT OR UPDATE OF account_uuid ON members
+ FOR EACH ROW EXECUTE FUNCTION protect_account_uuid();
+INSERT INTO schema_releases(version) VALUES ('0.8.0') ON CONFLICT DO NOTHING;

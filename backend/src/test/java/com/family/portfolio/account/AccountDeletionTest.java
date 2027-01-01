@@ -19,8 +19,8 @@ class AccountDeletionTest {
         when(accounts.auth(AUTH)).thenReturn(MEMBER);
         when(db.queryForList(AccountDeletionService.FK_INVENTORY,String.class))
             .thenReturn(new ArrayList<>(AccountDeletionService.MEMBER_REFERENCES));
-        when(db.queryForMap("SELECT pass_hash, google_subject, login_email FROM members WHERE id=? AND NOT admin AND NOT blocked",7L))
-            .thenReturn(Map.of("pass_hash","dummy","google_subject","expected-subject","login_email","qa@example.test"));
+        when(db.queryForMap("SELECT pass_hash, google_subject, login_email, account_uuid FROM members WHERE id=? AND NOT admin AND NOT blocked",7L))
+            .thenReturn(Map.of("pass_hash","dummy","google_subject","expected-subject","login_email","qa@example.test","account_uuid",UUID.randomUUID()));
         var service=new AccountDeletionService(db,accounts);
         assertEquals(403,assertThrows(ResponseStatusException.class,()->service.delete(AUTH,null,"different-subject")).getStatusCode().value());
         verify(db,never()).update(anyString(),any(Object[].class));

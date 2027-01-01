@@ -37,6 +37,7 @@ erDiagram
         varchar login_email UK
         varchar google_subject UK
         bigserial id PK
+        uuid account_uuid UK
         text username UK
         text pass_hash
         boolean admin
@@ -142,4 +143,13 @@ erDiagram
         bigint owner_id PK
         jsonb data
         bigint version
+    }
+    DELETED_ACCOUNTS {
+        uuid account_uuid PK
+        timestamptz deleted_at
+    }
+    BACKUP_SAFETY {
+        boolean singleton PK
+        uuid journal_id UK
+        boolean initialized
     }

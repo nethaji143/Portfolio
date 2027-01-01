@@ -58,4 +58,4 @@ All routes require a valid ordinary member bearer session; administrators are fo
 | POST | `/api/account-deletion/google/start` | Body `{"confirmation":"DELETE"}`; returns short-lived `state`, PKCE `challenge`, `client` and `redirect`. |
 | POST | `/api/account-deletion/google/complete` | Body `{"state":"<state>","code":"<Google authorization code>"}`; verify existing subject and delete. |
 
-Successful deletion returns `{"ok":true}` only after commit; do not subsequently call logout. Wrong confirmation/verification: 400/403; expired bearer: 401; unsafe graph/rollback: 409; rate limit: 429; unavailable Google configuration: 503. Never log request bodies or codes.
+Successful deletion returns `{"ok":true}` only after commit; do not subsequently call logout. Wrong confirmation/verification: 400/403; expired bearer: 401; unsafe graph/rollback: 409; rate limit: 429; unavailable Google configuration or deletion journal: 503. Never log request bodies or codes.

@@ -21,8 +21,12 @@ services:
       PORTFOLIO_ADMIN_USER: admin
       PORTFOLIO_ADMIN_PASSWORD: ${PORTFOLIO_TEST_ADMIN_PASSWORD:?}
       PORTFOLIO_INTEGRATION_KEY: ${QA_INTEGRATION_KEY:?}
+      PORTFOLIO_DELETION_JOURNAL_PATH: /deletion-journal
+      PORTFOLIO_DELETION_JOURNAL_TEST_LOCAL: "true"
       PORTFOLIO_SWAGGER_ENABLED: "true"
       PORTFOLIO_VAULT_ENABLED: "true"
+    volumes:
+      - qa_journal:/deletion-journal
     depends_on:
       db:
         condition: service_healthy
@@ -30,3 +34,4 @@ services:
       - "127.0.0.1:${QA_PORT:?}:8080"
 volumes:
   qa_data:
+  qa_journal:

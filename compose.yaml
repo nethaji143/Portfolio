@@ -33,7 +33,11 @@ services:
       PORTFOLIO_INTEGRATION_KEY: ${PORTFOLIO_INTEGRATION_KEY:-}
       PORTFOLIO_SWAGGER_ENABLED: ${PORTFOLIO_SWAGGER_ENABLED:-true}
       PORTFOLIO_VAULT_ENABLED: ${PORTFOLIO_VAULT_ENABLED:-false}
+      PORTFOLIO_DELETION_JOURNAL_PATH: /deletion-journal
+      PORTFOLIO_DELETION_JOURNAL_TEST_LOCAL: "false"
       PORTFOLIO_ADMIN_PASSWORD: ${PORTFOLIO_ADMIN_PASSWORD:?Set admin password}
+    volumes:
+      - "${PORTFOLIO_DELETION_JOURNAL_DIR:-unconfigured_journal}:/deletion-journal"
     depends_on:
       db:
         condition: service_healthy
@@ -50,3 +54,4 @@ services:
 
 volumes:
   portfolio_data:
+  unconfigured_journal:

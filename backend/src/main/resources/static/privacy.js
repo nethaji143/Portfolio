@@ -34,7 +34,7 @@ const copy={
       ],
       [
         "Backups and retention",
-        "Older encrypted backups may retain deleted records. Backup retention: [BACKUP RETENTION PERIOD]. Deletion protection requires an independently stored journal of random account identifiers and deletion times. The supported restore procedure is designed to exclude deleted accounts, and managed backup expiry is designed for 30 days when configured. Actual deployment and off-site retention must be verified; older backups can still contain deleted accounts. Do not interpret deletion as immediate erasure from backup media. Public launch requires a verified expiry and restoration process."
+        "Older encrypted backups may retain deleted records. Backup retention: [BACKUP RETENTION PERIOD]. Deletion protection requires an independently stored journal of random account identifiers and deletion times. The supported restore procedure is designed to exclude deleted accounts, and managed backup expiry targets 30 days when configured. Expiry pauses when a backup destination has no completed backup from the last two days, so older records may persist during outages. Actual deployment and off-site retention must be verified; older backups can still contain deleted accounts. Do not interpret deletion as immediate erasure from backup media. Public launch requires a verified expiry and restoration process."
       ],
       [
         "Contact and changes",
@@ -75,7 +75,7 @@ const copy={
       ],
       [
         "बैकअप और डेटा रखने की अवधि",
-        "पुराने एन्क्रिप्टेड बैकअप में हटाए गए रिकॉर्ड रह सकते हैं। बैकअप अवधि: [BACKUP RETENTION PERIOD]। खाता हटाने की सुरक्षा के लिए अलग सर्वर पर यादृच्छिक खाता पहचान और हटाने के समय का जर्नल आवश्यक है। समर्थित पुनर्स्थापना प्रक्रिया हटाए गए खातों को वापस आने से रोकने और कॉन्फ़िगर किए गए बैकअप को 30 दिनों में समाप्त करने के लिए बनाई गई है। वास्तविक तैनाती और बाहरी बैकअप की अवधि की पुष्टि आवश्यक है। पुराने बैकअप में हटाए गए खाते हो सकते हैं। हटाने का मतलब बैकअप से तत्काल मिटाना नहीं है। सार्वजनिक लॉन्च से पहले समाप्ति और पुनर्स्थापना प्रक्रिया की जाँच आवश्यक है।"
+        "पुराने एन्क्रिप्टेड बैकअप में हटाए गए रिकॉर्ड रह सकते हैं। बैकअप अवधि: [BACKUP RETENTION PERIOD]। खाता हटाने की सुरक्षा के लिए अलग सर्वर पर यादृच्छिक खाता पहचान और हटाने के समय का जर्नल आवश्यक है। समर्थित पुनर्स्थापना प्रक्रिया हटाए गए खातों को वापस आने से रोकने और कॉन्फ़िगर किए गए बैकअप के लिए 30 दिनों की अवधि का लक्ष्य रखती है। यदि किसी बैकअप स्थान पर पिछले दो दिनों में पूरा बैकअप नहीं है, तो पुराने बैकअप हटाना रुक जाता है; खराबी के दौरान पुराने रिकॉर्ड अधिक समय तक रह सकते हैं। वास्तविक तैनाती और बाहरी बैकअप की अवधि की पुष्टि आवश्यक है। पुराने बैकअप में हटाए गए खाते हो सकते हैं। हटाने का मतलब बैकअप से तत्काल मिटाना नहीं है। सार्वजनिक लॉन्च से पहले समाप्ति और पुनर्स्थापना प्रक्रिया की जाँच आवश्यक है।"
       ],
       [
         "संपर्क और बदलाव",
@@ -116,7 +116,7 @@ const copy={
       ],
       [
         "Copias de seguridad y retención",
-        "Las copias cifradas anteriores pueden conservar registros eliminados. Retención: [BACKUP RETENTION PERIOD]. La protección requiere un registro externo de identificadores aleatorios de cuenta y fechas de eliminación. El proceso de restauración está diseñado para excluir cuentas eliminadas y aplicar una caducidad de 30 días a las copias gestionadas cuando se configura. Deben verificarse el despliegue real y la retención externa. Las copias antiguas pueden contener cuentas eliminadas. Eliminar una cuenta no borra inmediatamente las copias. El lanzamiento público requiere verificar el proceso de caducidad y restauración."
+        "Las copias cifradas anteriores pueden conservar registros eliminados. Retención: [BACKUP RETENTION PERIOD]. La protección requiere un registro externo de identificadores aleatorios de cuenta y fechas de eliminación. El proceso de restauración está diseñado para excluir cuentas eliminadas y aplicar un objetivo de caducidad de 30 días a las copias gestionadas cuando se configura. Si un destino no tiene una copia completa de los últimos dos días, se pausa la caducidad y los registros antiguos pueden conservarse durante una interrupción. Deben verificarse el despliegue real y la retención externa. Las copias antiguas pueden contener cuentas eliminadas. Eliminar una cuenta no borra inmediatamente las copias. El lanzamiento público requiere verificar el proceso de caducidad y restauración."
       ],
       [
         "Contacto y cambios",

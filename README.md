@@ -123,7 +123,7 @@ No secret values belong in this repository. `.env` is gitignored and untracked; 
 | `COMPOSE_PROJECT_NAME` | `portfolio` | Compose project name used by `run.sh`, `stop.sh` and manual `-p`. |
 | `ENV_FILE` | `./.env` | Alternate env file for `run.sh` / `stop.sh`. |
 | `PORTFOLIO_BACKUP_KEY_FILE` | unset | Path to protected GPG passphrase file for `backup.sh` / `restore.sh`. |
-| `PORTFOLIO_DELETION_JOURNAL_DIR` | unset | Existing off-server NFS private directory; required to initialize deletion/backup protection. |
+| `PORTFOLIO_DELETION_JOURNAL_DIR` | unset | Existing off-server NFS private directory; required for account deletion and protected restore, including on local installs. Local encrypted capture still works with degraded status. |
 | `PORTFOLIO_BACKUP_OFFSITE_DIR` | unset | Existing mounted off-site encrypted backup destination; exported for managed copy and expiry. |
 
 Additional runtime options live in `backend/src/main/resources/application.properties` (for example `spring.servlet.multipart.max-file-size=5MB`, multipart request limit `6MB`, disabled stack-trace/error-detail responses). Never commit `.env`, database volumes, provider keys or real password exports. The deployment scripts never generate, rotate or print credentials: the administrator sets and stores unique passwords in `.env` or the process environment. `run.sh` only refuses placeholder `REPLACE_WITH` values.
@@ -148,7 +148,7 @@ Additional runtime options live in `backend/src/main/resources/application.prope
 | Restart app only | `docker compose restart app` |
 | Encrypted DB backup | `PORTFOLIO_BACKUP_KEY_FILE=/path/key bash scripts/backup.sh` |
 | Restore into validation DB | Stop the app, then `PORTFOLIO_BACKUP_KEY_FILE=/path/key bash scripts/restore.sh backups/<file>.dump.gpg`; see the [recovery guide](docs/Backup-and-Recovery.md). |
-| Backup expiry | `bash scripts/expire-backups.sh` (schedule daily; configure off-site mount separately). |
+| Backup expiry | `bash scripts/expire-backups.sh` (schedule daily; configure off-site mount separately; refuses expiry if no completed backup from the past 48 hours). |
 | Run Flutter client | `bash scripts/run-client.sh web --url https://portfolio.example.net` (or `ios` / `android`) |
 | Build Flutter clients | `bash scripts/run-client.sh build all --url https://portfolio.example.net` |
 | Compose config check | `docker compose -f compose.yaml -f compose.prod.yaml config -q` |

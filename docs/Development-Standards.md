@@ -15,7 +15,7 @@ Read [Business-Rules.md](Business-Rules.md) and this file before implementation.
 
 - The authoritative schema is `backend/src/main/resources/schema.sql`; document it in [Database.md](Database.md). Never invent tables or columns that are not in the schema.
 - Make schema changes additive and backward compatible: `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, and `INSERT INTO schema_releases(version) VALUES (...) ON CONFLICT DO NOTHING`. Preserve existing rows and legacy data.
-- Add a new schema release marker for each schema increment. The current file records `0.3.0`, `0.3.1`, `0.4.0`, `0.5.0` and `0.6.0`.
+- Add a new schema release marker for each schema increment. The current file records `0.3.0`, `0.3.1`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`, `0.8.0` and `0.9.0`.
 - There is no Flyway/Liquibase history or automatic rollback system. Document backup and restore steps and require a backup before upgrade.
 - Store module-specific finance fields in `financial_items.data` JSONB with Java validation; do not create duplicate ownership tables without an approved design change.
 - Never store plaintext provider credentials, vault plaintext or plaintext passwords. Password hashes use the existing salted PBKDF2-HMAC-SHA256 implementation.

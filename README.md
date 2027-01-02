@@ -46,7 +46,7 @@ Self-hosted personal/family finance manager and Life Planner with a unified, ins
 ### Platform and clients — implemented or partial
 - Spring Boot 4.2.1, Java 17, PostgreSQL 17, Spring JDBC, springdoc OpenAPI/Swagger, Apache POI.
 - Versioned additive SQL changes applied at startup (`schema_releases`, releases `0.3.0`, `0.3.1`, `0.4.0`, `0.5.0`, `0.6.0`).
-- In-memory bearer session authentication (8 hours/restart), PBKDF2 password hashing, login throttling, audit events, security headers and server-side secret encryption.
+- PostgreSQL-backed bearer session authentication (hashed tokens, fixed eight-hour expiry, survives app restarts), PBKDF2 password hashing, login throttling, audit events, security headers and server-side secret encryption.
 - Docker images built from `backend/Dockerfile`; separate development and production Compose configurations; isolated QA runner.
 - Flutter feature-first client (`flutter/lib/app`, `flutter/lib/core`, `flutter/lib/features/{auth,home,finance,planner,notes}`) for manual finance/profile/dashboard, legacy records, Notes and a basic Life Planner screen, with committed generated runners for `android`, `ios`, `macos`, `windows` and `web`. Advanced tools open in the web client. Platform build validation is recorded in [Testing](docs/Testing.md); signing identities and store metadata are intentionally not committed.
 
@@ -153,7 +153,7 @@ Additional runtime options live in `backend/src/main/resources/application.prope
 | Build Flutter clients | `bash scripts/run-client.sh build all --url https://portfolio.example.net` |
 | Compose config check | `docker compose -f compose.yaml -f compose.prod.yaml config -q` |
 
-- App restarts invalidate in-memory login sessions.
+- On initial upgrade from in-memory sessions, users sign in again once. Subsequent app restarts preserve unexpired PostgreSQL-backed sessions; restoring a backup invalidates all sessions.
 - `run.sh` builds the new image before removing old containers, so a failed build leaves the running deployment untouched.
 - Only `docker compose down -v` (or explicit volume deletion) erases the database — avoid it unless you intend to wipe data.
 - Script details and overrides: [`scripts/README.md`](scripts/README.md); production/upgrade details: [Deployment](docs/Deployment-README.md).
@@ -219,7 +219,7 @@ Portfolio/
 └── .github/workflows/         CI: Maven tests, vault tests, Docker/Compose validation, advanced QA
 ```
 
-Key database tables: `members`, `entries`, `personal_notes`, `financial_items`, `api_connections`, `vault_envelopes`, `audit_events`, `planner_topics`, `planner_goals`, `planner_tasks`, `planner_habits`, `planner_habit_logs`, `planner_goal_milestones`, `planner_sessions`, `planner_state`, and `schema_releases`. See [Database](docs/Database.md) and `backend/src/main/resources/schema.sql`.
+Key database tables: `members`, `auth_sessions`, `entries`, `personal_notes`, `financial_items`, `api_connections`, `vault_envelopes`, `audit_events`, `planner_topics`, `planner_goals`, `planner_tasks`, `planner_habits`, `planner_habit_logs`, `planner_goal_milestones`, `planner_sessions`, `planner_state`, and `schema_releases`. See [Database](docs/Database.md) and `backend/src/main/resources/schema.sql`.
 
 ---
 

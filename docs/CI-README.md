@@ -26,7 +26,7 @@ Both run on pushes to `main`, pull requests targeting `main`, and manual dispatc
 | Chromium and WebKit unified UI tests | Advanced integration |
 | Extended API security/access-control/rate-limit checks | Advanced integration |
 | Database storage assertions | Advanced integration |
-| Restart session invalidation and record persistence | Advanced integration |
+| Persistent sessions through restart, expiry, revocation and record persistence | Advanced integration |
 | PostgreSQL backup/restore into a separate QA database | Advanced integration |
 | GPG AES-256 encrypted backup round trip | Advanced integration (GPG installed by workflow) |
 | OSV resolved Maven dependency advisory scan | Advanced integration |

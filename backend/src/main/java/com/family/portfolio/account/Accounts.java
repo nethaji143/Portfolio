@@ -4,7 +4,8 @@ import com.family.portfolio.shared.ApiErrors;
 import java.security.*;
 import java.time.*;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.nio.charset.StandardCharsets;
+import org.springframework.scheduling.annotation.Scheduled;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import org.springframework.http.HttpStatus;
@@ -15,10 +16,8 @@ import org.springframework.stereotype.Service;
 public class Accounts {
  private final JdbcTemplate db;
  private final SecureRandom random=new SecureRandom();
- final Map<String,Session> sessions=new ConcurrentHashMap<>();
  private final Map<String,Attempt> attempts=new HashMap<>();
  private record Attempt(int count,Instant until){}
- record Session(long id,long epoch,Instant expires){}
  public record Member(long id,String username,String name,boolean admin){}
 
  public Accounts(JdbcTemplate db){this.db=db;}
@@ -36,7 +35,40 @@ public class Accounts {
   // deletion cannot recreate an audit reference after that member is gone.
   db.update("INSERT INTO audit_events(actor_id,action,target) SELECT id,?,? FROM members WHERE id=? FOR KEY SHARE",action,target,owner);
  }
- void revokeSessions(long id){sessions.entrySet().removeIf(e->e.getValue().id()==id);}
+ // The database trigger revokes sessions atomically on block/reset; account
+ // deletion explicitly deletes its session rows in the ownership transaction.
+ static String tokenHash(String token){
+  try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));}
+  catch(NoSuchAlgorithmException e){throw new IllegalStateException(e);}
+ }
+ static final String ISSUE_SESSION="""
+     WITH eligible AS (
+       SELECT id,username,display_name,admin FROM members
+       WHERE id=? AND session_epoch=? AND NOT blocked FOR SHARE
+     ), inserted AS (
+       INSERT INTO auth_sessions(token_hash,member_id,created_at,last_used_at,expires_at)
+       SELECT ?,id,statement_timestamp(),statement_timestamp(),statement_timestamp()+interval '8 hours' FROM eligible
+       RETURNING member_id
+     )
+     SELECT e.id,e.username,e.display_name,e.admin FROM eligible e JOIN inserted i ON e.id=i.member_id
+     """;
+ static final String AUTHENTICATE_SESSION="""
+     UPDATE auth_sessions s SET last_used_at=GREATEST(s.last_used_at,statement_timestamp())
+     FROM members m WHERE s.token_hash=? AND s.member_id=m.id AND NOT m.blocked
+       AND s.expires_at>statement_timestamp()
+     RETURNING m.id,m.username,m.display_name,m.admin
+     """;
+ Member startSession(long id,long epoch,String token){
+  return db.query(ISSUE_SESSION,(r,i)->new Member(r.getLong("id"),r.getString("username"),r.getString("display_name"),r.getBoolean("admin")),id,epoch,tokenHash(token))
+      .stream().findFirst().orElseThrow(()->ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Sign in"));
+ }
+ void revokeSession(String authorization){
+  db.update("DELETE FROM auth_sessions WHERE token_hash=?",tokenHash(authorization.substring(7)));
+ }
+ @Scheduled(fixedDelay=300000, initialDelay=300000)
+ public void cleanExpiredSessions(){
+  db.update("DELETE FROM auth_sessions WHERE expires_at<=statement_timestamp()");
+ }
  public String currency(long owner){return db.queryForObject("SELECT currency FROM members WHERE id=?",String.class,owner).trim();}
  String clean(String v,int max){v=v==null?"":v.strip(); if(v.length()>max)throw ApiErrors.bad("Text too long");return v;}
  String email(String raw){
@@ -53,7 +85,6 @@ public class Accounts {
  String createHash(String secret){byte[] salt=new byte[16];random.nextBytes(salt);return Base64.getEncoder().encodeToString(salt)+":"+hash(secret,salt);}
  String newToken(){byte[] buf=new byte[32];random.nextBytes(buf);return Base64.getUrlEncoder().withoutPadding().encodeToString(buf);}
  boolean verify(String secret,String saved){if(secret==null||secret.length()>128)return false;String[] p=saved.split(":");return MessageDigest.isEqual(hash(secret,Base64.getDecoder().decode(p[0])).getBytes(java.nio.charset.StandardCharsets.US_ASCII),p[1].getBytes(java.nio.charset.StandardCharsets.US_ASCII));}
- Member member(long id,long epoch){return db.query("SELECT id,username,display_name,admin FROM members WHERE id=? AND session_epoch=? AND NOT blocked", (r,i)->new Member(r.getLong("id"),r.getString("username"),r.getString("display_name"),r.getBoolean("admin")),id,epoch).stream().findFirst().orElseThrow(()->ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Sign in"));}
  public Member auth(String header){
   Member m=identity(header);
   if(m.admin())throw ApiErrors.fail(HttpStatus.FORBIDDEN,"Administrator session");
@@ -61,7 +92,8 @@ public class Accounts {
  }
  public Member identity(String header){
   if(header==null||header.length()>100||!header.startsWith("Bearer "))throw ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Sign in");
-  Session s=sessions.get(header.substring(7));if(s==null||s.expires().isBefore(Instant.now()))throw ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Session expired");return member(s.id(),s.epoch());
+  return db.query(AUTHENTICATE_SESSION,(r,i)->new Member(r.getLong("id"),r.getString("username"),r.getString("display_name"),r.getBoolean("admin")),tokenHash(header.substring(7)))
+      .stream().findFirst().orElseThrow(()->ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Session expired"));
  }
  public List<Map<String,Object>> entries(String header,String scope){
   Member m=auth(header);long id=m.id();String where=switch(scope){case "mine"->"e.owner_id=?";case "family"->"e.owner_id=?";default->throw ApiErrors.fail(HttpStatus.BAD_REQUEST,"Invalid scope");};

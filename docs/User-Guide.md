@@ -40,7 +40,7 @@ With email sign-up enabled, select **Forgot password?**, enter the verified sign
 
 If the web workspace cannot load because of a network or server error, it keeps the existing session in the tab and displays **Retry** and **Sign out** without showing private data. Retry checks the session again and opens the original page if the server accepts it. An HTTP 401 still returns you to sign-in. Sign out clears this tab immediately, even if the server is unreachable; server-side revocation needs connectivity. Recovery is available in English, Hindi and Spanish.
 
-Application restarts and deployments sign every user out, including administrators. Sign in again using your usual method. Unsaved edits may be lost; wait for the confirmed saved message before planned maintenance. Saved records and active family sharing grants remain in PostgreSQL. Any pending registration or password-reset code must be requested again after a restart.
+After the first upgrade from legacy session storage, sign in once using your usual method. Your valid session can then survive application restarts and deployments using the same database, for up to eight hours from sign-in. Signing out, password reset, blocking, account deletion or restoring a backup invalidates the relevant sessions. Unsaved edits may be lost; wait for the confirmed saved message before planned maintenance. Saved records and active family sharing grants remain in PostgreSQL. Any pending registration or password-reset code must be requested again after a restart.
 
 ## Delete your account (unreleased)
 

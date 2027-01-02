@@ -106,7 +106,7 @@ public class AccountDeletionApi {
         try{deleted=deletion.delete(auth,password,googleSubject);}
         catch(DataAccessException e){throw fail(HttpStatus.CONFLICT,"Account deletion failed. No changes were saved.");}
         // This code is reached only after the transactional service commits.
-        accounts.revokeSessions(deleted.id());
+        // Persistent sessions were removed atomically with the member row.
         reset.forgetOwner(deleted.id());
         registration.forgetAddress(deleted.loginEmail());
         workbooks.forgetOwner(deleted.id());
@@ -115,7 +115,9 @@ public class AccountDeletionApi {
     }
 
     @GetMapping("/export")
-    @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    // The export still only reads business records, but authenticating updates
+    // session last-used metadata. Keep a repeatable-read ownership snapshot.
+    @Transactional(isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     @Operation(summary="Download my own non-secret records before deleting my account")
     public Map<String,Object> export(@RequestHeader(value="Authorization",required=false) String auth){
         long id=owner(auth);

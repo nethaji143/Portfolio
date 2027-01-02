@@ -18,7 +18,7 @@ This file is the single source of truth for Portfolio business rules. Every modu
 10. Authorize every data read and write on server.
 11. Private by default. The application admin may see aggregate counts, feature usage and database health only. Never expose member lists, personal records, audit targets, exports or credentials through administrative authority. Legacy family flags confer no access.
 12. Password vault inaccessible through other users' API/session, including admin.
-13. Encrypt credentials, use HTTPS, scope authentication, scan dependencies.
+13. Encrypt credentials, use HTTPS, scope authentication, scan dependencies. Persist only hashes of random bearer tokens and their member/time metadata in PostgreSQL, with a fixed eight-hour expiry. Revoke on logout, block, password reset and account deletion; all sessions from restored backups must be invalidated before use.
 14. Avoid double counts; no projection in assets. Reconcile generic legacy records before using detailed modules.
 15. User profile-level ISO country/currency; preserve currency of existing record; never silently combine currencies.
 16. Validate, preview, confirm imports before saving.

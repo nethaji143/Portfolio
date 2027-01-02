@@ -22,7 +22,7 @@ public class AccountDeletionService {
         "planner_topics:owner_id","planner_goals:owner_id","planner_tasks:owner_id",
         "planner_habits:owner_id","planner_habit_logs:owner_id","planner_sessions:owner_id",
         "planner_goal_milestones:owner_id","planner_state:owner_id",
-        "family_access:owner_id","family_access:recipient_id");
+        "family_access:owner_id","family_access:recipient_id","auth_sessions:member_id");
     static final String FK_INVENTORY="""
         SELECT c.relname || ':' || a.attname
         FROM pg_constraint f JOIN pg_class c ON c.oid=f.conrelid
@@ -95,12 +95,17 @@ public class AccountDeletionService {
         db.update("INSERT INTO audit_events(actor_id,action,target) VALUES(NULL,'ACCOUNT_DELETE','')");
         return new Deleted(id,(String)row.get("login_email"));
     }
-    static void lockGraph(JdbcTemplate db){
+    static void lockGraph(JdbcTemplate db){lockGraph(db,true);}
+    // Only the offline restore CLI may omit a table that did not exist at
+    // the snapshot's schema release. Live deletion/verification is strict.
+    static void lockGraph(JdbcTemplate db,boolean sessionsPresent){
         db.execute("SET LOCAL lock_timeout = '5s'");
         db.execute("SET LOCAL search_path = public, pg_catalog");
         db.execute("LOCK TABLE members, family_access, audit_events, deleted_accounts, backup_safety, "+
-            String.join(", ",OWNER_TABLES)+" IN SHARE ROW EXCLUSIVE MODE");
-        if(!new HashSet<>(db.queryForList(FK_INVENTORY,String.class)).equals(MEMBER_REFERENCES))
+            String.join(", ",OWNER_TABLES)+(sessionsPresent?", auth_sessions":"")+" IN SHARE ROW EXCLUSIVE MODE");
+        var expected=new HashSet<>(MEMBER_REFERENCES);
+        if(!sessionsPresent)expected.remove("auth_sessions:member_id");
+        if(!new HashSet<>(db.queryForList(FK_INVENTORY,String.class)).equals(expected))
             throw fail(HttpStatus.CONFLICT,"Account deletion is temporarily unavailable");
     }
     static void validateGraph(JdbcTemplate db,long id){
@@ -117,7 +122,9 @@ public class AccountDeletionService {
         guard(db,"planner_goal_milestones","goal_id","planner_goals",id);
         guard(db,"planner_sessions","topic_id","planner_topics",id);
     }
-    static void purge(JdbcTemplate db,long id){
+    static void purge(JdbcTemplate db,long id){purge(db,id,true);}
+    static void purge(JdbcTemplate db,long id,boolean sessionsPresent){
+        if(sessionsPresent)db.update("DELETE FROM auth_sessions WHERE member_id=?",id);
         db.update("DELETE FROM family_access WHERE owner_id=? OR recipient_id=?",id,id);
         for(String table:OWNER_TABLES)db.update("DELETE FROM "+table+" WHERE owner_id=?",id);
         db.update("DELETE FROM audit_events WHERE actor_id=?",id);

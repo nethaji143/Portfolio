@@ -64,7 +64,12 @@ public final class BackupSafetyCli {
         // never promotes a database and only accepts the isolated restore name.
         if(!target.matches("portfolio_restore_[0-9]+_[0-9]+"))throw new IllegalArgumentException("Not an isolated restore target");
         transaction(target,db->{
-            AccountDeletionService.lockGraph(db);
+            boolean sessionsPresent=Boolean.TRUE.equals(db.queryForObject(
+                "SELECT to_regclass('public.auth_sessions') IS NOT NULL",Boolean.class));
+            if(!sessionsPresent&&Boolean.TRUE.equals(db.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM schema_releases WHERE version='0.9.0')",Boolean.class)))
+                throw new IOException("Restored session schema is inconsistent");
+            AccountDeletionService.lockGraph(db,sessionsPresent);
             try(var journal=DeletionJournal.open(false)){
                 approved(journal,expected);
                 journal.checkIdentity(db);
@@ -76,10 +81,17 @@ public final class BackupSafetyCli {
                     var ids=db.queryForList("SELECT id FROM members WHERE account_uuid=?",Long.class,e.id());
                     for(long id:ids){
                         AccountDeletionService.validateGraph(db,id);
-                        AccountDeletionService.purge(db,id);
+                        AccountDeletionService.purge(db,id,sessionsPresent);
                     }
                     db.update("INSERT INTO deleted_accounts(account_uuid,deleted_at) VALUES(?,?) ON CONFLICT DO NOTHING",
                         e.id(),Timestamp.from(e.time()));
+                }
+                // Never resurrect bearer credentials from a snapshot, even
+                // for users whose records are otherwise retained.
+                if(sessionsPresent){
+                    db.update("DELETE FROM auth_sessions");
+                    if(Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS (SELECT 1 FROM auth_sessions)",Boolean.class)))
+                        throw new IOException("Restored sessions were not cleared");
                 }
                 if(!DeletionJournal.tombstones(db).equals(deleted)||
                     Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS (SELECT 1 FROM members m JOIN deleted_accounts d USING(account_uuid))",Boolean.class)))

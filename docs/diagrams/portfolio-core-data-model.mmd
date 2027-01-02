@@ -1,4 +1,5 @@
 erDiagram
+    MEMBERS ||--o{ AUTH_SESSIONS : authenticates
     MEMBERS ||--o{ ENTRIES : owns
     MEMBERS ||--o{ PERSONAL_NOTES : writes
     MEMBERS ||--o{ FINANCIAL_ITEMS : owns
@@ -46,6 +47,13 @@ erDiagram
         boolean family_view
         boolean blocked
         bigint session_epoch
+    }
+    AUTH_SESSIONS {
+        text token_hash PK
+        bigint member_id FK
+        timestamptz created_at
+        timestamptz last_used_at
+        timestamptz expires_at
     }
     ENTRIES {
         bigserial id PK

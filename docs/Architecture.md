@@ -40,7 +40,7 @@ The backend package root is `com.family.portfolio` with `PortfolioApplication` a
 
 ## Security and deployment boundaries
 
-- Sessions are random bearer tokens held in server memory for 8 hours and invalidated by restart; blocking a member increments `session_epoch` so all old tokens fail. Login is rate-limited by IP and username (10 attempts per 5-minute window).
+- Sessions use random 256-bit bearer tokens; PostgreSQL stores only SHA-256 token hashes, member IDs and creation, last-use and expiry timestamps. The eight-hour lifetime is absolute, not sliding. Sessions survive app restart; a member-block or epoch-change trigger revokes them atomically, and new issuance locks and checks the member epoch. Logout and deletion remove session rows; restore clears all sessions. Expired rows are cleaned every five minutes. Login is rate-limited by IP and username (10 attempts per 5-minute window).
 - See [Business Rules](Business-Rules.md) for private workspace boundaries. `Accounts.identity` accepts both roles. `Accounts.auth` requires a personal session. Shared projections use a separate recipient check.
 - The operator/database owner can access non-vault data and can serve modified client code; there is no claim of protection from a compromised server.
 - Docker Compose runs app + PostgreSQL on an internal network. The app publishes only `127.0.0.1:${PORTFOLIO_APP_PORT:-8080}:8080`. Development adds a loopback database port (`127.0.0.1:${PORTFOLIO_DB_PORT:-5432}:5432`); production (`compose.yaml` + `compose.prod.yaml`) leaves PostgreSQL unpublished and disables Swagger. Put a trusted HTTPS reverse proxy in front of the app for remote/LAN access.

@@ -74,7 +74,7 @@ bash scripts/stop.sh --prod    # stop using production Compose files
    docker compose build --pull --no-cache app
    docker compose up -d --wait
    ```
-   The app runs additive/idempotent DDL from `backend/src/main/resources/schema.sql` and records schema releases through `0.6.0` (`0.3.0`, `0.3.1`, `0.4.0`, `0.5.0`, `0.6.0`). Legacy entries get default `INR` where the v0.2 schema had no currency. Never run `down -v`.
+   The app runs additive/idempotent DDL from `backend/src/main/resources/schema.sql` and records schema releases through `0.9.0` (see [Database.md](Database.md)). Legacy entries get default `INR` where the v0.2 schema had no currency. Never run `down -v`.
 4. Verify login, old entries/Notes, new finance modules and Life Planner/Notebook. Reconcile legacy amounts against detailed records before interpreting totals. In case of failure, stop the app, restore earlier application files and rebuild against the same additive database; do not overwrite the database unless recovery is explicitly authorized.
 
 ## Development database access — DBeaver
@@ -126,10 +126,10 @@ docker compose logs -f app db
 docker compose restart app
 ```
 
-- App restarts invalidate in-memory login sessions; data remains in PostgreSQL.
+- After the initial migration, app restarts preserve valid eight-hour PostgreSQL-backed login sessions; data remains in PostgreSQL.
 - Always preserve volumes. Backup and restore instructions: [Backup-and-Recovery.md](Backup-and-Recovery.md).
 - Test matrix and current evidence: [Testing.md](Testing.md). Rebuild and rescan on a regular schedule to pick up base-image/package security fixes; the Dockerfile checks minimum known Ubuntu package versions and fails closed if missing.
-- Schema releases have been applied through `0.6.0` (`planner_state` for the unified workspace); preserve the volume and `.env`, `/life.html` redirects to `/#today`.
+- Schema releases include `0.9.0` (hashed login sessions) and `0.6.0` (`planner_state` for the unified workspace); preserve the volume and `.env`, `/life.html` redirects to `/#today`.
 
 ## Diagram
 
@@ -145,7 +145,7 @@ docker compose restart app
 
 ### Session behavior during maintenance
 
-Portfolio uses volatile in-memory bearer sessions, email challenges and rate-limit buckets on a single running app instance. A restart or container replacement clears them and signs all users out. Notify users before upgrades, ask them to finish saving changes, and have them sign in again afterward. Saved records and database-backed sharing grants persist if the volume is preserved. Restarting is not a substitute for durable rate limiting; do not scale to multiple instances without redesigning shared session/challenge and throttling state.
+Portfolio stores hashed bearer sessions in PostgreSQL starting with schema 0.9.0. The first migration from in-memory sessions requires users to sign in once; subsequent app restarts and replacements preserve unexpired sessions if the same database is retained. Email challenges and rate-limit buckets remain volatile on a single running app instance. Notify users before upgrades and ask them to finish saving changes. A restored database must have all sessions cleared by the supported restore workflow; users must sign in again after restore. Saved records and database-backed sharing grants persist if the volume is preserved. Restarting is not a substitute for durable rate limiting; do not scale to multiple instances without redesigning shared challenge and throttling state.
 
 
 ## Production launch checklist (preparation only)
@@ -192,7 +192,7 @@ Confirm there is no host port for application/PostgreSQL, Caddy listens only as 
 
 **Account deletion availability (all installations, including local development):** without a configured, initialized, valid off-server NFS/NFSv4 journal, self-service account deletion returns an error (HTTP 503). Do not use the isolated-QA local-volume flag to bypass protection. Ordinary use and encrypted local backup capture can continue, but deletion and restore cannot. Follow this setup order:
 
-1. **Upgrade** with the existing project/volume and apply schema 0.8.0; preserve the pre-upgrade encrypted backup. Do not expose real sign-up yet.
+1. **Upgrade** with the existing project/volume and apply schema 0.9.0 (including 0.8.0); preserve the pre-upgrade encrypted backup. Do not expose real sign-up yet.
 2. **Mount** the existing private off-server NFS/NFSv4 directory and configure `PORTFOLIO_DELETION_JOURNAL_DIR` (correct UID/permissions and same Compose environment). Ensure the app container uses the new mount.
 3. **Init** the journal once, against the authoritative migrated database: `docker compose run --rm --no-deps -T app --backup-safety init`.
 4. **Verify** with `docker compose run --rm --no-deps -T app --backup-safety verify`, then take a new encrypted backup and perform an isolated restore drill. If verification fails, stop and investigate; do not reinitialize an existing journal. Obtain explicit approval for the narrowly scoped stale-head repair in the recovery guide.
@@ -202,7 +202,7 @@ Use the existing [Backup and recovery](Backup-and-Recovery.md) commands and scri
 
 ### 6. Controlled updates and rollback
 
-- Review the PRs and actual CI on the final main SHA. Validate that same revision on isolated staging first. Notify users of maintenance; restarts sign them out, including administrators. Ask them to finish saving before proceeding.
+- Review the PRs and actual CI on the final main SHA. Validate that same revision on isolated staging first. Notify users of maintenance; ask them to finish saving before proceeding. The first session migration and any restored database require a new sign-in. Subsequent app restarts preserve unexpired sessions.
 - Back up with the existing script; verify the restore drill and record the previous known-good commit, image and schema compatibility. Fetch and check out the reviewed new revision; use the existing production run script only when authorized.
 - Verify HTTPS/version, sign-in, signup/reset, data ownership and sample records. Inspect logs without exposing user data. Do not automatically roll back across incompatible security or schema changes; follow the existing rollback guide and use an isolated restore if necessary.
 - Never run `docker compose down -v` or delete/rename live databases during ordinary updates. Keep a documented incident rollback decision and escalate failed health/security checks.

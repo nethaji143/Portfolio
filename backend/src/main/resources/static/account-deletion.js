@@ -38,7 +38,7 @@
         const local=h('p',{className:'formError',role:'alert'});
         const submit=h('button',{type:'submit',className:'danger action-delete'},tr(options.google?'Verify with Google and delete':'Permanently delete account'));
         const cancel=btn(tr('Cancel'),()=>{panel.replaceChildren();open.hidden=false;open.focus();});
-        const form=h('form',{onsubmit:async e=>{
+        const form=h('form',{onsubmit:async ()=>{
           local.textContent='';
           if(confirmation.value!=='DELETE'){local.textContent=tr('Type DELETE to confirm');confirmation.focus();return;}
           submit.disabled=cancel.disabled=true;
@@ -82,7 +82,7 @@
   // Handle the same registered root redirect URI without entering normal sign-up.
   Life.handleDeletionCallback=async(params)=>{
     let flow;
-    try{flow=JSON.parse(sessionStorage.getItem('accountDeleteFlow')||'null');}catch{}
+    try{flow=JSON.parse(sessionStorage.getItem('accountDeleteFlow')||'null');}catch { /* Invalid stored flow is rejected below. */ }
     sessionStorage.removeItem('accountDeleteFlow');
     history.replaceState({},'', '/#profile');
     Life.uiLanguage=flow?.lang||'en';

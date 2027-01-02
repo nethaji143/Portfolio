@@ -1,4 +1,5 @@
 'use strict';
+/* exported fmtDay, fmtTime, money, moneyC, card, head, muted, bar, check, input, showDialog, labelled, formValues, adder, editor, categoryLabel, SPEND, normalise, sample, writeDay, dayScore, store */
 /* Shared helpers, translations, data model and server storage. */
 const Life = {views: {}};
 let token = sessionStorage.getItem('portfolio_token');
@@ -1869,7 +1870,7 @@ const moneyC = (n, currency = Life.data?.currency || 'INR') => {
   if (n === null || n === undefined || n === '') return '—';
   try {
     return new Intl.NumberFormat(locale(), {style: 'currency', currency: currency || 'INR', maximumFractionDigits: 2}).format(Number(n));
-  } catch (e) {
+  } catch {
     return String(n) + ' ' + (currency || '');
   }
 };
@@ -2068,7 +2069,7 @@ async function api(path, method = 'GET', body) {
   let r;
   try {
     r = await fetch('/api' + path, {method, cache: 'no-store', headers: {Authorization: 'Bearer ' + session, ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
-  } catch (e) {
+  } catch {
     throw create ? unknown() : new Error('Could not reach the server. Check your connection and try again.');
   }
   if (r.status === 401) {
@@ -2083,7 +2084,7 @@ async function api(path, method = 'GET', body) {
   if (!r.ok) {
     if (create && r.status >= 500) throw unknown();
     let detail = '';
-    try { const data = await r.json(); detail = data?.detail || data?.message || data?.error || ''; } catch (e) { /* non-JSON error */ }
+    try { const data = await r.json(); detail = data?.detail || data?.message || data?.error || ''; } catch { /* non-JSON error */ }
     const fallback = ({400: 'Check the information entered.', 403: 'Permission denied.', 404: 'Record not found.',
       409: path === '/planner/state' ? 'This planner was changed on another device. Reload to continue.' : 'Conflicting changes. Refresh and retry.',
       413: 'Planner is too large to save. Remove some pictures.', 429: 'Too many attempts. Try again later.'})[r.status] || msg('Request failed (%1).', r.status);

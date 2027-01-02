@@ -45,7 +45,7 @@ async function unlockForm(){
       if(env){if(env.v!==1)throw Error();let decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(env.iv)},key,unb64(env.ciphertext));rows=JSON.parse(new TextDecoder().decode(decoded));if(!Array.isArray(rows))throw Error();}
       if(generation!==vaultGeneration||token!==session||!vault.open)return;
       vaultKey=key;vaultSalt=salt;vaultRevision=saved.revision;vaultEnvelope=saved.envelope;vaultRows=rows;if(!env)await persistVault([]);showVault();
-    }catch(e){lockVault();ve.textContent=tr('Unlock failed, or vault changed. Retry with your master password.');}
+    }catch{lockVault();ve.textContent=tr('Unlock failed, or vault changed. Retry with your master password.');}
   });
 }
 async function persistVault(rows){

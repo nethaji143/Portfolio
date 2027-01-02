@@ -89,7 +89,11 @@ if npm install --prefix "$QA_PRIVATE/pw" --no-audit --no-fund playwright@1.62.1 
     if "$QA_PRIVATE/pw/node_modules/.bin/playwright" install "$browser" >"$QA_OUTPUT/$browser-install.log" 2>&1; then
       record "$browser browser install" PASS "$browser-install.log"
       run "$browser browser UI tests" "$browser-ui.log" node "$HERE/ui.cjs" "$browser"
-    else record "$browser browser UI tests" BLOCKED "$browser-install.log"; fi
+      run "$browser session startup recovery" "$browser-session-recovery.log" node "$HERE/session-recovery.cjs" "$browser"
+    else
+      record "$browser browser UI tests" BLOCKED "$browser-install.log"
+      record "$browser session startup recovery" BLOCKED "$browser-install.log"
+    fi
   done
 else record "Browser UI tests" BLOCKED playwright-install.log; fi
 # Reset login throttle from prior browser scenarios only in the disposable app.

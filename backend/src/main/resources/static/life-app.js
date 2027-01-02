@@ -30,7 +30,13 @@ const $ = id => document.getElementById(id);
 const dialog = $('dialog');
 let installPrompt = null, noticeTimer = null, shown = '', renderSeq = 0;
 
-Life.uiLanguage = ['hi','es'].includes(navigator.language.split('-')[0]) ? navigator.language.split('-')[0] : 'en';
+// A non-secret, tab-local preference lets startup errors use the previously
+// selected language even when the server cannot return the planner yet.
+const supportedLanguages = ['en', 'hi', 'es'];
+const savedLanguage = sessionStorage.getItem('portfolio_language');
+const browserLanguage = navigator.language.split('-')[0];
+Life.uiLanguage = supportedLanguages.includes(savedLanguage) ? savedLanguage
+  : supportedLanguages.includes(browserLanguage) ? browserLanguage : 'en';
 Life.date = today();
 Life.calView = 'month';
 Life.scope = 'mine';
@@ -95,6 +101,7 @@ Life.render = async () => {
   const seq = ++renderSeq;
   document.documentElement.classList.toggle('dark', Life.data.dark);
   Life.uiLanguage = Life.data.lang;
+  if (supportedLanguages.includes(Life.uiLanguage)) sessionStorage.setItem('portfolio_language', Life.uiLanguage);
   document.documentElement.lang = Life.data.lang;
   $('lang').value = Life.data.lang;
   for (const [id,label] of [['darkBtn','Dark mode'],['settingsBtn','Settings'],['logout','Sign out']]) {
@@ -172,10 +179,13 @@ function resetSession() {
   $('app').hidden = true;
   $('login').hidden = false;
   $('view').replaceChildren();
+  delete $('view').dataset.renderedRoute;
+  $('view').removeAttribute('aria-busy');
   $('primaryNav').replaceChildren();
   $('subNav').replaceChildren();
   $('banner').replaceChildren();
   $('banner').hidden = true;
+  $('sessionRecovery').hidden = true;
   $('register').hidden = true; $('loginForm').hidden = false; $('register').reset();
   $('passwordReset').hidden = true; $('passwordReset').reset(); $('resetStatus').textContent = '';
   $('loginForm').reset();
@@ -190,11 +200,36 @@ function showLogin(message) {
 
 Life.onUnauthorized = () => { resetSession(); };
 
-async function startApp() {
+function showSessionRecovery(failed) {
+  $('app').hidden = true;
+  $('login').hidden = false;
+  $('loginForm').hidden = true;
+  $('sessionRecoveryTitle').textContent = tr(failed ? 'Could not open your workspace' : 'Opening your workspace…');
+  $('sessionRecoveryStatus').textContent = tr(failed
+    ? 'Your session has not been cleared. Check your connection and retry, or sign out.'
+    : 'Checking your session…');
+  $('retrySession').hidden = !failed;
+  $('sessionRecovery').hidden = false;
+  if (failed) $('retrySession').focus();
+}
+
+function showWorkspace() {
+  $('sessionRecovery').hidden = true;
+  $('login').hidden = true;
+  $('app').hidden = false;
+}
+
+async function startApp(session) {
   const identity = await api('/me');
+  if (session !== token) return;
   $('menuBtn').hidden = $('brand').hidden = identity.admin;
-  if (identity.admin) return Life.admin();
+  if (identity.admin) {
+    await Life.admin();
+    if (session === token) showWorkspace();
+    return;
+  }
   const [saved, me] = await Promise.all([api('/planner/state'), api('/profile')]);
+  if (session !== token) return;
   Life.profile = me;
   store.version = saved.version;
   let parsed = null;
@@ -207,22 +242,32 @@ async function startApp() {
   if (!Life.data.currency) Life.data.currency = (me.currency || 'INR').trim();
   store.status('');
   normaliseHash();
+  showWorkspace();
   await Life.render();
-  if (!Life.data.onboarded) welcome();
+  if (session === token && Life.data && !Life.data.onboarded) welcome();
 }
 
 async function loadSession() {
-  $('login').hidden = true;
-  $('app').hidden = false;
+  const session = token;
+  if (!session) { showLogin(); return false; }
+  // Keep credentials, but never leave stale private data visible while the
+  // server is unreachable or before the current session has been validated.
+  resetSession();
+  showSessionRecovery(false);
   try {
-    await startApp();
+    await startApp(session);
+    return session === token;
   } catch (e) {
-    if (e.status === 401) return;
-    token = null;
-    sessionStorage.removeItem('portfolio_token');
-    showLogin(e.message || 'Could not open your workspace. Please try again.');
+    if (session !== token || e.status === 401) return false;
+    // Only a current-session 401 (handled by api) or explicit sign-out can
+    // discard the token. A failed read is not an authentication decision.
+    resetSession();
+    showSessionRecovery(true);
+    return false;
   }
 }
+
+$('retrySession').onclick = () => loadSession();
 
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
@@ -249,7 +294,6 @@ $('loginForm').onsubmit = async e => {
     token = data.token;
     sessionStorage.setItem('portfolio_token', token);
     form.elements.password.value = '';
-    resetSession();
     await loadSession();
   } catch (e) {
     errEl.textContent = tr(e.message) || tr('Sign in failed. Please try again.');
@@ -258,16 +302,20 @@ $('loginForm').onsubmit = async e => {
   }
 };
 
-$('logout').onclick = async () => {
+async function signOut() {
   const current = token;
-  sessionStorage.removeItem('accountDeleteFlow');
-  try {
-    await fetch('/api/logout', {method: 'POST', cache: 'no-store', headers: current ? {Authorization: 'Bearer ' + current} : {}});
-  } catch (e) { /* local sign-out still proceeds */ }
+  // Local sign-out must work even if the network/server never responds.
   token = null;
   sessionStorage.removeItem('portfolio_token');
+  sessionStorage.removeItem('accountDeleteFlow');
   showLogin();
-};
+  if (!current) return;
+  try {
+    await fetch('/api/logout', {method: 'POST', cache: 'no-store', keepalive: true, headers: {Authorization: 'Bearer ' + current}});
+  } catch (e) { /* Local sign-out still proceeds; server revocation requires connectivity. */ }
+}
+$('logout').onclick = signOut;
+$('signOutSession').onclick = signOut;
 
 /* ---------- legacy planner data import/export ---------- */
 async function importOld() {
@@ -421,7 +469,7 @@ Life.finishAccountDeletion = lang => {
   showLogin('Account deleted. You have been signed out.');
 };
 Life.resumeDeletionFailure = async message => {
-  if (token) { await loadSession(); if (token) Life.error(message); }
+  if (token) { if (await loadSession()) Life.error(message); }
   else showLogin(message);
 };
 const callbackParams=new URLSearchParams(location.search);

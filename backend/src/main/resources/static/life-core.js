@@ -1584,6 +1584,11 @@ Object.assign(WORDS.hi, {
   "Invalid username or password.": "उपयोगकर्ता नाम या पासवर्ड गलत है।",
   "Sign in failed. Please try again.": "साइन-इन विफल। फिर कोशिश करें।",
   "Could not open your workspace. Please try again.": "कार्यक्षेत्र नहीं खुला। फिर कोशिश करें।",
+  "Opening your workspace…": "आपका कार्यक्षेत्र खुल रहा है…",
+  "Checking your session…": "आपके सत्र की जाँच हो रही है…",
+  "Could not open your workspace": "आपका कार्यक्षेत्र नहीं खुल सका",
+  "Your session has not been cleared. Check your connection and retry, or sign out.": "आपका सत्र हटाया नहीं गया है। अपना कनेक्शन जाँचकर फिर कोशिश करें या साइन आउट करें।",
+  "Retry": "फिर कोशिश करें",
   "That file is not valid JSON.": "फ़ाइल मान्य JSON नहीं है।",
   "Account already exists. Use your original sign-in method.": "खाता पहले से मौजूद है। मूल साइन-इन तरीका इस्तेमाल करें।",
   "Too many attempts. Try later.": "बहुत अधिक प्रयास। बाद में कोशिश करें।",
@@ -1828,6 +1833,11 @@ Object.assign(WORDS.es, {
   "Invalid username or password.": "Usuario o contraseña incorrectos.",
   "Sign in failed. Please try again.": "No se pudo iniciar sesión. Inténtalo de nuevo.",
   "Could not open your workspace. Please try again.": "No se pudo abrir tu espacio de trabajo. Inténtalo de nuevo.",
+  "Opening your workspace…": "Abriendo tu espacio de trabajo…",
+  "Checking your session…": "Comprobando tu sesión…",
+  "Could not open your workspace": "No se pudo abrir tu espacio de trabajo",
+  "Your session has not been cleared. Check your connection and retry, or sign out.": "Tu sesión no se ha eliminado. Comprueba la conexión y vuelve a intentarlo, o cierra sesión.",
+  "Retry": "Reintentar",
   "That file is not valid JSON.": "El archivo no es un JSON válido.",
   "Account already exists. Use your original sign-in method.": "La cuenta ya existe. Usa el método de inicio de sesión original.",
   "Too many attempts. Try later.": "Demasiados intentos. Inténtalo más tarde.",
@@ -2057,14 +2067,17 @@ async function api(path, method = 'GET', body) {
   try {
   let r;
   try {
-    r = await fetch('/api' + path, {method, cache: 'no-store', headers: {Authorization: 'Bearer ' + token, ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
+    r = await fetch('/api' + path, {method, cache: 'no-store', headers: {Authorization: 'Bearer ' + session, ...(body ? {'Content-Type': 'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
   } catch (e) {
     throw create ? unknown() : new Error('Could not reach the server. Check your connection and try again.');
   }
   if (r.status === 401) {
-    token = null;
-    sessionStorage.removeItem('portfolio_token');
-    if (typeof Life.onUnauthorized === 'function') Life.onUnauthorized();
+    // An old request must not sign out a different, newly authenticated session.
+    if (session === token) {
+      token = null;
+      sessionStorage.removeItem('portfolio_token');
+      if (typeof Life.onUnauthorized === 'function') Life.onUnauthorized();
+    }
     const e = new Error('Please sign in.'); e.status = 401; throw e;
   }
   if (!r.ok) {

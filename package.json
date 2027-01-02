@@ -6,7 +6,8 @@
     "node": "^22.13.0 || >=24"
   },
   "scripts": {
-    "lint": "eslint --max-warnings=0 \"backend/src/main/resources/static/**/*.js\""
+    "lint": "eslint --max-warnings=0 \"backend/src/main/resources/static/**/*.js\"",
+    "test:lint": "node --test test/static-lint.cjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

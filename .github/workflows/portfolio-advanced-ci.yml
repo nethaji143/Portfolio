@@ -96,6 +96,7 @@ jobs:
               "PostgreSQL security storage assertions",
               "Account deletion isolation, rollback and schema guard",
               "Persistent sessions, restart, expiry, logout, block and reset",
+              "Concurrent account export and session authorization",
               "Database backup and restore into second QA database",
               "Initialize isolated deletion journal",
               "Deletion-safe restore and 30-day backup expiry",

@@ -141,6 +141,10 @@ Temporary network or server failures during web startup preserve the token and o
 
 Server-side bearer sessions use PostgreSQL schema 0.9.0, with only SHA-256 hashes, member ID and creation/last-use/expiry timestamps. The fixed eight-hour expiry is unchanged. Valid sessions survive app restart after the initial upgrade; logout removes one session, while block, password reset and account deletion remove every affected session. All restored sessions are cleared before use, and the deletion-journal safety gate remains required. No client/API contract change. See [Security](Security.md), [Database](Database.md) and [Testing](Testing.md).
 
+### Concurrent account export (persistent-session follow-up)
+
+Account export retains a consistent owner-only read snapshot while updating session last-use outside that snapshot and revalidating authorization within it. The pre-fix concurrent PostgreSQL failure and required regression are documented in [Testing](Testing.md#concurrent-account-export-persistent-session-regression). No database or API contract change.
+
 ### Admin personal-data preflight (Phase 2; pending PR verification)
 
 The trusted operator can run a read-only aggregate check before a legacy upgrade, including all existing planner tables. A positive count or unsuccessful check blocks the upgrade procedure. No automatic migration, role change, personal-data access via the admin API or deletion is introduced. See [deployment preflight](Deployment-README.md#admin-personal-data-preflight) and [Testing](Testing.md).

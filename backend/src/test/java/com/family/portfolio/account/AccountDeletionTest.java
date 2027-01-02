@@ -49,7 +49,7 @@ class AccountDeletionTest {
         when(registration.options()).thenReturn(Map.of("client","test-client","redirect","https://example.invalid/"));
         when(registration.exchangeGoogle(any())).thenReturn(new ObjectMapper().readTree("{\"sub\":\"subject\"}"));
         when(deletion.delete(AUTH,null,"subject")).thenReturn(new AccountDeletionService.Deleted(7L,"qa@example.test"));
-        var api=new AccountDeletionApi(accounts,db,deletion,registration,reset,workbooks);
+        var api=new AccountDeletionApi(accounts,db,deletion,registration,reset,workbooks,mock(AccountExportService.class));
         assertEquals("test-state",api.start(AUTH,new AccountDeletionApi.Confirm("DELETE",null),request).get("state"));
         var response=new AccountDeletionApi.GoogleComplete("test-state","test-code");
         assertEquals(400,assertThrows(ResponseStatusException.class,()->api.complete(SECOND,response,request)).getStatusCode().value());

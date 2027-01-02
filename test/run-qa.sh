@@ -119,6 +119,10 @@ run "PostgreSQL security storage assertions" storage.log storage
 if [ -s "$QA_PRIVATE/restart-token" ] && dc restart app >"$QA_OUTPUT/restart.log" 2>&1 && wait_app; then
   run "Persistent sessions, restart, expiry, logout, block and reset" restart-check.log python3 "$HERE/restart-check.py"
 else record "Persistent sessions, restart, expiry, logout, block and reset" BLOCKED restart.log; fi
+# Isolate the login window from previous scenarios; no production restart.
+if dc restart app >"$QA_OUTPUT/restart-before-export.log" 2>&1 && wait_app; then
+  run "Concurrent account export and session authorization" export-session-race.log python3 "$HERE/export-session-race.py"
+else record "Concurrent account export and session authorization" BLOCKED restart-before-export.log; fi
 # Separate login rate-limit window for the account-deletion scenarios.
 if dc restart app >"$QA_OUTPUT/restart-before-delete.log" 2>&1 && wait_app; then
   run "Account deletion isolation, rollback and schema guard" account-deletion.log python3 "$HERE/account-deletion.py"

@@ -53,7 +53,7 @@ All routes require a valid ordinary member bearer session; administrators are fo
 | Method | Path | Behavior |
 |---|---|---|
 | GET | `/api/account-deletion` | Returns `google` and `available` booleans. |
-| GET | `/api/account-deletion/export` | Own non-secret JSON records; no password hashes, connection secret envelopes, vault or incoming shared records. |
+| GET | `/api/account-deletion/export` | Own non-secret JSON records from a consistent read-only snapshot; no password hashes, connection secret envelopes, vault or incoming shared records. Session revalidated within the snapshot. |
 | POST | `/api/account-deletion` | Body `{"confirmation":"DELETE","password":"<current password>"}`; atomically delete password-based account. |
 | POST | `/api/account-deletion/google/start` | Body `{"confirmation":"DELETE"}`; returns short-lived `state`, PKCE `challenge`, `client` and `redirect`. |
 | POST | `/api/account-deletion/google/complete` | Body `{"state":"<state>","code":"<Google authorization code>"}`; verify existing subject and delete. |

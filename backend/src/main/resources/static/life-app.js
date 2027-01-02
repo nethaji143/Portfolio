@@ -44,7 +44,7 @@ Life.views = Life.views || {};
 
 Life.route = () => {
   let r = location.hash.slice(1);
-  try { r = decodeURIComponent(r); } catch (e) { /* keep raw */ }
+  try { r = decodeURIComponent(r); } catch { /* keep raw */ }
   return ROUTES.has(r) ? r : 'overview';
 };
 Life.go = view => {
@@ -64,7 +64,7 @@ Life.changed = () => { store.queue(); Life.render(); };
 function normaliseHash() {
   if (ROUTES.has(location.hash.slice(1))) return;
   try { history.replaceState(null, '', '#overview'); }
-  catch (e) { location.hash = 'overview'; }
+  catch { location.hash = 'overview'; }
 }
 
 function drawBanner() {
@@ -234,7 +234,7 @@ async function startApp(session) {
   store.version = saved.version;
   let parsed = null;
   if (saved.data) {
-    try { parsed = JSON.parse(saved.data); } catch (e) { parsed = null; }
+    try { parsed = JSON.parse(saved.data); } catch { parsed = null; }
   }
   Life.data = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
     ? normalise(parsed)
@@ -282,11 +282,11 @@ $('loginForm').onsubmit = async e => {
     try {
       r = await fetch('/api/login', {method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username, password})});
     } catch (e) {
-      throw new Error(tr('Could not reach the server. Check your connection and try again.'));
+      throw new Error(tr('Could not reach the server. Check your connection and try again.'), {cause: e});
     }
     if (!r.ok) {
       let detail = '';
-      try { const data = await r.json(); detail = data?.detail || data?.message || data?.error || ''; } catch (e) { /* non-JSON */ }
+      try { const data = await r.json(); detail = data?.detail || data?.message || data?.error || ''; } catch { /* non-JSON */ }
       throw new Error(r.status === 401 ? 'Invalid username or password.' : r.status === 429 ? 'Too many attempts. Try again later.' : detail || 'Sign in failed. Please try again.');
     }
     const data = await r.json();
@@ -312,7 +312,7 @@ async function signOut() {
   if (!current) return;
   try {
     await fetch('/api/logout', {method: 'POST', cache: 'no-store', keepalive: true, headers: {Authorization: 'Bearer ' + current}});
-  } catch (e) { /* Local sign-out still proceeds; server revocation requires connectivity. */ }
+  } catch { /* Local sign-out still proceeds; server revocation requires connectivity. */ }
 }
 $('logout').onclick = signOut;
 $('signOutSession').onclick = signOut;
@@ -422,7 +422,7 @@ setInterval(() => {
     const key = 'life-reminder-' + k.id + '-' + today() + now;
     if (!k.done && k.date === today() && k.time === now && !sessionStorage.getItem(key)) {
       sessionStorage.setItem(key, '1');
-      try { new Notification(tr('Reminder'), {body: k.title}); } catch (e) { Life.error(msg('Reminder: %1',k.title)); }
+      try { new Notification(tr('Reminder'), {body: k.title}); } catch { Life.error(msg('Reminder: %1',k.title)); }
     }
   }
 }, 20000);
@@ -449,7 +449,7 @@ window.addEventListener('hashchange', () => {
     normaliseHash();
     if (Life.data) {
       if (Life.route() === 'notebook') {
-        try { await Life.book.flush(); } catch (e) { /* flush reports errors */ }
+        try { await Life.book.flush(); } catch { /* flush reports errors */ }
         Life.book.notes = null;
       } else {
         Life.book.flush();

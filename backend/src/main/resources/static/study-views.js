@@ -340,7 +340,7 @@ async function checkReminders() {
         sessionStorage.setItem(key, '1');
       }
     }
-  } catch (_) { /* reminders are best-effort */ }
+  } catch { /* reminders are best-effort */ }
 }
 setInterval(checkReminders, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });

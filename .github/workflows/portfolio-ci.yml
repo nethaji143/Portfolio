@@ -52,6 +52,34 @@ jobs:
           QA_SOURCE: ${{ github.workspace }}
         run: node test/vault-unit.cjs
 
+  static_js:
+    name: Static JavaScript Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install pinned development dependencies
+        run: npm ci --ignore-scripts --no-fund
+
+      - name: Lint every static JavaScript file
+        run: npm run lint
+
+      - name: Verify lint coverage and undefined identifier detection
+        run: npm run test:lint
+
+      - name: Audit lint dependencies
+        run: npm audit --audit-level=low
+
   docker:
     name: Docker Image Build
     runs-on: ubuntu-latest

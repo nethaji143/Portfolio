@@ -35,7 +35,7 @@ function details(value) {
   if (typeof value!=='object')return String(value);
   if (Array.isArray(value))return value.length ? value.map(v=>h('div',{className:'shareItem'},details(v))) : muted(tr('No records'));
   return h('dl',{},Object.entries(value).filter(([key])=>key!=='id').map(([key,v])=>{
-    if(key==='details' && typeof v==='string'){try{v=JSON.parse(v);}catch{}}
+    if(key==='details' && typeof v==='string'){try{v=JSON.parse(v);}catch { /* Not JSON; keep the original display string. */ }}
     return h('div',{},h('dt',{},tr(key.replaceAll('_',' '))),h('dd',{},details(v)));
   }));
 }

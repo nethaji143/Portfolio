@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "allowJs": true,
+    "noEmit": true,
+    "moduleDetection": "legacy",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  },
+  "include": ["backend/src/main/resources/static/**/*.js"],
+  "exclude": ["node_modules"]
+}

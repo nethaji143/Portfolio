@@ -15,6 +15,19 @@ bash run-qa.sh
 
 If the source folder has another name, supply its exact path. If port 18080 is used, set `QA_PORT=18081 bash run-qa.sh`. The script refuses port 8080 or an occupied test port. Visible UI automation is the default: don't interact with the automated browsers while tests are running. To run in background use `QA_HEADLESS=1`.
 
+## Static JavaScript gate (separate from the Docker QA runner)
+
+From the repository root with Node 22.13+ on 22.x or Node 24+:
+
+```bash
+npm ci --ignore-scripts --no-fund
+npm run lint
+npm run test:lint
+npm audit --audit-level=low
+```
+
+The mandatory CI lint job checks every static script, including privacy and the service worker. The regression independently enumerates the scripts, checks the actual npm lint output and verifies an undefined identifier triggers `no-undef` in each file. The audit covers locked development dependencies; no bundler or runtime dependency is added.
+
 ## What happens
 1. The runner reads your existing **source**, never your regular .env or Compose file. It builds a completely separate, uniquely named Docker Compose project from the Java source. New synthetic DB, unique encryption key, dummy users. No host database port. Test app listens only at 127.0.0.1:18080 by default.
 2. Seeds an old synthetic v0.2 fixture and tests additive migration, builds with the Java 17 Maven builder, exercises the real REST APIs and validates workbook, financial calculations, authorization and OpenAPI.

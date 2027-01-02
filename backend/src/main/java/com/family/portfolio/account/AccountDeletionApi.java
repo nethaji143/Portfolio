@@ -14,7 +14,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/account-deletion")
@@ -23,6 +22,7 @@ public class AccountDeletionApi {
     private final Accounts accounts;
     private final JdbcTemplate db;
     private final AccountDeletionService deletion;
+    private final AccountExportService exports;
     private final RegistrationApi registration;
     private final PasswordResetApi reset;
     private final WorkbookApi workbooks;
@@ -32,9 +32,9 @@ public class AccountDeletionApi {
     record GoogleComplete(String state,String code){}
 
     public AccountDeletionApi(Accounts accounts,JdbcTemplate db,AccountDeletionService deletion,
-        RegistrationApi registration,PasswordResetApi reset,WorkbookApi workbooks){
+        RegistrationApi registration,PasswordResetApi reset,WorkbookApi workbooks,AccountExportService exports){
         this.accounts=accounts;this.db=db;this.deletion=deletion;this.registration=registration;
-        this.reset=reset;this.workbooks=workbooks;
+        this.reset=reset;this.workbooks=workbooks;this.exports=exports;
     }
     private long owner(String auth){return accounts.auth(auth).id();}
     private boolean google(long id){return Boolean.TRUE.equals(db.queryForObject(
@@ -115,22 +115,11 @@ public class AccountDeletionApi {
     }
 
     @GetMapping("/export")
-    // The export still only reads business records, but authenticating updates
-    // session last-used metadata. Keep a repeatable-read ownership snapshot.
-    @Transactional(isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     @Operation(summary="Download my own non-secret records before deleting my account")
     public Map<String,Object> export(@RequestHeader(value="Authorization",required=false) String auth){
-        long id=owner(auth);
-        var data=new LinkedHashMap<String,Object>();
-        data.put("profile",db.queryForMap("SELECT username,display_name,email,phone,country,currency,login_email FROM members WHERE id=?",id));
-        for(String table:AccountDeletionService.OWNER_TABLES){
-            if(Set.of("vault_envelopes","api_connections").contains(table))continue;
-            // JSONB is returned as text in this portable export; never include provider envelopes.
-            String projection=table.equals("planner_state")?"owner_id,data::text AS data,version,updated_at":
-                table.equals("financial_items")?"id,owner_id,module,currency,label,provider,data::text AS data,updated_at,source,external_id":"*";
-            data.put(table,db.queryForList("SELECT "+projection+" FROM "+table+" WHERE owner_id=?",id));
-        }
-        data.put("api_connections",db.queryForList("SELECT provider,label,enabled,expires_at,last_sync,status,updated_at FROM api_connections WHERE owner_id=?",id));
-        return data;
+        // The normal READ COMMITTED authentication writes the last-use metadata
+        // before the read-only repeatable-read export transaction begins.
+        owner(auth);
+        return exports.snapshot(auth);
     }
 }

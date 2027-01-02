@@ -129,6 +129,9 @@ assert "pass_hash" not in export_body["profile"] and "auth_sessions" not in expo
 assert "QA_EXPORT_SECRET_ENVELOPE" not in json.dumps(export_body) and "QA_EXPORT_VAULT" not in json.dumps(export_body)
 after = sql(f"SELECT created_at||'|'||expires_at||'|'||last_used_at FROM auth_sessions WHERE token_hash='{digest}'")
 assert before.rsplit("|",1)[0] == after.rsplit("|",1)[0] and before.rsplit("|",1)[1] < after.rsplit("|",1)[1]
+assert api("account-deletion/export", token)[0] == 200
+standalone = sql(f"SELECT created_at||'|'||expires_at||'|'||last_used_at FROM auth_sessions WHERE token_hash='{digest}'")
+assert after.rsplit("|",1)[0] == standalone.rsplit("|",1)[0] and after.rsplit("|",1)[1] < standalone.rsplit("|",1)[1]
 assert api("account-deletion/export")[0] == 401
 assert api("account-deletion/export", login(os.environ["PORTFOLIO_TEST_ADMIN_USER"]))[0] == 403
 assert api("logout", token, method="POST")[0] == 200

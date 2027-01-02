@@ -41,6 +41,19 @@ class AccountsSessionTest {
         assertEquals(401,assertThrows(ResponseStatusException.class,()->accounts.identity(null)).getStatusCode().value());
     }
 
+    @Test void exportSnapshotRevalidatesHashedSessionWithoutWriting(){
+        var db=mock(JdbcTemplate.class);
+        var accounts=new Accounts(db);
+        when(db.query(eq(Accounts.READ_SESSION),org.mockito.ArgumentMatchers.<RowMapper<Accounts.Member>>any(),
+            eq(HASH))).thenReturn(List.of(MEMBER),List.of(),List.of(new Accounts.Member(9L,"qa-admin","QA",true)));
+        assertEquals(MEMBER,accounts.authSnapshot("Bearer "+TOKEN));
+        assertEquals(401,assertThrows(ResponseStatusException.class,()->accounts.authSnapshot("Bearer "+TOKEN)).getStatusCode().value());
+        assertEquals(403,assertThrows(ResponseStatusException.class,()->accounts.authSnapshot("Bearer "+TOKEN)).getStatusCode().value());
+        assertEquals(401,assertThrows(ResponseStatusException.class,()->accounts.authSnapshot(null)).getStatusCode().value());
+        verify(db,times(3)).query(eq(Accounts.READ_SESSION),org.mockito.ArgumentMatchers.<RowMapper<Accounts.Member>>any(),eq(HASH));
+        verifyNoMoreInteractions(db);
+    }
+
     @Test void cleanupOnlyRemovesExpiredSessions(){
         var db=mock(JdbcTemplate.class);
         new Accounts(db).cleanExpiredSessions();

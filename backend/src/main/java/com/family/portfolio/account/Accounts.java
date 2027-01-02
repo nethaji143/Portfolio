@@ -52,12 +52,18 @@ public class Accounts {
      )
      SELECT e.id,e.username,e.display_name,e.admin FROM eligible e JOIN inserted i ON e.id=i.member_id
      """;
+ // Both the normal timestamp-writing check and the export snapshot use
+ // the same eligibility predicate. No session can be extended by either.
+ private static final String SESSION_MATCH="s.token_hash=? AND s.member_id=m.id AND NOT m.blocked AND s.expires_at>statement_timestamp()";
  static final String AUTHENTICATE_SESSION="""
      UPDATE auth_sessions s SET last_used_at=GREATEST(s.last_used_at,statement_timestamp())
-     FROM members m WHERE s.token_hash=? AND s.member_id=m.id AND NOT m.blocked
-       AND s.expires_at>statement_timestamp()
+     FROM members m WHERE %s
      RETURNING m.id,m.username,m.display_name,m.admin
-     """;
+     """.formatted(SESSION_MATCH);
+ static final String READ_SESSION="""
+     SELECT m.id,m.username,m.display_name,m.admin
+     FROM auth_sessions s, members m WHERE %s
+     """.formatted(SESSION_MATCH);
  Member startSession(long id,long epoch,String token){
   return db.query(ISSUE_SESSION,(r,i)->new Member(r.getLong("id"),r.getString("username"),r.getString("display_name"),r.getBoolean("admin")),id,epoch,tokenHash(token))
       .stream().findFirst().orElseThrow(()->ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Sign in"));
@@ -85,14 +91,18 @@ public class Accounts {
  String createHash(String secret){byte[] salt=new byte[16];random.nextBytes(salt);return Base64.getEncoder().encodeToString(salt)+":"+hash(secret,salt);}
  String newToken(){byte[] buf=new byte[32];random.nextBytes(buf);return Base64.getUrlEncoder().withoutPadding().encodeToString(buf);}
  boolean verify(String secret,String saved){if(secret==null||secret.length()>128)return false;String[] p=saved.split(":");return MessageDigest.isEqual(hash(secret,Base64.getDecoder().decode(p[0])).getBytes(java.nio.charset.StandardCharsets.US_ASCII),p[1].getBytes(java.nio.charset.StandardCharsets.US_ASCII));}
- public Member auth(String header){
-  Member m=identity(header);
+ public Member auth(String header){return personal(identity(header));}
+ // Only used to revalidate an already authenticated export within its
+ // consistent read-only snapshot. Normal authentication still records last use.
+ Member authSnapshot(String header){return personal(resolveSession(header,READ_SESSION));}
+ private Member personal(Member m){
   if(m.admin())throw ApiErrors.fail(HttpStatus.FORBIDDEN,"Administrator session");
   return m;
  }
- public Member identity(String header){
+ public Member identity(String header){return resolveSession(header,AUTHENTICATE_SESSION);}
+ private Member resolveSession(String header,String query){
   if(header==null||header.length()>100||!header.startsWith("Bearer "))throw ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Sign in");
-  return db.query(AUTHENTICATE_SESSION,(r,i)->new Member(r.getLong("id"),r.getString("username"),r.getString("display_name"),r.getBoolean("admin")),tokenHash(header.substring(7)))
+  return db.query(query,(r,i)->new Member(r.getLong("id"),r.getString("username"),r.getString("display_name"),r.getBoolean("admin")),tokenHash(header.substring(7)))
       .stream().findFirst().orElseThrow(()->ApiErrors.fail(HttpStatus.UNAUTHORIZED,"Session expired"));
  }
  public List<Map<String,Object>> entries(String header,String scope){

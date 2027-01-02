@@ -34,3 +34,5 @@ Upload the generated `results/portfolio-qa-<timestamp>-<pid>.zip` in this chat. 
 - Production deployment/restore and independent security review. Container and Maven tests do not guarantee complete vulnerability coverage.
 
 The isolated runner also runs `account-deletion.py` after restart validation. It must never be invoked against an ordinary deployment; it creates synthetic accounts, foreign keys and a rollback trigger only in the uniquely named QA Compose database. It verifies every owned table, unrelated rows and two sessions. Browser tests capture deletion and privacy screenshots in all supported languages at 320px and desktop.
+
+The mandatory concurrent-export regression waits for both same-token HTTP requests at real PostgreSQL session-row locks. It checks successful export, non-secret owner-only projections, last-use accounting and unchanged absolute expiry, and rejection of unauthorized/administrator/revoked sessions. See [Testing](../docs/Testing.md#concurrent-account-export-persistent-session-regression).

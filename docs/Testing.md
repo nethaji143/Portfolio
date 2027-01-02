@@ -85,6 +85,7 @@ Executed in the development environment on macOS with Docker Desktop, PostgreSQL
 | API smoke/security | `test/smoke.py`, `test/extended-api.py`, `test/restart-check.py` | Migration, formulas, workbooks, Swagger, ownership/permissions, blocked tokens, rate limits, restart persistence |
 | Browser UI | `test/ui.cjs` | Unified shell interactions and routes |
 | Vault | `test/vault-unit.cjs` | PBKDF2/AES-GCM envelope, CSV parsing, lock behavior |
+| Static JavaScript lint | `eslint.config.mjs`, `test/static-lint.cjs` | Every static script, undefined-name probes, classic-script/worker global scope and locked tooling audit |
 | Standalone browser smoke | `test/browser-smoke.cjs` | Earlier standalone browser smoke checks preserved for compatibility; backend smoke is `test/smoke.py` above |
 
 ### Commands
@@ -109,7 +110,13 @@ flutter test integration_test/ios_app_test.dart -d <simulator-id> \
 # Isolated end-to-end QA runner (from repo root or test/)
 bash test/run-qa.sh "$PWD"
 
-# Static and config checks
+# Static JS checks (repository root, Node 22.13+ on 22.x or Node 24+)
+npm ci --ignore-scripts --no-fund
+npm run lint
+npm run test:lint
+npm audit --audit-level=low
+
+# Syntax and config checks
 node --check backend/src/main/resources/static/life-app.js
 for script in scripts/*.sh; do bash -n "$script"; done
 docker compose --env-file /dev/null -f compose.yaml -f compose.override.yaml config -q
@@ -258,3 +265,9 @@ The repair performs normal last-use authentication before the read-only repeatab
 ## Read-only admin personal-data preflight (Phase 2)
 
 The new required Advanced QA stage runs `test/admin-personal-data.py` against two additional disposable databases in the isolated QA project. It applies the actual current DDL and the v0.2 fixture, checks empty workspaces, ordinary-member-only data, rows from two administrator accounts across every in-scope table, future planner table discovery, old missing tables, unavailable DB/configuration, invalid connection argument and incompatible ownership columns. It compares full synthetic pg_dump snapshots including schema and sequence positions and verifies exact count-only stdout, generic nonzero failures and absence of dummy credential/content markers. The stage is included in the mandatory CI gate. Local shell/Python syntax checked; full PostgreSQL/Docker validation requires hosted QA because Docker is not installed in the editing environment. No production data or real credentials are used. See the PR run for actual results.
+
+## Static JavaScript lint (Phase 3)
+
+ESLint 10.17.0 uses the recommended rules with no disabled rules or excluded static scripts and fails on any warning. The initial local run on the Phase 3 base reported 39 errors across 11 scripts (36 unused bindings, two empty blocks and one unpreserved caught error). The fixes retain shared helpers used by other classic scripts, remove unused catch/handler bindings, document deliberately empty catches and attach the original network error as its cause without changing the displayed message.
+
+Local verification on Node 24.24.0: lockfile install succeeded, all 11 scripts passed lint and syntax checks, the existing vault and Overview unit checks passed, and npm audit found zero vulnerabilities. All three lint regression tests passed. Temporarily limiting the local lint command to privacy.js made the independent coverage assertion fail; restoring the full command made it pass. Undefined-name probes are checked for every file. The new CI job runs the same install, lint, regression and audit commands; hosted results must be checked on the actual PR head. Existing Java, Compose, browser and security checks remain unchanged.

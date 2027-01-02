@@ -4,7 +4,7 @@ Repository: [nethaji143/Portfolio](https://github.com/nethaji143/Portfolio). Cur
 
 Two workflows exist in `.github/workflows/`:
 
-- `portfolio-ci.yml` — basic CI: Java build/unit tests, Password Vault tests and Docker/Compose/script validation.
+- `portfolio-ci.yml` — basic CI: Java build/unit tests, Password Vault tests, static JavaScript lint and npm audit, and Docker/Compose/script validation.
 - `portfolio-advanced-ci.yml` — advanced QA: isolated full QA runner (integration) and Flutter analysis/web compile.
 
 The production smoke test uses `test/compose.prod-ci.yaml` only in hosted CI to bind Caddy on `127.0.0.1` (80/TCP, 443/TCP and 443/UDP). It validates the original production Compose and compares the rendered CI model, allowing only those host IP changes. A second disposable listener verifies TCP 443 can coexist on another loopback address. Production uses its original public port bindings; see [Testing](Testing.md) for the runner conflict evidence.
@@ -17,6 +17,7 @@ Both run on pushes to `main`, pull requests targeting `main`, and manual dispatc
 | --- | --- |
 | Java 17 Maven build and unit tests (`mvn -B clean verify`) | Basic CI `backend`; advanced integration via `test/run-qa.sh` |
 | Password vault encryption and CSV tests | Basic CI `vault`; advanced integration |
+| All static JavaScript (including privacy and service worker), coverage and undefined-name regression, npm dependency audit | Basic CI `static_js` (Static JavaScript Lint); Node 22, lockfile install, zero warnings, audit fails at low or higher |
 | Docker image build (`backend/Dockerfile`) | Basic CI `docker` |
 | Compose config validation and `bash -n` scripts | Basic CI `docker`; advanced QA runs scripts |
 | Actual production Compose startup, health, HTTPS login/logout and header spoof rate limit smoke test | Basic CI `docker`; disposable GitHub-hosted runner, synthetic credentials, Caddy local CA; loopback-only host bindings with a controlled second TCP 443 listener |

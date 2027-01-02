@@ -164,6 +164,12 @@ Additional runtime options live in `backend/src/main/resources/application.prope
 ## Testing & QA
 
 ```bash
+# Static JavaScript quality gate (repository root; Node 22.13+ on 22.x or Node 24+)
+npm ci --ignore-scripts --no-fund
+npm run lint
+npm run test:lint
+npm audit --audit-level=low
+
 # Isolated end-to-end QA runner (fresh disposable DB, API, browser UI, vault, backup/restore, scans)
 bash test/run-qa.sh
 

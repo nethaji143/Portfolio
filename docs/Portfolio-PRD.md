@@ -148,3 +148,7 @@ Account export retains a consistent owner-only read snapshot while updating sess
 ### Admin personal-data preflight (Phase 2; pending PR verification)
 
 The trusted operator can run a read-only aggregate check before a legacy upgrade, including all existing planner tables. A positive count or unsuccessful check blocks the upgrade procedure. No automatic migration, role change, personal-data access via the admin API or deletion is introduced. See [deployment preflight](Deployment-README.md#admin-personal-data-preflight) and [Testing](Testing.md).
+
+### Static JavaScript quality gate (Phase 3)
+
+The web PWA remains vanilla JavaScript, with its existing classic-script loading order and no new runtime dependencies or bundler. Pinned ESLint, the npm lockfile, editor JavaScript configuration and a mandatory CI job cover every static JS file (currently 11), including privacy and the service worker. The regression checks actual lint coverage and undefined names; npm audit checks the development dependencies. See [Testing](Testing.md#static-javascript-lint-phase-3) and [CI](CI-README.md). No database or API changes. Hosted verification is required before merge.

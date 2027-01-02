@@ -34,3 +34,5 @@ Upload the generated `results/portfolio-qa-<timestamp>-<pid>.zip` in this chat. 
 - Production deployment/restore and independent security review. Container and Maven tests do not guarantee complete vulnerability coverage.
 
 The isolated runner also runs `account-deletion.py` after restart validation. It must never be invoked against an ordinary deployment; it creates synthetic accounts, foreign keys and a rollback trigger only in the uniquely named QA Compose database. It verifies every owned table, unrelated rows and two sessions. Browser tests capture deletion and privacy screenshots in all supported languages at 320px and desktop.
+
+Before the migration, the runner also executes the read-only admin personal-data preflight test against two additional disposable databases in the isolated QA container, including a genuine v0.2 schema. See [the upgrade guide](../docs/Deployment-README.md#admin-personal-data-preflight).

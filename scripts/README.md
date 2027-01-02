@@ -7,6 +7,7 @@ Run all scripts from any directory; they resolve the project root automatically.
 | `bash scripts/run.sh` | Fresh development deployment: rebuild image (`--pull --no-cache`), remove old project containers, start stack, verify `/api/version`. Preserves the PostgreSQL volume. |
 | `bash scripts/run.sh --prod` | Same fresh deployment using `compose.yaml` + `compose.prod.yaml` (PostgreSQL unpublished, Swagger disabled). |
 | `bash scripts/stop.sh` | Stop project containers; containers, images and volumes are preserved. Add `--prod` to match a production deployment. |
+| `bash scripts/check-admin-personal-data.sh [--prod]` | Read-only pre-upgrade counts of personal rows owned by administrator accounts. See [preflight instructions and exit codes](../docs/Deployment-README.md#admin-personal-data-preflight). |
 | `bash scripts/backup.sh` | Encrypted PostgreSQL backup using `PORTFOLIO_BACKUP_KEY_FILE`. |
 | `bash scripts/restore.sh <file>` | Restore an encrypted backup into a separate validation database. |
 | `bash scripts/run-client.sh <web\|ios\|android> --url https://...` | Run the Flutter client for one platform. |

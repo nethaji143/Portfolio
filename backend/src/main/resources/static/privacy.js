@@ -18,7 +18,7 @@ const copy={
       ],
       [
         "Authentication and technical information",
-        "Local passwords are stored as salted hashes. Email verification and password recovery use short-lived codes when mail is configured. Google sign-in exchanges authorization information with Google to verify identity. Server memory holds expiring sessions and rate limits, including client IP and login identifiers; restarts sign users out. The database records limited activity events such as login, profile updates, exports and connections."
+        "Local passwords are stored as salted hashes. Email verification and password recovery use short-lived codes when mail is configured. Google sign-in exchanges authorization information with Google to verify identity. PostgreSQL stores only session token hashes, member IDs and creation, last use and expiry timestamps. Sessions expire after eight hours and can survive app restarts. Restoring a backup clears sessions. Server memory holds rate limits, including client IP and login identifiers. The database records limited activity events such as login, profile updates, exports and connections."
       ],
       [
         "Access and family sharing",
@@ -59,7 +59,7 @@ const copy={
       ],
       [
         "प्रमाणीकरण और तकनीकी जानकारी",
-        "स्थानीय पासवर्ड नमक (salt) के साथ हैश के रूप में रखे जाते हैं। ईमेल सेट होने पर सत्यापन और पासवर्ड रिकवरी में थोड़े समय के लिए मान्य कोड उपयोग होते हैं। Google साइन-इन पहचान की पुष्टि के लिए Google से प्राधिकरण जानकारी का आदान-प्रदान करता है। सर्वर मेमोरी में समाप्त होने वाले सत्र और प्रयास सीमाएँ रहती हैं, जिनमें क्लाइंट IP और लॉगिन पहचान शामिल हैं। रीस्टार्ट होने पर सभी सत्र समाप्त होते हैं। लॉगिन, प्रोफ़ाइल अपडेट, निर्यात और कनेक्शन जैसी सीमित गतिविधियाँ डेटाबेस में दर्ज होती हैं।"
+        "स्थानीय पासवर्ड नमक (salt) के साथ हैश के रूप में रखे जाते हैं। ईमेल सेट होने पर सत्यापन और पासवर्ड रिकवरी में थोड़े समय के लिए मान्य कोड उपयोग होते हैं। Google साइन-इन पहचान की पुष्टि के लिए Google से प्राधिकरण जानकारी का आदान-प्रदान करता है। PostgreSQL में केवल सत्र टोकन के हैश, सदस्य की ID और बनने, अंतिम उपयोग तथा समाप्ति के समय रखे जाते हैं। सत्र आठ घंटे बाद समाप्त होते हैं और ऐप रीस्टार्ट के बाद भी मान्य रह सकते हैं। बैकअप बहाल करने पर सत्र हटा दिए जाते हैं। सर्वर मेमोरी में प्रयास सीमाएँ रहती हैं, जिनमें क्लाइंट IP और लॉगिन पहचान शामिल हैं। लॉगिन, प्रोफ़ाइल अपडेट, निर्यात और कनेक्शन जैसी सीमित गतिविधियाँ डेटाबेस में दर्ज होती हैं।"
       ],
       [
         "पहुँच और परिवार के साथ साझा करना",
@@ -100,7 +100,7 @@ const copy={
       ],
       [
         "Autenticación e información técnica",
-        "Las contraseñas locales se guardan como hashes con sal. La verificación y recuperación por correo usan códigos de corta duración cuando el correo está configurado. El acceso con Google intercambia información de autorización con Google para verificar la identidad. La memoria del servidor conserva sesiones que caducan y límites de intentos, con IP del cliente e identificadores de acceso. Los reinicios cierran las sesiones. La base de datos registra actividad limitada, como acceso, cambios de perfil, exportaciones y conexiones."
+        "Las contraseñas locales se guardan como hashes con sal. La verificación y recuperación por correo usan códigos de corta duración cuando el correo está configurado. El acceso con Google intercambia información de autorización con Google para verificar la identidad. PostgreSQL conserva solo los hashes de los tokens de sesión, los ID de miembro y las fechas de creación, último uso y caducidad. Las sesiones caducan a las ocho horas y pueden sobrevivir a los reinicios de la aplicación. La restauración de una copia elimina las sesiones. La memoria del servidor conserva los límites de intentos, con IP del cliente e identificadores de acceso. La base de datos registra actividad limitada, como acceso, cambios de perfil, exportaciones y conexiones."
       ],
       [
         "Acceso y uso compartido familiar",

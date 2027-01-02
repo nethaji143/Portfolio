@@ -45,14 +45,13 @@ class PasswordResetApiTest {
     }
     private String issue(){assertEquals(Map.of("ok",true),api.send(req(null),request));return code();}
     private void invalid(String code){assertThrows(ResponseStatusException.class,()->api.confirm(req(code),request));}
-    @Test void validCodeOnlyOnceAndRevokesOnlyOldSessions(){
+    @Test void validCodeOnlyOnceAndChangesEpochForAtomicDatabaseRevocation(){
         String code=issue();
-        accounts.sessions.put("old",new Accounts.Session(7,2,clock.now.plusSeconds(60)));
-        accounts.sessions.put("older",new Accounts.Session(7,1,clock.now.plusSeconds(60)));
-        accounts.sessions.put("new",new Accounts.Session(7,3,clock.now.plusSeconds(60)));
-        accounts.sessions.put("other",new Accounts.Session(9,2,clock.now.plusSeconds(60)));
         assertEquals(Map.of("ok",true),api.confirm(req(code),request));
-        assertEquals(Set.of("new","other"),accounts.sessions.keySet());
+        // Revocation now happens inside the same PostgreSQL statement, through
+        // the epoch trigger. The isolated PostgreSQL QA checks that existing
+        // tokens are revoked and other/newly issued tokens are unaffected.
+        assertTrue(PasswordResetApi.CHANGE.contains("session_epoch=session_epoch+1"));
         invalid(code);
         var hash=ArgumentCaptor.forClass(String.class);
         verify(db,times(1)).update(eq(PasswordResetApi.CHANGE),hash.capture(),eq(7L),eq(EMAIL),eq(2L));

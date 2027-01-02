@@ -187,3 +187,29 @@ DROP TRIGGER IF EXISTS protect_account_uuid ON members;
 CREATE TRIGGER protect_account_uuid BEFORE INSERT OR UPDATE OF account_uuid ON members
  FOR EACH ROW EXECUTE FUNCTION protect_account_uuid();
 INSERT INTO schema_releases(version) VALUES ('0.8.0') ON CONFLICT DO NOTHING;
+
+-- 0.9.0: persistent bearer sessions; only SHA-256 digests of random tokens.
+CREATE TABLE IF NOT EXISTS auth_sessions (
+ token_hash TEXT PRIMARY KEY CHECK(token_hash ~ '^[0-9a-f]{64}$'),
+ member_id BIGINT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ created_at TIMESTAMPTZ NOT NULL,
+ last_used_at TIMESTAMPTZ NOT NULL,
+ expires_at TIMESTAMPTZ NOT NULL,
+ CHECK(expires_at > created_at)
+);
+CREATE INDEX IF NOT EXISTS auth_sessions_member ON auth_sessions(member_id);
+CREATE INDEX IF NOT EXISTS auth_sessions_expiry ON auth_sessions(expires_at);
+
+-- Revocation is atomic with password reset (epoch change) and operator blocking.
+-- Unblocking never resurrects a session. New session insertion locks its member
+-- and checks the observed epoch before issuing the token.
+CREATE OR REPLACE FUNCTION revoke_member_auth_sessions() RETURNS trigger LANGUAGE plpgsql AS '
+BEGIN
+ DELETE FROM auth_sessions WHERE member_id=NEW.id;
+ RETURN NEW;
+END;';
+DROP TRIGGER IF EXISTS revoke_member_auth_sessions ON members;
+CREATE TRIGGER revoke_member_auth_sessions AFTER UPDATE OF session_epoch, blocked ON members
+ FOR EACH ROW WHEN (OLD.session_epoch IS DISTINCT FROM NEW.session_epoch OR (NEW.blocked AND NOT OLD.blocked))
+ EXECUTE FUNCTION revoke_member_auth_sessions();
+INSERT INTO schema_releases(version) VALUES ('0.9.0') ON CONFLICT DO NOTHING;

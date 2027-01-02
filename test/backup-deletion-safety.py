@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import subprocess
 import time
+import urllib.error
+import urllib.request
 
 project=os.environ["QA_PROJECT"]
 assert project.startswith("portfolio-qa-")
@@ -35,7 +37,11 @@ def restore(path,*args,success=True):
 def snapshot(db,where):
     parts=[("members","id"),("audit_events","actor_id")]+[(t,"owner_id") for t in f["tables"]]
     return {t:json.loads(sql(f"SELECT COALESCE(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text),'[]'::jsonb)::text FROM {t} x WHERE {col} {where}",db)) for t,col in parts}
-def check(db,reused):
+def check(db,reused,legacy_sessions=False):
+    if legacy_sessions:
+        assert sql("SELECT to_regclass('public.auth_sessions') IS NULL",db)=="t"
+    else:
+        assert sql("SELECT count(*) FROM auth_sessions",db)=="0"
     a,b,c=f["a"],f["b"],f["c"]
     assert sql(f"SELECT count(*) FROM members WHERE account_uuid='{f['old_uuid']}'",db)=="0"
     assert sql(f"SELECT count(*) FROM deleted_accounts WHERE account_uuid='{f['old_uuid']}'",db)=="1"
@@ -55,7 +61,72 @@ restore(f["old_backup"],success=False)
 run(compose+["stop","app"])
 old=restore(f["old_backup"]);check(old,False)
 new=restore(f["reused_backup"]);check(new,True)
-print("PASS: actual encrypted restore removes old identity, retains reused numeric ID and all other owned rows",flush=True)
+print("PASS: actual encrypted restore removes old identity, retains reused numeric ID and all other owned rows; no restored session rows",flush=True)
+
+# Construct a real pre-session schema encrypted snapshot from the original
+# pre-delete backup. Only the isolated clone is altered, never the live source.
+legacy_db="portfolio_qa_pre_sessions"
+run(compose+["exec","-T","db","createdb","-U","portfolio",legacy_db])
+try:
+    source_dump=subprocess.check_output(["gpg","--batch","--pinentry-mode","loopback",
+        "--passphrase-file",str(private/"backup-safety-key"),"--decrypt",f["old_backup"]])
+    subprocess.run(compose+["exec","-T","db","pg_restore","--exit-on-error","-U","portfolio","-d",legacy_db],
+                   input=source_dump,check=True,capture_output=True)
+    saved_token_hash=hashlib.sha256((private/"restore-session-token").read_text().encode()).hexdigest()
+    assert sql(f"SELECT count(*) FROM auth_sessions WHERE token_hash='{saved_token_hash}'",legacy_db)=="1"
+    sql("""DROP TRIGGER revoke_member_auth_sessions ON members;
+        DROP FUNCTION revoke_member_auth_sessions();
+        DROP TABLE auth_sessions;
+        DELETE FROM schema_releases WHERE version='0.9.0';""",legacy_db)
+    assert sql(f"SELECT count(*) FROM members WHERE account_uuid='{f['old_uuid']}'",legacy_db)=="1"
+    legacy_dump=private/"pre-sessions.dump"
+    with legacy_dump.open("wb") as out:
+        subprocess.run(compose+["exec","-T","db","pg_dump","-U","portfolio","-Fc",legacy_db],
+                       stdout=out,check=True)
+    legacy_sessions_backup=private/"pre-sessions.gpg"
+    run(["gpg","--batch","--yes","--pinentry-mode","loopback","--passphrase-file",str(private/"backup-safety-key"),
+         "--symmetric","--cipher-algo","AES256","-o",str(legacy_sessions_backup),str(legacy_dump)])
+    pre_sessions=restore(legacy_sessions_backup)
+    check(pre_sessions,False,legacy_sessions=True)
+finally:
+    run(compose+["exec","-T","db","dropdb","-U","portfolio",legacy_db])
+print("PASS: pre-session backup restores safely with UUID journal still enforced",flush=True)
+
+# Boot a separate disposable app pointed only at each verified isolated
+# restore. This is a test, never automatic promotion by the restore script.
+base=os.environ["PORTFOLIO_TEST_URL"]
+assert base.startswith("http://127.0.0.1:") and not base.endswith(":8080")
+saved_token=(private/"restore-session-token").read_text()
+def verify_restored_auth(db):
+    container=run(compose+["run","--rm","-d","--no-deps","--service-ports",
+                         "-e",f"SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/{db}","app"])
+    assert re.fullmatch(r"[0-9a-f]{64}",container)
+    def api(path,token=None,data=None,expected=200):
+        headers={"Content-Type":"application/json"}
+        if token:headers["Authorization"]="Bearer "+token
+        try:
+            with urllib.request.urlopen(urllib.request.Request(base+"/api/"+path,headers=headers,
+                    data=json.dumps(data).encode() if data is not None else None),timeout=5) as response:
+                assert response.status==expected
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            assert exc.code==expected
+    try:
+        for _ in range(60):
+            try:
+                api("version")
+                break
+            except (OSError, AssertionError):time.sleep(1)
+        else:raise AssertionError("Isolated restored app did not start")
+        api("me",saved_token,expected=401)
+        fresh=api("login",data={"username":"deleteqa-b","password":os.environ["PORTFOLIO_TEST_ADMIN_PASSWORD"]})["token"]
+        assert api("me",fresh)["username"]=="deleteqa-b"
+        assert sql("SELECT count(*) FROM auth_sessions",db)=="1"
+    finally:
+        run(["docker","stop",container])
+for restored in (old,pre_sessions):
+    verify_restored_auth(restored)
+print("PASS: restored tokens rejected via HTTP for current and pre-session backups; fresh login works",flush=True)
 
 def backup_degraded(override, expected):
     # The command must alert the scheduler but still leave a complete encrypted

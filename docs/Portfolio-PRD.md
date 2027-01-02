@@ -135,4 +135,8 @@ The public `/privacy.html` page is linked from login, registration and Profile, 
 
 ### Web session startup recovery (Phase 0) — 2 January 2027
 
-Temporary network or server failures during web startup preserve the token and offer localized Retry and Sign out without exposing private workspace data. A current-session 401 and explicit sign-out still clear the local session. Retry uses the existing authenticated read-only startup requests. Server-side sessions remain in memory; persistent sessions are a separate planned change. See [Security](Security.md) and [Testing](Testing.md).
+Temporary network or server failures during web startup preserve the token and offer localized Retry and Sign out without exposing private workspace data. A current-session 401 and explicit sign-out still clear the local session. Retry uses the existing authenticated read-only startup requests. At the Phase 0 revision, server-side sessions were still in memory. Phase 1 below implements persistent sessions. See [Security](Security.md) and [Testing](Testing.md).
+
+### Persistent sessions (Phase 1; pending PR verification)
+
+Server-side bearer sessions use PostgreSQL schema 0.9.0, with only SHA-256 hashes, member ID and creation/last-use/expiry timestamps. The fixed eight-hour expiry is unchanged. Valid sessions survive app restart after the initial upgrade; logout removes one session, while block, password reset and account deletion remove every affected session. All restored sessions are cleared before use, and the deletion-journal safety gate remains required. No client/API contract change. See [Security](Security.md), [Database](Database.md) and [Testing](Testing.md).

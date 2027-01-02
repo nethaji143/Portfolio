@@ -84,7 +84,7 @@ def isolation():
     call('/api/logout',b,'POST');call('/api/me',b,expect=401)
     call('/api/me',a)
 test('Logout invalidates only the selected session',isolation)
-# preserve a synthetic token for a restart test; it should fail afterward.
+# Preserve a synthetic token for the restart test; it must remain valid.
 path=pathlib.Path(os.environ['QA_PRIVATE'])/'restart-token';path.write_text(a);path.chmod(0o600)
 def rate():
     got429=False

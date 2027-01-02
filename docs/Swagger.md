@@ -2,7 +2,7 @@
 
 Development Swagger UI: `http://127.0.0.1:8080/swagger-ui/index.html`. OpenAPI JSON: `http://127.0.0.1:8080/v3/api-docs`. Production Compose forces `PORTFOLIO_SWAGGER_ENABLED=false`, disabling both. The generated schema reflects Spring controllers, request records, response types, `@Operation`/`@Tag` metadata and security metadata (`Portfolio API`, version `0.5.0`).
 
-Sign in with `POST /api/login` using a bootstrap/member account, then use the returned bearer token in Swagger's **Authorize** control (the UI does not persist authorization across reloads). Never share tokens or use real financial data in disposable deployments.
+Sign in with `POST /api/login` using a bootstrap/member account, then use the returned bearer token in Swagger's **Authorize** control (the UI does not persist authorization across reloads). Never share tokens or use real financial data in disposable deployments. Bearer token format and API contracts are unchanged: schema 0.9.0 keeps only token hashes and member/time metadata in PostgreSQL. Unexpired sessions survive app restart but never a backup restore; logout invalidates the presented token, and password reset, blocking or account deletion invalidates all sessions for that member.
 
 ## Endpoint inventory
 

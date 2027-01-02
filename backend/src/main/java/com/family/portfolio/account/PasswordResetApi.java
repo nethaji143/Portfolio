@@ -109,7 +109,7 @@ public class PasswordResetApi {
             throw bad("Invalid or expired reset code");
         int changed=db.update(CHANGE,accounts.createHash(password),challenge.id(),address,challenge.epoch());
         if(changed!=1)throw bad("Invalid or expired reset code");
-        accounts.sessions.entrySet().removeIf(e->e.getValue().id()==challenge.id()&&e.getValue().epoch()<=challenge.epoch());
+        // The members epoch update and database revocation trigger commit together.
         return Map.of("ok",true);
     }
 }

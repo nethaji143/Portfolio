@@ -94,7 +94,7 @@ jobs:
               "Extended API security and access-control tests",
               "PostgreSQL security storage assertions",
               "Account deletion isolation, rollback and schema guard",
-              "Restart token invalidation and persisted data",
+              "Persistent sessions, restart, expiry, logout, block and reset",
               "Database backup and restore into second QA database",
               "Initialize isolated deletion journal",
               "Deletion-safe restore and 30-day backup expiry",

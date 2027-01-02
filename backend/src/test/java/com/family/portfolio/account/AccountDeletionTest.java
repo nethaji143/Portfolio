@@ -26,6 +26,16 @@ class AccountDeletionTest {
         verify(db,never()).update(anyString(),any(Object[].class));
     }
 
+    @Test void purgeRemovesSessionRowsBeforeMemberAndInventoryIncludesThem(){
+        var db=mock(JdbcTemplate.class);
+        when(db.update("DELETE FROM members WHERE id=? AND NOT admin",7L)).thenReturn(1);
+        AccountDeletionService.purge(db,7L);
+        var order=inOrder(db);
+        order.verify(db).update("DELETE FROM auth_sessions WHERE member_id=?",7L);
+        order.verify(db).update("DELETE FROM members WHERE id=? AND NOT admin",7L);
+        assertTrue(AccountDeletionService.MEMBER_REFERENCES.contains("auth_sessions:member_id"));
+    }
+
     @Test void googleChallengeIsSessionBoundAndSingleUse(){
         var accounts=mock(Accounts.class);var db=mock(JdbcTemplate.class);
         var deletion=mock(AccountDeletionService.class);var registration=mock(RegistrationApi.class);
@@ -46,7 +56,7 @@ class AccountDeletionTest {
         verifyNoInteractions(deletion);
         assertEquals(Map.of("ok",true),api.complete(AUTH,response,request));
         verify(deletion).delete(AUTH,null,"subject");
-        verify(accounts).revokeSessions(7L);
+
         verify(reset).forgetOwner(7L);verify(workbooks).forgetOwner(7L);
         assertEquals(400,assertThrows(ResponseStatusException.class,()->api.complete(AUTH,response,request)).getStatusCode().value());
         verify(registration,times(1)).exchangeGoogle(any());

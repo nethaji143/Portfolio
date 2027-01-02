@@ -91,6 +91,13 @@ def sharing(where):
     return json.loads(sql(f"SELECT COALESCE(jsonb_agg(to_jsonb(x) ORDER BY to_jsonb(x)::text),'[]'::jsonb)::text FROM family_access x WHERE {where};"))
 def anonymous():
     return int(sql("SELECT count(*) FROM audit_events WHERE action='ACCOUNT_DELETE' AND actor_id IS NULL AND target='';"))
+# Session last-used timestamps may legitimately change during authentication;
+# compare the immutable credential metadata and ownership separately.
+def session_snapshot(where):
+    return sql(f"SELECT COALESCE(jsonb_agg(to_jsonb(s)-'last_used_at' ORDER BY token_hash),'[]'::jsonb)::text FROM auth_sessions s WHERE member_id {where}")
+before_a_sessions=session_snapshot(f"= {a}")
+before_bc_sessions=session_snapshot(f"IN ({b},{c})")
+assert len(json.loads(before_a_sessions))==2 and len(json.loads(before_bc_sessions))==2
 before_a=snapshot(f"= {a}")
 before_bc=snapshot(f"IN ({b},{c})")
 before_grants=sharing("true")
@@ -124,9 +131,16 @@ try:
 except subprocess.CalledProcessError: pass
 assert sql(f"SELECT account_uuid FROM members WHERE id={a};")==account_uuid
 old_backup=encrypted_backup()
+# The only token retained for the restore-authentication test is a synthetic
+# QA credential, stored outside artifacts and protected by the private directory.
+restore_token=private/"restore-session-token"
+restore_token.write_text(tb)
+restore_token.chmod(0o600)
 
 def unchanged(owned=before_a):
     assert snapshot(f"= {a}")==owned, "Deleting account changed on failure"
+    assert session_snapshot(f"= {a}")==before_a_sessions
+    assert session_snapshot(f"IN ({b},{c})")==before_bc_sessions
     assert snapshot(f"IN ({b},{c})")==before_bc, "Other user's rows changed"
     assert sharing("true")==before_grants, "Sharing changed on failure"
     assert anonymous()==before_anonymous, "Failed deletion wrote anonymous audit"
@@ -176,6 +190,8 @@ print("PASS: database rollback after dependent deletions; sessions remain valid"
 
 assert delete()=={"ok":True}
 assert all(not rows for rows in snapshot(f"= {a}").values())
+assert sql(f"SELECT count(*) FROM auth_sessions WHERE member_id={a}")=="0"
+assert session_snapshot(f"IN ({b},{c})")==before_bc_sessions
 assert snapshot(f"IN ({b},{c})")==before_bc, "Unrelated records were changed"
 assert sharing("true")==other_grants
 assert anonymous()==before_anonymous+1

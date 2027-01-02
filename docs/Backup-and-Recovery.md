@@ -67,6 +67,9 @@ The repair takes the existing database ownership locks and journal lock, require
 
 ## Restore into isolation — normal recovery
 
+Schema 0.9.0 adds hashed authentication sessions. The existing restore CLI clears **all** session rows inside the same verified restore transaction before reporting success; it does not change the live database or promote the snapshot. A pre-session snapshot with a valid 0.8.0 UUID/journal baseline has no session rows to clear and follows the same deletion protections. A snapshot marked 0.9.0 but missing the session table is refused. Earlier snapshots without a trustworthy UUID/journal baseline remain refused. The first app start upgrades an accepted pre-session snapshot additively. All users must sign in after restore. Protect encrypted dumps, including any retained token hashes, like other database credentials.
+
+
 1. Stop the app and any other writers; do not point a live app at a restored database.
 2. Confirm the remote storage is the canonical current journal and not a stale restored copy.
 3. Run `bash scripts/restore.sh /absolute/path/to/encrypted-backup`. The script refuses a running app, missing list, invalid checkpoint or uninitialized/mismatched database. It verifies the complete live history before creating a separate `portfolio_restore_<timestamp>_<pid>` database.

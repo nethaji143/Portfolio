@@ -81,6 +81,7 @@ jobs:
           required = {
               "Start isolated PostgreSQL",
               "Seed synthetic v0.2 schema",
+              "Read-only admin personal data pre-upgrade check",
               "Java 17 Docker Maven build and unit tests",
               "Start QA app and migrate v0.2 data",
               "Backend smoke (migration, formulas, workbook, Swagger)",

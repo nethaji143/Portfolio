@@ -69,7 +69,7 @@ bash scripts/stop.sh --prod    # stop using production Compose files
 
 1. Keep the original project name/directory and existing `.env` passwords. Do not overwrite `.env` or the volume. Record `docker compose ls` and `docker volume ls`. Back up first (see [Backup-and-Recovery.md](Backup-and-Recovery.md)) and validate restore.
 2. Update the source in the original project directory (including new Compose overrides and scripts), keeping prior source and `.env`. Use the same Compose project name; if it is not `portfolio`, set `COMPOSE_PROJECT_NAME=<name>` (or use manual Compose commands with the same `-p` value) consistently.
-3. Rebuild and start against the existing volume:
+3. Before starting the upgraded app, leave the existing database running with application writes paused and run the [admin personal-data preflight](#admin-personal-data-preflight). Continue only on exit 0, then rebuild and start against the existing volume:
    ```bash
    docker compose build --pull --no-cache app
    docker compose up -d --wait
@@ -137,11 +137,33 @@ docker compose restart app
 
 ## Private workspace upgrade
 
-1. Back up PostgreSQL, verify restore on a disposable copy and inventory personal rows owned by admin IDs. Stop the upgrade if any exist until you can preserve those accounts. A trusted operator can provision a distinct administrative identity in staging and convert the old account to an ordinary member with its existing ID, rotating its credentials and incrementing session_epoch. Verify ownership and access before production. No automatic transfer of personal data occurs.
+1. Back up PostgreSQL, verify restore on a disposable copy and run the [admin personal-data preflight](#admin-personal-data-preflight). Stop the upgrade if any exist until you can preserve those accounts. A trusted operator can provision a distinct administrative identity in staging and convert the old account to an ordinary member with its existing ID, rotating its credentials and incrementing session_epoch. Verify ownership and access before production. No automatic transfer of personal data occurs.
 2. Set separate high-entropy database and bootstrap passwords. Retain the existing administrator on an initialized database. Enable a registration provider before relying on new user sign-up. Keep credentials outside Git and client bundles.
 3. Email requires PORTFOLIO_FROM, SPRING_MAIL_HOST, SPRING_MAIL_PORT (587 by default), SPRING_MAIL_USERNAME and SPRING_MAIL_PASSWORD. Use authenticated SMTP with required STARTTLS and hostname verification. Test delivery on staging.
 4. Set GOOGLE_CLIENT_ID to the web OAuth client ID, GOOGLE_CLIENT_SECRET on the server only, and GOOGLE_REDIRECT_URI to the exact HTTPS root including trailing slash registered with Google. The browser checks state and supplies PKCE. For Android and iOS configure the signed package and bundle identifiers, native client IDs and the iOS reversed client URL scheme with the Google sign-in SDK. Build with `--dart-define=GOOGLE_CLIENT_ID=<web-client-id>`. Never supply the web secret to Flutter.
 5. Upgrade the clients and server together. Run tests in [Testing](Testing.md). Old admin-managed family visibility is intentionally retired. Members must explicitly invite each other. Rolling back to older code restores the old permissions model, so restore only in isolation for investigation.
+
+### Admin personal-data preflight
+
+Run as the trusted deployment operator against the original **running PostgreSQL container**, with app writes paused, after making and verifying the backup but before starting a new app image or applying migrations. Keep the existing project name and environment file; the script never starts containers or changes data.
+
+```bash
+# Development / default Compose configuration
+bash scripts/check-admin-personal-data.sh
+
+# Production Compose configuration (database stays unpublished)
+bash scripts/check-admin-personal-data.sh --prod
+```
+
+Use the existing `COMPOSE_PROJECT_NAME`, `COMPOSE_FILE` (default mode only) and `ENV_FILE` if the deployment uses overrides. The default database is `portfolio`; `--database NAME` can explicitly select a disposable validation database in the same Compose project. Do not pass a connection string or a password.
+
+The output is one `table|count` line per existing `entries`, `personal_notes`, `financial_items`, `api_connections` and `planner_*` table, aggregated across all administrator accounts. Missing later tables are normal on a legacy schema; present but incompatible tables are an error. Other users' rows, vault envelopes, audit records and session metadata are not included. The script uses a read-only repeatable-read transaction, rejects row-filtered access, and will not run migrations, copy or modify rows. It does not expose database credentials, record contents, names, emails or raw database/Compose diagnostics.
+
+- **0:** all inspected counts are zero; the check completed.
+- **1:** at least one count is nonzero. Stop the upgrade and follow the preservation procedure above; do not delete or transfer rows automatically.
+- **2:** the check could not complete (including invalid arguments, inaccessible DB, invalid ownership schema or timeout). Stop the upgrade; review the project/container and schema privately, not by sharing credentials or raw diagnostics.
+
+The result is a snapshot, not a continuing guard. Keep writes paused and repeat before upgrading if data or role assignments change.
 
 ### Session behavior during maintenance
 

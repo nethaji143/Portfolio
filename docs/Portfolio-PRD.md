@@ -144,3 +144,7 @@ Server-side bearer sessions use PostgreSQL schema 0.9.0, with only SHA-256 hashe
 ### Concurrent account export (persistent-session follow-up)
 
 Account export retains a consistent owner-only read snapshot while updating session last-use outside that snapshot and revalidating authorization within it. The pre-fix concurrent PostgreSQL failure and required regression are documented in [Testing](Testing.md#concurrent-account-export-persistent-session-regression). No database or API contract change.
+
+### Admin personal-data preflight (Phase 2; pending PR verification)
+
+The trusted operator can run a read-only aggregate check before a legacy upgrade, including all existing planner tables. A positive count or unsuccessful check blocks the upgrade procedure. No automatic migration, role change, personal-data access via the admin API or deletion is introduced. See [deployment preflight](Deployment-README.md#admin-personal-data-preflight) and [Testing](Testing.md).

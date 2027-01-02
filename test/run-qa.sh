@@ -70,6 +70,7 @@ if ! dc up -d --wait db >"$QA_OUTPUT/db-start.log" 2>&1; then record "Start isol
 record "Start isolated PostgreSQL" PASS db-start.log
 if ! { python3 "$HERE/fixture-passwords.py" && dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/fixtures/v0.2-schema.sql" && dc exec -T db psql -v ON_ERROR_STOP=1 -U portfolio -d portfolio <"$HERE/fixtures/v0.2-dummy-rows.sql"; } >"$QA_OUTPUT/seed.log" 2>&1; then record "Seed synthetic v0.2 schema" FAIL seed.log; exit 1; fi
 record "Seed synthetic v0.2 schema" PASS seed.log
+run "Read-only admin personal data pre-upgrade check" admin-personal-data.log python3 "$HERE/admin-personal-data.py"
 # Keep a true pre-UUID archive for the fail-closed restore regression.
 dc exec -T db pg_dump -U portfolio -Fc portfolio > "$QA_PRIVATE/pre-uuid.dump"
 if ! dc build --pull --no-cache app >"$QA_OUTPUT/build.log" 2>&1; then record "Java 17 Docker Maven build and unit tests" FAIL build.log; exit 1; fi

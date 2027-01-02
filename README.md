@@ -146,6 +146,7 @@ Additional runtime options live in `backend/src/main/resources/application.prope
 | Stop production stack | `bash scripts/stop.sh --prod` |
 | View logs | `docker compose logs -f app db` (or with `-f compose.yaml -f compose.prod.yaml`) |
 | Restart app only | `docker compose restart app` |
+| Check admin-owned data before upgrade | `bash scripts/check-admin-personal-data.sh` (add `--prod` in production); [preflight and exit codes](docs/Deployment-README.md#admin-personal-data-preflight). |
 | Encrypted DB backup | `PORTFOLIO_BACKUP_KEY_FILE=/path/key bash scripts/backup.sh` |
 | Restore into validation DB | Stop the app, then `PORTFOLIO_BACKUP_KEY_FILE=/path/key bash scripts/restore.sh backups/<file>.dump.gpg`; see the [recovery guide](docs/Backup-and-Recovery.md). |
 | Backup expiry | `bash scripts/expire-backups.sh` (schedule daily; configure off-site mount separately; refuses expiry if no completed backup from the past 48 hours). |

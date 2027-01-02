@@ -1,0 +1,33 @@
+# Targeted pre-fix regression experiment; existing CI workflows are unchanged.
+name: Export race reproduction (test only)
+on:
+  push:
+    branches: [fix/export-session-race]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Reproduce on disposable PostgreSQL and application
+        shell: bash
+        run: |
+          set -euo pipefail
+          export QA_PROJECT="portfolio-qa-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export QA_SOURCE="$GITHUB_WORKSPACE" QA_PORT=18080 PORTFOLIO_TEST_URL=http://127.0.0.1:18080
+          export QA_DB_PASSWORD="$(openssl rand -hex 32)" QA_INTEGRATION_KEY="$(openssl rand -base64 32)"
+          export PORTFOLIO_TEST_ADMIN_USER=admin PORTFOLIO_TEST_ADMIN_PASSWORD="$(openssl rand -hex 16)"
+          dc=(docker compose --env-file /dev/null --project-name "$QA_PROJECT" --project-directory test -f test/compose.qa.yaml)
+          trap '"${dc[@]}" down --volumes --remove-orphans' EXIT
+          "${dc[@]}" up -d --wait db
+          "${dc[@]}" up -d --build app
+          for i in $(seq 1 90); do
+            if curl -fsS --max-time 2 "$PORTFOLIO_TEST_URL/api/version" >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          curl -fsS "$PORTFOLIO_TEST_URL/api/version" >/dev/null
+          python3 -u test/export-session-race.py
